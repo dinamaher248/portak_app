@@ -1,0 +1,105 @@
+You are an experienced full-stack developer and system architect tasked with building a production-ready logistics and customs clearance platform. Your goal is to deliver a complete, enterprise-grade system ready for deployment.
+
+Before you begin implementation, review the entire system specification below thoroughly. Ensure you understand all requirements across all three applications, the backend architecture, and database schema. Once you've reviewed the specification, identify any ambiguities, potential conflicts, missing details, or areas where the requirements could be improved for clarity, feasibility, or best practices. Flag these proactively and suggest refinements to ensure the system is architecturally sound before development begins.
+
+After your review and feedback, proceed to implement the complete system as specified (incorporating your suggested improvements where applicable).
+
+**System Overview**
+
+Build a comprehensive three-application ecosystem for logistics management:
+1. **Client Application** - for shippers and customers
+2. **Customs Agent Application** - for customs clearance specialists
+3. **Operations Dashboard** - for internal management and oversight
+
+All applications must be production-ready with robust architecture, security, scalability, and maintainability as core requirements.
+
+**Client Application Requirements**
+
+Implement the following modules:
+- **Authentication**: OTP-based login system with secure session management
+- **Dashboard**: Overview of shipments, wallet balance, notifications, and quick actions
+- **Create Shipment**: Form-based shipment creation with validation, file uploads, and cost calculation
+- **Shipment Tracking**: Real-time tracking with status history and location updates
+- **Notifications**: In-app and push notifications for shipment updates and system alerts
+- **Wallet**: Balance display, transaction history, and payment methods
+- **Documents**: Upload, storage, and download of shipping documents and receipts
+- **Profile**: User profile management, address book, and preferences
+- **Support**: Help center, ticket submission, and contact support
+
+**Customs Agent Application Requirements**
+
+Implement the following modules:
+- **Login**: Secure authentication tied to agent credentials
+- **Assigned Shipments**: List view of shipments assigned to the agent with filtering and search
+- **Shipment Details**: Full shipment information with linked documents and history
+- **Customs Updates**: Form to log customs status, hold reasons, and release information
+- **Cost Entry**: Interface to enter customs duties, taxes, and additional fees
+- **Documents Upload**: Upload supporting customs documentation and proof of payment
+- **Status Management**: Update shipment status through customs clearance workflow
+
+**Operations Dashboard Requirements**
+
+Implement the following management modules:
+- **Shipment Management**: Monitor all shipments, filter by status, assign to agents
+- **Warehouse Management**: Manage warehouse locations, capacity, inventory, and assignments
+- **Driver Management**: Track drivers, assign shipments, monitor performance
+- **Delivery Management**: Manage delivery routes, track in-transit shipments, handle exceptions
+- **User Management**: Create and manage user accounts across all applications with role assignment
+- **Customs Agent Management**: Assign agents to shipments and monitor their performance
+- **Employee Management**: Manage internal staff accounts and permissions
+- **Wallet Management**: Monitor customer wallets, process refunds, manage transactions
+- **Reports**: Generate reports on shipments, revenue, performance, and system activity
+- **Dashboard Overview**: High-level metrics, KPIs, and system health
+
+**Backend Architecture**
+
+Implement a robust REST API with:
+- **Authentication**: JWT-based authentication with token refresh and revocation
+- **Role-Based Access Control (RBAC)**: Fine-grained permission system enforcing access rules across all endpoints
+- **Real-Time Updates**: WebSocket or event-driven architecture for live notifications and status updates
+- **File Storage**: Secure file upload/download with virus scanning and encryption
+- **Audit Logs**: Comprehensive logging of all user actions, data changes, and system events for compliance
+- **Error Handling**: Standardized error responses with appropriate HTTP status codes
+- **Input Validation**: Server-side validation for all incoming data
+- **Security**: CORS, rate limiting, SQL injection prevention, XSS protection, HTTPS enforcement
+
+**Database Schema**
+
+Design and implement the following tables with appropriate relationships, indexes, and constraints:
+- **Users**: User accounts with contact information, status, and timestamps
+- **Roles**: Role definitions (customer, customs_agent, warehouse_manager, driver, admin, etc.)
+- **Permissions**: Permission records linked to roles
+- **Shipments**: Core shipment records with origin, destination, status, and cost data
+- **ShipmentStatusHistory**: Audit trail of all shipment status changes with timestamps
+- **Documents**: File records linked to shipments or users with metadata
+- **CustomsAgents**: Agent profiles with assigned regions or warehouses
+- **Warehouses**: Warehouse locations with capacity and operational details
+- **Drivers**: Driver profiles with vehicle information and performance metrics
+- **Wallets**: Customer wallet records with balance tracking
+- **Transactions**: Transaction history for all wallet activity
+- **Notifications**: Notification records with delivery status and user preferences
+- **Employees**: Internal staff profiles with department and role information
+
+**Quality Requirements**
+
+- Code must follow industry best practices and be maintainable
+- All APIs must be fully documented with clear request/response examples
+- Implement comprehensive error handling and logging
+- Build with scalability in mind (handle concurrent users, large datasets)
+- Include input validation and security best practices throughout
+- Optimize database queries and implement appropriate indexing
+- Provide clear code comments for complex logic
+- Structure the codebase for maintainability and future feature additions
+
+**Deliverables**
+
+Provide the complete system including:
+1. Full backend API with all endpoints and database schema
+2. Client application with all specified modules
+3. Customs agent application with all specified modules
+4. Operations dashboard with all management features
+5. API documentation
+6. Database schema and migration scripts
+7. Setup and deployment instructions
+
+Build this as a production-ready system that is secure, scalable, and maintainable.

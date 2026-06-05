@@ -1,0 +1,14 @@
+{
+  "name": "portak-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "concurrently --names \"API,WEB\" --prefix-colors \"blue,green\" \"npm run start --prefix server\" \"npm run dev --prefix webapp\"",
+    "dev": "concurrently --names \"API,WEB\" --prefix-colors \"blue,green\" \"npm run start --prefix server\" \"npm run dev --prefix webapp\"",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix webapp",
+    "build:webapp": "npm run build --prefix webapp"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
