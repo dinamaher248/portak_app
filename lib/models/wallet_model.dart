@@ -2,110 +2,88 @@ class Wallet {
   final String id;
   final String userId;
   final double balance;
-  final double totalDeposited;
-  final double totalWithdrawn;
-  final String currency; // SDG, USD, etc.
-  final DateTime lastUpdated;
-  final List<Transaction> transactions;
+  final String currency;
+  final bool isActive;
+  final DateTime createdAt;
+  final String? userName;
+  final String? userPhone;
 
   Wallet({
     required this.id,
     required this.userId,
     required this.balance,
-    required this.totalDeposited,
-    required this.totalWithdrawn,
-    required this.currency,
-    required this.lastUpdated,
-    required this.transactions,
+    this.currency = 'SDG',
+    this.isActive = true,
+    required this.createdAt,
+    this.userName,
+    this.userPhone,
   });
 
-  factory Wallet.fromJson(Map<String, dynamic> json) {
-    return Wallet(
-      id: json['id'] ?? '',
-      userId: json['user_id'] ?? '',
-      balance: (json['balance'] ?? 0).toDouble(),
-      totalDeposited: (json['total_deposited'] ?? 0).toDouble(),
-      totalWithdrawn: (json['total_withdrawn'] ?? 0).toDouble(),
-      currency: json['currency'] ?? 'SDG',
-      lastUpdated: DateTime.parse(json['last_updated'] ?? DateTime.now().toString()),
-      transactions: List<Transaction>.from(
-        (json['transactions'] as List?)?.map((t) => Transaction.fromJson(t)) ?? [],
-      ),
-    );
-  }
+  factory Wallet.fromJson(Map<String, dynamic> json) => Wallet(
+        id: json['id'] ?? '',
+        userId: json['user_id'] ?? '',
+        balance: (json['balance'] ?? 0).toDouble(),
+        currency: json['currency'] ?? 'SDG',
+        isActive: json['is_active'] ?? true,
+        createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+        userName: json['user_name'],
+        userPhone: json['user_phone'],
+      );
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'user_id': userId,
-      'balance': balance,
-      'total_deposited': totalDeposited,
-      'total_withdrawn': totalWithdrawn,
-      'currency': currency,
-      'last_updated': lastUpdated.toIso8601String(),
-      'transactions': transactions.map((t) => t.toJson()).toList(),
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'id': id, 'user_id': userId, 'balance': balance,
+        'currency': currency, 'is_active': isActive,
+      };
+
+  String get formattedBalance => '${currency} ${balance.toStringAsFixed(2)}';
 }
 
 class Transaction {
   final String id;
   final String walletId;
+  final String? shipmentId;
+  final String type;
   final double amount;
-  final String type; // deposit, withdrawal, payment, refund
-  final String status; // pending, completed, failed
+  final double? balanceAfter;
+  final String status;
   final String? description;
+  final String? reference;
+  final String? trackingNumber;
   final DateTime createdAt;
-  final DateTime? completedAt;
-  final String? paymentMethod;
-  final String? referenceNumber;
-  final Map<String, dynamic>? metadata;
 
   Transaction({
     required this.id,
     required this.walletId,
-    required this.amount,
+    this.shipmentId,
     required this.type,
-    required this.status,
+    required this.amount,
+    this.balanceAfter,
+    this.status = 'completed',
     this.description,
+    this.reference,
+    this.trackingNumber,
     required this.createdAt,
-    this.completedAt,
-    this.paymentMethod,
-    this.referenceNumber,
-    this.metadata,
   });
 
-  factory Transaction.fromJson(Map<String, dynamic> json) {
-    return Transaction(
-      id: json['id'] ?? '',
-      walletId: json['wallet_id'] ?? '',
-      amount: (json['amount'] ?? 0).toDouble(),
-      type: json['type'] ?? 'payment',
-      status: json['status'] ?? 'pending',
-      description: json['description'],
-      createdAt: DateTime.parse(json['created_at'] ?? DateTime.now().toString()),
-      completedAt: json['completed_at'] != null
-          ? DateTime.parse(json['completed_at'])
-          : null,
-      paymentMethod: json['payment_method'],
-      referenceNumber: json['reference_number'],
-      metadata: json['metadata'],
-    );
-  }
+  factory Transaction.fromJson(Map<String, dynamic> json) => Transaction(
+        id: json['id'] ?? '',
+        walletId: json['wallet_id'] ?? '',
+        shipmentId: json['shipment_id'],
+        type: json['type'] ?? 'payment',
+        amount: (json['amount'] ?? 0).toDouble(),
+        balanceAfter: json['balance_after'] != null ? (json['balance_after']).toDouble() : null,
+        status: json['status'] ?? 'completed',
+        description: json['description'],
+        reference: json['reference'],
+        trackingNumber: json['tracking_number'],
+        createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      );
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'wallet_id': walletId,
-      'amount': amount,
-      'type': type,
-      'status': status,
-      'description': description,
-      'created_at': createdAt.toIso8601String(),
-      'completed_at': completedAt?.toIso8601String(),
-      'payment_method': paymentMethod,
-      'reference_number': referenceNumber,
-      'metadata': metadata,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'id': id, 'wallet_id': walletId, 'type': type,
+        'amount': amount, 'status': status, 'description': description,
+      };
+
+  bool get isCredit => type == 'deposit' || type == 'refund';
+  bool get isDebit => type == 'payment' || type == 'withdrawal';
 }

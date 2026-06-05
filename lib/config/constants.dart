@@ -5,10 +5,17 @@ class AppConstants {
   static const String appTagline = 'From port to your door';
   
   // API Configuration
-  static const String baseUrl = 'https://api.portak.com/v1';
+  static const String apiBaseUrl = 'http://0.0.0.0:3001/api';
+  static const String baseUrl = 'http://0.0.0.0:3001/api';
   static const int apiTimeout = 30; // seconds
-  
-  // Storage Keys
+
+  // Auth Storage Keys
+  static const String accessTokenKey = 'access_token';
+  static const String refreshTokenKey = 'refresh_token';
+  static const String userRoleKey = 'user_role';
+  static const String userIdKey = 'user_id';
+
+  // Legacy Storage Keys
   static const String userTokenKey = 'user_token';
   static const String userDataKey = 'user_data';
   static const String isLoggedInKey = 'is_logged_in';

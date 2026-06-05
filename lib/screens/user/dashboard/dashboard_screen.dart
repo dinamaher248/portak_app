@@ -37,8 +37,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       cost: 5000,
       driverName: null,
       createdAt: DateTime.now(),
-      estimatedDelivery:
-      DateTime.now().add(const Duration(days: 2)),
+      eta: DateTime.now().add(const Duration(days: 2)),
     ),
     Shipment(
       id: '2',
@@ -53,8 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       cost: 8000,
       driverName: 'Osman M.',
       createdAt: DateTime.now(),
-      estimatedDelivery:
-      DateTime.now().add(const Duration(days: 1)),
+      eta: DateTime.now().add(const Duration(days: 1)),
     ),
   ];
 
@@ -306,7 +304,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _drawerItem(
                     icon: Icons.support_agent_outlined,
                     title: "Support",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.pushNamed(context, '/support');
+                    },
                   ),
 
                   _drawerItem(
@@ -532,6 +533,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Navigator.pushNamed(
                   context,
                   '/shipment_tracking',
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: _quickActionCard(
+              icon: Icons.inventory_2_outlined,
+              title: "Storage",
+              onTap: () {
+                Navigator.pushNamed(
+                  context,
+                  '/storage',
                 );
               },
             ),

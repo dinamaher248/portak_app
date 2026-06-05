@@ -34,9 +34,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
 
                   _tile(
+                    Icons.location_on_outlined,
+                    'Address Book',
+                    onTap: () {
+                      Navigator.pushNamed(context, '/address_book');
+                    },
+                  ),
+
+                  _tile(
                     Icons.description_outlined,
                     'Documents',
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/documents');
+                    },
                   ),
 
                   const SizedBox(height: 20),
@@ -220,7 +230,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 backgroundColor: AppColors.secondary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.pushNamed(context, '/support');
+              },
               child: const Text('Contact Support'),
             ),
           ),

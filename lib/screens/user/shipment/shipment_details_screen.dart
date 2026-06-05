@@ -23,6 +23,14 @@ class ShipmentDetailsScreen extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.pushNamed(context, '/shipment_invoice');
+            },
+            icon: const Icon(Icons.receipt_long, color: Colors.white),
+          ),
+        ],
         centerTitle: true,
       ),
 

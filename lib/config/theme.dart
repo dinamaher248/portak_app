@@ -121,6 +121,10 @@ class AppTextStyles {
 }
 
 class AppTheme {
+  // Static color constant for easy access across screens
+  static const Color primaryColor = AppColors.primaryDark;
+  static const Color accentColor = AppColors.secondary;
+
   static ThemeData lightTheme() {
     return ThemeData(
       useMaterial3: true,

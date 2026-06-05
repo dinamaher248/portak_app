@@ -105,7 +105,7 @@ class ShipmentCard extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _detail('ETA', _formatDate(shipment.estimatedDelivery)),
+        _detail('ETA', _formatDate(shipment.eta)),
         _detail('Weight', '${shipment.weight} kg'),
         _detail('Cost', '${shipment.cost} SDG'),
       ],

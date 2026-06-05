@@ -1,109 +1,70 @@
 class User {
   final String id;
   final String name;
-  final String email;
   final String phone;
-  final String? profileImage;
-  final String userType; // trader, driver, admin
+  final String? email;
+  final String? roleName;
+  final String status;
+  final String? avatarUrl;
   final String? companyName;
-  final String? companyRegistration;
   final String? address;
-  final String? city;
-  final bool isVerified;
-  final DateTime createdAt;
   final DateTime? lastLogin;
-  final Map<String, dynamic>? metadata;
+  final DateTime createdAt;
 
   User({
     required this.id,
     required this.name,
-    required this.email,
     required this.phone,
-    this.profileImage,
-    required this.userType,
+    this.email,
+    this.roleName,
+    this.status = 'active',
+    this.avatarUrl,
     this.companyName,
-    this.companyRegistration,
     this.address,
-    this.city,
-    required this.isVerified,
-    required this.createdAt,
     this.lastLogin,
-    this.metadata,
+    required this.createdAt,
   });
 
-  factory User.fromJson(Map<String, dynamic> json) {
-    return User(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      email: json['email'] ?? '',
-      phone: json['phone'] ?? '',
-      profileImage: json['profile_image'],
-      userType: json['user_type'] ?? 'trader',
-      companyName: json['company_name'],
-      companyRegistration: json['company_registration'],
-      address: json['address'],
-      city: json['city'],
-      isVerified: json['is_verified'] ?? false,
-      createdAt: DateTime.parse(json['created_at'] ?? DateTime.now().toString()),
-      lastLogin: json['last_login'] != null
-          ? DateTime.parse(json['last_login'])
-          : null,
-      metadata: json['metadata'],
-    );
-  }
+  factory User.fromJson(Map<String, dynamic> json) => User(
+        id: json['id'] ?? '',
+        name: json['name'] ?? '',
+        phone: json['phone'] ?? '',
+        email: json['email'],
+        roleName: json['role_name'],
+        status: json['status'] ?? 'active',
+        avatarUrl: json['avatar_url'],
+        companyName: json['company_name'],
+        address: json['address'],
+        lastLogin: json['last_login'] != null ? DateTime.tryParse(json['last_login']) : null,
+        createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      );
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'email': email,
-      'phone': phone,
-      'profile_image': profileImage,
-      'user_type': userType,
-      'company_name': companyName,
-      'company_registration': companyRegistration,
-      'address': address,
-      'city': city,
-      'is_verified': isVerified,
-      'created_at': createdAt.toIso8601String(),
-      'last_login': lastLogin?.toIso8601String(),
-      'metadata': metadata,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'id': id, 'name': name, 'phone': phone,
+        'email': email, 'role_name': roleName, 'status': status,
+        'avatar_url': avatarUrl, 'company_name': companyName,
+        'address': address,
+      };
 
   User copyWith({
-    String? id,
-    String? name,
-    String? email,
-    String? phone,
-    String? profileImage,
-    String? userType,
-    String? companyName,
-    String? companyRegistration,
-    String? address,
-    String? city,
-    bool? isVerified,
-    DateTime? createdAt,
-    DateTime? lastLogin,
-    Map<String, dynamic>? metadata,
-  }) {
-    return User(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      email: email ?? this.email,
-      phone: phone ?? this.phone,
-      profileImage: profileImage ?? this.profileImage,
-      userType: userType ?? this.userType,
-      companyName: companyName ?? this.companyName,
-      companyRegistration: companyRegistration ?? this.companyRegistration,
-      address: address ?? this.address,
-      city: city ?? this.city,
-      isVerified: isVerified ?? this.isVerified,
-      createdAt: createdAt ?? this.createdAt,
-      lastLogin: lastLogin ?? this.lastLogin,
-      metadata: metadata ?? this.metadata,
-    );
-  }
+    String? name, String? email, String? avatarUrl,
+    String? companyName, String? address, String? status,
+  }) => User(
+        id: id, name: name ?? this.name, phone: phone,
+        email: email ?? this.email, roleName: roleName,
+        status: status ?? this.status, avatarUrl: avatarUrl ?? this.avatarUrl,
+        companyName: companyName ?? this.companyName,
+        address: address ?? this.address, lastLogin: lastLogin, createdAt: createdAt,
+      );
+
+  bool get isCustomer => roleName == 'customer';
+  bool get isCustomsAgent => roleName == 'customs_agent';
+  bool get isDriver => roleName == 'driver';
+  bool get isAdmin => roleName == 'admin';
+  bool get isEmployee => roleName == 'employee';
+  bool get isWarehouseManager => roleName == 'warehouse_manager';
+  bool get isStaff => isAdmin || isEmployee || isWarehouseManager;
+  String get initials => name.split(' ').map((p) => p.isNotEmpty ? p[0] : '').take(2).join().toUpperCase();
 }
 
 class AuthResponse {
@@ -111,25 +72,16 @@ class AuthResponse {
   final User user;
   final DateTime expiresAt;
 
-  AuthResponse({
-    required this.token,
-    required this.user,
-    required this.expiresAt,
-  });
+  AuthResponse({required this.token, required this.user, required this.expiresAt});
 
-  factory AuthResponse.fromJson(Map<String, dynamic> json) {
-    return AuthResponse(
-      token: json['token'] ?? '',
-      user: User.fromJson(json['user']),
-      expiresAt: DateTime.parse(json['expires_at'] ?? DateTime.now().toString()),
-    );
-  }
+  factory AuthResponse.fromJson(Map<String, dynamic> json) => AuthResponse(
+        token: json['token'] ?? '',
+        user: User.fromJson(json['user']),
+        expiresAt: DateTime.tryParse(json['expires_at'] ?? '') ?? DateTime.now(),
+      );
 
-  Map<String, dynamic> toJson() {
-    return {
-      'token': token,
-      'user': user.toJson(),
-      'expires_at': expiresAt.toIso8601String(),
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        'token': token, 'user': user.toJson(),
+        'expires_at': expiresAt.toIso8601String(),
+      };
 }

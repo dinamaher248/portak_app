@@ -72,29 +72,27 @@ class _StorageSelectionScreenState extends State<StorageSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final validIds = _warehouses.map((e) => e.id).toSet();
-
-    if (_selectedWarehouseId != null &&
-        !validIds.contains(_selectedWarehouseId)) {
-      _selectedWarehouseId = null;
-    }
-
     return Scaffold(
       appBar: const CustomAppBar(
         title: 'Select Storage',
-        showBackButton: true,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStorageInfoCard(),
-            _buildDaysSelector(),
-            _buildWarehousesList(),
-            _buildPricingCard(),
-            _buildActionButtons(),
-          ],
-        ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildStorageInfoCard(),
+                  _buildDaysSelector(),
+                  _buildWarehousesList(),
+                ],
+              ),
+            ),
+          ),
+          _buildBottomActionArea(),
+        ],
       ),
     );
   }
@@ -102,66 +100,52 @@ class _StorageSelectionScreenState extends State<StorageSelectionScreen> {
   Widget _buildStorageInfoCard() {
     return Container(
       margin: const EdgeInsets.all(AppDimensions.paddingMedium),
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.primaryDark,
+        gradient: const LinearGradient(
+          colors: [AppColors.primaryDark, AppColors.primaryLight],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Temporary Storage',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.white,
-            ),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.inventory_2, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'Storage Booking',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.white,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Shipment Weight',
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${_shipmentWeight.toStringAsFixed(2)} Tons',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Shipment ID',
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppColors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.shipmentId,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ],
-              ),
+              _infoItem('Shipment Weight', '${_shipmentWeight.toStringAsFixed(2)} Tons'),
+              _infoItem('Shipment ID', widget.shipmentId),
             ],
           ),
         ],
@@ -169,51 +153,78 @@ class _StorageSelectionScreenState extends State<StorageSelectionScreen> {
     );
   }
 
+  Widget _infoItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withOpacity(0.7),
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: AppColors.white,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildDaysSelector() {
     return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.paddingMedium,
-        vertical: AppDimensions.paddingSmall,
-      ),
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+      margin: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
+        border: Border.all(color: AppColors.lightGray),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Storage Duration', style: AppTextStyles.heading4),
-          const SizedBox(height: AppDimensions.paddingMedium),
+          const Text('Storage Duration', style: AppTextStyles.labelLarge),
+          const SizedBox(height: 16),
           Row(
             children: [
-              IconButton(
-                onPressed: _selectedDays > 1
-                    ? () => setState(() => _selectedDays--)
-                    : null,
-                icon: const Icon(Icons.remove_circle),
-                color: AppColors.primaryDark,
-              ),
+              _durationBtn(Icons.remove, () {
+                if (_selectedDays > 1) setState(() => _selectedDays--);
+              }),
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  color: AppColors.veryLightGray,
+                  alignment: Alignment.center,
                   child: Text(
                     '$_selectedDays Day${_selectedDays > 1 ? 's' : ''}',
-                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
-              IconButton(
-                onPressed: _selectedDays < 30
-                    ? () => setState(() => _selectedDays++)
-                    : null,
-                icon: const Icon(Icons.add_circle),
-                color: AppColors.primaryDark,
-              ),
+              _durationBtn(Icons.add, () {
+                if (_selectedDays < 30) setState(() => _selectedDays++);
+              }),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _durationBtn(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.primaryDark.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: AppColors.primaryDark),
       ),
     );
   }
@@ -223,7 +234,7 @@ class _StorageSelectionScreenState extends State<StorageSelectionScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Padding(
-          padding: EdgeInsets.all(AppDimensions.paddingMedium),
+          padding: EdgeInsets.fromLTRB(AppDimensions.paddingMedium, 24, AppDimensions.paddingMedium, 12),
           child: Text('Available Warehouses', style: AppTextStyles.heading4),
         ),
         ..._warehouses.map(_buildWarehouseCard).toList(),
@@ -233,101 +244,137 @@ class _StorageSelectionScreenState extends State<StorageSelectionScreen> {
 
   Widget _buildWarehouseCard(StorageWarehouse warehouse) {
     final isSelected = _selectedWarehouseId == warehouse.id;
+    final capacityPercent = (warehouse.totalCapacity - warehouse.availableCapacity) / warehouse.totalCapacity;
 
     return GestureDetector(
       onTap: () => setState(() => _selectedWarehouseId = warehouse.id),
       child: Container(
         margin: const EdgeInsets.symmetric(
           horizontal: AppDimensions.paddingMedium,
-          vertical: AppDimensions.paddingSmall,
+          vertical: 8,
         ),
-        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primaryDark.withOpacity(0.05)
-              : AppColors.white,
+          color: isSelected ? AppColors.primaryDark.withOpacity(0.02) : Colors.white,
           border: Border.all(
             color: isSelected ? AppColors.primaryDark : AppColors.lightGray,
+            width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(warehouse.name),
-            const SizedBox(height: 8),
-            Text(warehouse.city),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: (warehouse.totalCapacity - warehouse.availableCapacity) /
-                  warehouse.totalCapacity,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    warehouse.name,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      color: isSelected ? AppColors.primaryDark : AppColors.darkGray,
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  const Icon(Icons.check_circle, color: AppColors.primaryDark, size: 20),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text('SDG ${warehouse.pricePerDay} / day'),
+            const SizedBox(height: 4),
+            Text(warehouse.address, style: AppTextStyles.bodySmall),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Capacity:', style: AppTextStyles.bodySmall),
+                Text('${(capacityPercent * 100).toInt()}% full', style: AppTextStyles.labelSmall),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: capacityPercent,
+                backgroundColor: AppColors.lightGray,
+                color: capacityPercent > 0.8 ? AppColors.error : AppColors.primaryDark,
+                minHeight: 6,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: warehouse.amenities.take(2).map((a) => Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.veryLightGray,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(a, style: const TextStyle(fontSize: 10)),
+                  )).toList(),
+                ),
+                Text(
+                  'SDG ${warehouse.pricePerDay}/day',
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.secondary),
+                ),
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildPricingCard() {
-    if (_selectedWarehouseId == null) {
-      return const Padding(
-        padding: EdgeInsets.all(AppDimensions.paddingMedium),
-        child: Text('Select warehouse to see cost'),
-      );
+  Widget _buildBottomActionArea() {
+    double totalCost = 0;
+    if (_selectedWarehouseId != null) {
+      final selectedWarehouse = _warehouses.firstWhere((w) => w.id == _selectedWarehouseId);
+      totalCost = selectedWarehouse.pricePerDay * _selectedDays.toDouble();
     }
 
-    final selectedWarehouse =
-    _warehouses.firstWhere((w) => w.id == _selectedWarehouseId);
-
-    final totalCost =
-        selectedWarehouse.pricePerDay * _selectedDays;
-
     return Container(
-      margin: const EdgeInsets.all(AppDimensions.paddingMedium),
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      color: AppColors.veryLightGray,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Cost Breakdown'),
-          Text('Daily: SDG ${selectedWarehouse.pricePerDay}'),
-          Text('Days: $_selectedDays'),
-          Text('Total: SDG $totalCost'),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -5)),
         ],
       ),
-    );
-  }
-
-  Widget _buildActionButtons() {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Row(
-        children: [
-          Expanded(
-            child: CustomButton(
-              label: 'Cancel',
-              onPressed: () => Navigator.pop(context),
-              type: ButtonType.outline,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: CustomButton(
-              label: 'Confirm Storage',
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_selectedWarehouseId != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Total Storage Cost', style: AppTextStyles.bodyLarge),
+                    Text(
+                      'SDG ${totalCost.toStringAsFixed(2)}',
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
+                    ),
+                  ],
+                ),
+              ),
+            CustomButton(
+              label: 'Confirm Storage Booking',
               onPressed: _selectedWarehouseId == null
-                  ? () {
-                Navigator.pop(context, {
-                  'warehouseId': _selectedWarehouseId,
-                  'days': _selectedDays,
-                });
-              }
-                  : null,
-              type: ButtonType.primary,
+                  ? null
+                  : () {
+                      Navigator.pop(context, {
+                        'warehouseId': _selectedWarehouseId,
+                        'days': _selectedDays,
+                        'totalCost': totalCost,
+                      });
+                    },
+              width: double.infinity,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

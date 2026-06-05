@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:portak_app/config/theme.dart';
+import '../../../config/theme.dart';
+import '../../../widgets/custom_app_bar.dart';
 
 class ShipmentInvoiceScreen extends StatelessWidget {
   const ShipmentInvoiceScreen({super.key});
@@ -8,135 +9,238 @@ class ShipmentInvoiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primaryDark,
-        title: const Text("Shipment Invoice"),
+      appBar: const CustomAppBar(
+        title: "Shipment Invoice",
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            _header(),
-
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  _buildHeader(),
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInvoiceInfo(),
+                        const SizedBox(height: 32),
+                        _buildSectionTitle('SHIPMENT DETAILS'),
+                        const SizedBox(height: 16),
+                        _buildDetailRow('Item Name', 'Electronics Batch #492'),
+                        _buildDetailRow('Weight', '2.4 kg'),
+                        _buildDetailRow('Category', 'Electronics'),
+                        _buildDetailRow('Origin', 'Port Sudan'),
+                        _buildDetailRow('Destination', 'Khartoum'),
+                        const SizedBox(height: 32),
+                        _buildSectionTitle('COST BREAKDOWN'),
+                        const SizedBox(height: 16),
+                        _buildCostRow('Shipping Fee', '3,500.00 SDG'),
+                        _buildCostRow('Customs Duties', '1,200.00 SDG'),
+                        _buildCostRow('Handling Fee', '300.00 SDG'),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Divider(),
+                        ),
+                        _buildTotalRow('Total Amount', '5,000.00 SDG'),
+                      ],
+                    ),
+                  ),
+                  _buildFooter(),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton.icon(
+                onPressed: () {},
+                icon: const Icon(Icons.download),
+                label: const Text("Download PDF Invoice"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
-
-            _invoiceInfo(),
-
-            const SizedBox(height: 16),
-
-            _details(),
-
-            const SizedBox(height: 16),
-
-            _total(),
-
-            const SizedBox(height: 20),
-
-            _button(),
+            TextButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.share),
+              label: const Text("Share Invoice"),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _header() {
+  Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+      padding: const EdgeInsets.all(24),
+      decoration: const BoxDecoration(
+        color: AppColors.primaryDark,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
       ),
-      child: const Column(
-        children: [
-          Text(
-            "INVOICE",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text("Portak Logistics"),
-        ],
-      ),
-    );
-  }
-
-  Widget _invoiceInfo() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("Invoice No: INV-001"),
-          SizedBox(height: 6),
-          Text("Date: 2026-01-01"),
-          SizedBox(height: 6),
-          Text("Shipment ID: PSH-001"),
-        ],
-      ),
-    );
-  }
-
-  Widget _details() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("From: Port Sudan"),
-          SizedBox(height: 6),
-          Text("To: Khartoum"),
-          SizedBox(height: 6),
-          Text("Weight: 12 KG"),
-          SizedBox(height: 6),
-          Text("Type: Electronics"),
-        ],
-      ),
-    );
-  }
-
-  Widget _total() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            "Total",
-            style: TextStyle(fontWeight: FontWeight.bold),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'PORTAK',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 2,
+                ),
+              ),
+              Text(
+                'Logistics Platform',
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.7),
+                  fontSize: 12,
+                ),
+              ),
+            ],
           ),
-          Text(
-            "5000 SDG",
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryDark,
-            ),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                'PAID',
+                style: TextStyle(
+                  color: AppColors.secondary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _button() {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: () {},
-        child: const Text("Download Invoice"),
+  Widget _buildInvoiceInfo() {
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Invoice No:', style: AppTextStyles.bodySmall),
+            Text('INV-2023-001', style: AppTextStyles.labelLarge),
+          ],
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text('Date:', style: AppTextStyles.bodySmall),
+            Text('Oct 27, 2023', style: AppTextStyles.labelLarge),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: Colors.grey.shade500,
+        letterSpacing: 1.2,
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: AppTextStyles.bodyMedium),
+          Text(value, style: AppTextStyles.labelLarge),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCostRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: AppTextStyles.bodyMedium),
+          Text(value, style: AppTextStyles.bodyLarge),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTotalRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primaryDark,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFooter() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(20),
+          bottomRight: Radius.circular(20),
+        ),
+      ),
+      child: const Center(
+        child: Text(
+          'Thank you for choosing Portak!',
+          style: TextStyle(
+            fontStyle: FontStyle.italic,
+            color: Colors.grey,
+            fontSize: 12,
+          ),
+        ),
       ),
     );
   }

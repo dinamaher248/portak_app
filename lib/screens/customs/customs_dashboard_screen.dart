@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../config/theme.dart';
 import '../../config/constants.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/bottom_nav_bar.dart';
-import '../../models/customs_model.dart';
+import '../../services/customs_service.dart';
+import '../../models/shipment_model.dart';
 
 class CustomsDashboardScreen extends StatefulWidget {
   const CustomsDashboardScreen({Key? key}) : super(key: key);
@@ -17,54 +19,36 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
   int _selectedNavIndex = 0;
   String _selectedFilter = 'All Shipments';
 
-  final CustomsOfficer _officer = CustomsOfficer(
-    id: '1',
-    name: 'Ahmed Hassan',
-    officerId: '#C-104',
-    email: 'ahmed@customs.gov.sd',
-    phone: '+249912345678',
-    department: 'Port Sudan Customs',
-    isActive: true,
-    createdAt: DateTime.now(),
-  );
+  final String _officerId = '#C-104';
 
-  final List<ClearanceRequest> _shipments = [
-    ClearanceRequest(
-      id: '1',
-      shipmentId: 'SHP-99201',
-      status: 'awaiting_docs',
-      assignedOfficerId: '1',
-      requiredDocuments: [
-        ClearanceDocument(
-          id: '1',
-          name: 'Manifest_SHP201.pdf',
-          type: 'manifest',
-          isRequired: true,
-          isUploaded: true,
-        ),
-        ClearanceDocument(
-          id: '2',
-          name: 'Commercial_Invoice.pdf',
-          type: 'invoice',
-          isRequired: true,
-          isUploaded: false,
-        ),
-      ],
-      uploadedDocuments: [],
-      currentStage: 'document_verification',
-      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-    ),
-    ClearanceRequest(
-      id: '2',
-      shipmentId: 'SHP-99188',
-      status: 'in_inspection',
-      assignedOfficerId: '1',
-      requiredDocuments: [],
-      uploadedDocuments: [],
-      currentStage: 'inspection',
-      createdAt: DateTime.now().subtract(const Duration(hours: 5)),
-    ),
-  ];
+  List<Shipment> _shipments = [];
+  bool _isLoading = true;
+  Map<String, dynamic> _stats = {'pending': 0, 'cleared': 0};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+    try {
+      final svc = CustomsService();
+      final queueResult = await svc.getQueue();
+      final statsResult = await svc.getStats();
+      
+      final data = queueResult['data'] as List? ?? [];
+      
+      setState(() {
+        _shipments = data.map((e) => Shipment.fromJson(e)).toList();
+        _stats = statsResult;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,15 +57,21 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
         title: 'Customs Queue',
         showBackButton: false,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildOfficerHeader(),
-            _buildStatsCards(),
-            _buildFilterTabs(),
-            _buildShipmentsList(),
-          ],
+      body: RefreshIndicator(
+        onRefresh: _loadData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildOfficerHeader(),
+              _buildStatsCards(),
+              _buildFilterTabs(),
+              _isLoading 
+                ? const Center(child: Padding(padding: EdgeInsets.all(40.0), child: CircularProgressIndicator()))
+                : _buildShipmentsList(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: CustomBottomNavBar(
@@ -127,7 +117,7 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Officer ID: ${_officer.officerId}',
+                      'Officer ID: $_officerId',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.white,
@@ -163,15 +153,15 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
           Expanded(
             child: _buildStatCard(
               title: 'PENDING',
-              value: '28',
+              value: '${_stats['pending'] ?? 0}',
               color: AppColors.warning,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: _buildStatCard(
-              title: 'CLEARED TODAY',
-              value: '14',
+              title: 'CLEARED',
+              value: '${_stats['cleared'] ?? 0}',
               color: AppColors.success,
             ),
           ),
@@ -257,6 +247,14 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
   }
 
   Widget _buildShipmentsList() {
+    if (_shipments.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(40.0),
+          child: Text('No shipments in queue'),
+        ),
+      );
+    }
     return Column(
       children: _shipments.map((shipment) {
         return _buildShipmentCard(shipment);
@@ -264,7 +262,7 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
     );
   }
 
-  Widget _buildShipmentCard(ClearanceRequest shipment) {
+  Widget _buildShipmentCard(Shipment shipment) {
     return Container(
       margin: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingMedium,
@@ -290,7 +288,7 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                shipment.shipmentId,
+                shipment.trackingNumber,
                 style: AppTextStyles.labelLarge,
               ),
               Container(
@@ -303,7 +301,7 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
                   borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                 ),
                 child: Text(
-                  _getStatusLabel(shipment.status),
+                  shipment.statusLabel,
                   style: TextStyle(
                     color: _getStatusColor(shipment.status),
                     fontWeight: FontWeight.bold,
@@ -315,32 +313,30 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Arrived: ${_getTimeAgo(shipment.createdAt)}',
+            'Created: ${DateFormat('MMM d, HH:mm').format(shipment.createdAt)}',
             style: AppTextStyles.bodySmall,
           ),
           const SizedBox(height: 12),
           
           // Trader info
           Text(
-            'Trader: Al-Amal Trading',
+            'Name: ${shipment.name}',
             style: AppTextStyles.bodySmall,
           ),
           const SizedBox(height: 4),
           Text(
-            'Type: Industrial',
+            'Type: ${shipment.category}',
             style: AppTextStyles.bodySmall,
           ),
           const SizedBox(height: AppDimensions.paddingMedium),
           
           // Action Button
           CustomButton(
-            label: shipment.status == 'awaiting_docs' 
-                ? 'Review Documents' 
-                : 'Update Status',
+            label: 'Review Shipment',
             onPressed: () {
               Navigator.of(context).pushNamed(
-                '/customs_detail',
-                arguments: shipment.id,
+                '/customs/details',
+                arguments: shipment,
               );
             },
             type: ButtonType.primary,
@@ -353,31 +349,16 @@ class _CustomsDashboardScreenState extends State<CustomsDashboardScreen> {
 
   Color _getStatusColor(String status) {
     switch (status) {
-      case 'awaiting_docs':
+      case 'pending':
         return AppColors.warning;
-      case 'in_inspection':
+      case 'in_clearance':
         return AppColors.info;
-      case 'cleared':
-        return AppColors.success;
-      case 'rejected':
+      case 'customs_hold':
         return AppColors.error;
+      case 'customs_released':
+        return AppColors.success;
       default:
         return AppColors.mediumGray;
-    }
-  }
-
-  String _getStatusLabel(String status) {
-    switch (status) {
-      case 'awaiting_docs':
-        return 'Awaiting Docs';
-      case 'in_inspection':
-        return 'In Inspection';
-      case 'cleared':
-        return 'Cleared';
-      case 'rejected':
-        return 'Rejected';
-      default:
-        return 'Pending';
     }
   }
 

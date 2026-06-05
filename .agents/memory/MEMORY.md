@@ -1,0 +1,1 @@
+- [Portak stack & setup](portak-setup.md) — Flutter 3.32+Node.js backend; key quirks for rebuilds and URL routing on Replit
