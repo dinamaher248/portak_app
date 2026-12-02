@@ -1,0 +1,38 @@
+# Dependencies & generated files
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+.phpunit.cache
+.phpunit.result.cache
+
+# Environment files, credentials and secrets (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases and logs
+/database/*.sqlite
+/database/*.sqlite-journal
+*.log
+
+# Editors / OS
+/.idea
+/.vscode
+/.fleet
+/.nova
+/.zed
+.DS_Store
+Thumbs.db
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
