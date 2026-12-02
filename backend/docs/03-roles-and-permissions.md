@@ -1,0 +1,68 @@
+# 03 – Roles & Permissions Matrix
+
+Status: PROPOSED. Authorization = **role permissions ∩ scope** (platform / organisation / own-record). A permission never widens scope.
+
+## 1. Roles
+
+| Role key | Scope | Portal | Notes |
+|---|---|---|---|
+| `customer` | own records | Customer app | Individual account |
+| `super_admin` | platform | Operations | Break-glass; few accounts; MFA; every action audited |
+| `admin` | platform | Operations | Platform configuration (services, forms, roles within limits) |
+| `operations` | platform | Operations | Day-to-day shipments, assignments |
+| `finance` | platform | Operations | Charges, settlements, wallet reconciliation; **cannot approve customer deductions** |
+| `support` | platform | Operations | Read-limited; tickets |
+| `warehouse_manager` | warehouse | Operations | Warehouse flows |
+| `customs_broker` | own assignments (office OPEN) | Customs app | Clearance work |
+| `china_partner_admin` | organisation | China Partner portal | Manages partner users, quotations |
+| `china_partner_staff` | organisation | China Partner portal | Reviews requests, drafts quotations |
+| `transport_owner` | organisation | Transport portal | Full company control |
+| `transport_dispatcher` | organisation | Transport portal | Fleet, drivers, trip assignment |
+| `transport_accountant` | organisation | Transport portal | Settlements (read/submit) |
+| `driver` | own trips within organisation | Driver app | Executes trips, confirms delivery |
+
+## 2. Permission matrix
+
+Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/decide, **P**ublish, `own` = own records, `org` = own organisation, `asg` = assigned to it, `—` = no access, `v` = view only.
+
+| Resource | customer | admin | operations | finance | support | customs_broker | china_partner (admin/staff) | transport (owner/dispatcher) | driver |
+|---|---|---|---|---|---|---|---|---|---|
+| Users / memberships | own R/U | CRUD | R | R | R | own | org (admin: CRUD) | org (owner: CRUD) | own R |
+| Roles / permissions | — | R/U (non-system roles, guard rails) | R | — | — | — | — | — | — |
+| Services catalogue | R | CRUD | R | R | R | — | — | — | — |
+| **Form definitions** | — | C/R/U | R | R | R | — | — | — | — |
+| **Form versions** | — | C/R, **P** (maker-checker OPEN) | R | R | — | — | — | — | — |
+| **Form submissions** | own C/R | R | R | R (financial subset) | R (masked) | R (asg) | R (asg, masked) | R (asg job data only) | — |
+| Sourcing requests | own C/R | R | CRU, assign | R | R | — | R (asg) | — | — |
+| **Sourcing quotations** | — | R | R/A | R | — | — | **org C/R/U (draft→submit)** | — | — |
+| Customer quotes | own R/**A (accept)** | R | CRU | R | R | — | — | — | — |
+| Shipments | own C/R | R | CRU | R | R | R/U (asg) | — | R (asg jobs) | R (asg trip) |
+| Charges (fees) | own R | R | CRU | CRU | R | propose | — | — | — |
+| **Charge approvals** | own **A** | — | — | — | — | — | — | — | — |
+| Wallet accounts / ledger | own R | R | — | R | R (masked) | — | — | — | — |
+| **Deduction requests** | own R | R | create (system/ops event) | create (system) | R | — | — | — | — |
+| **Deduction approvals** | own **A only** | R | R | R | R | — | — | — | — |
+| Deposits / refunds | own deposit | — | — | A (refund, separate authorisation) | — | — | — | — | — |
+| **Vehicles** | — | R | R | — | — | — | — | **org CRUD** | own trip R |
+| **Transport drivers** | — | R | R | — | — | — | — | **org CRUD** | own R |
+| Transport jobs | — | R | CRU, offer | R | R | — | — | org R / accept | — |
+| **Trips (assign truck+driver)** | R (tracking) | R | R | R | R | — | — | **org CRU, assign** | asg R/U status |
+| **Delivery confirmation / PoD** | R | R | R | R | R | — | — | org R | **asg C** |
+| **Settlements** | — | R | R | **A** (platform side) | — | — | — | org R/C (accountant), submit | — |
+| Documents | own C/R | R | CRU | R | R (masked) | CRU (asg) | R (asg) | R (asg) | C (PoD) |
+| Audit logs | — | R | — | R (financial) | — | — | — | — | — |
+| Platform settings | — | CRU | — | — | — | — | — | — | — |
+
+## 3. Hard rules (cannot be changed by admin configuration)
+
+1. **Wallet:** only the account-owning customer can create a deduction approval. No role (including `super_admin`) can approve, edit, or delete a deduction approval or a ledger entry. Fee approval ≠ deduction approval.
+2. **Finance separation:** the user who creates a settlement or refund cannot approve the same item (maker ≠ checker).
+3. **Tenant isolation:** organisation roles are valid only inside their organisation; there is no cross-organisation role.
+4. **Role editing limits:** system roles are read-only; an admin cannot grant a permission they do not hold themselves; permissions marked `protected` (wallet/ledger/audit/role administration) cannot be assigned to organisation roles at all.
+5. **Form configuration:** forms cannot alter authorisation, amounts, approvals or ledger behaviour; publishing needs `form.version.publish`; all changes are audited.
+6. **Privileged access:** `super_admin` and `finance` actions on money are audited with reason; MFA required for platform roles (method OPEN).
+7. **Least data:** China Partner and transport roles receive masked projections (no customer wallet, no unrelated customer data, no other partner's prices).
+
+## 4. Permission key naming (PROPOSED)
+
+`<module>.<resource>.<action>` – e.g. `forms.version.publish`, `wallet.deduction.approve` (customer-only, non-assignable), `transport.trip.assign`, `sourcing.quotation.submit`, `finance.settlement.approve`. Policies check permission **and** organisation/ownership; tests assert denial for each role/resource pair in the matrix.

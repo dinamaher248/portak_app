@@ -7,6 +7,13 @@ neither of which is touched by this backend.
 > Only the foundation is implemented: configuration, API conventions, a health
 > check and test infrastructure. No business modules yet.
 
+## Architecture documentation
+
+The proposed architecture (China Partner, transport companies & fleet, dynamic
+form engine, individual wallet-deduction approvals, tenant isolation, import
+lifecycle, ERD, permissions, API contracts, roadmap and open decisions) is in
+[`docs/`](docs/README.md). These are proposals; no business module is implemented.
+
 ## How this folder is organised
 
 This folder contains **our** files (config, middleware, response conventions,

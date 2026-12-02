@@ -5,7 +5,12 @@ One deployable Laravel app, organised into independent modules under
 
 Only `System` (health checks) is implemented in Phase 1 / Step 01. The other
 folders are empty placeholders: Auth, Users, Roles, Services, Shipments,
-Quotes, Payments, Finance, Documents, Drivers, Brokers, Storage, Notifications.
+Quotes, Payments, Finance, Documents, Drivers, Brokers, Storage, Notifications,
+plus the modules added by the Portak Addendum: Organizations, ChinaPartners,
+Transport, Forms, Wallet, Audit.
+
+Architecture, ERD, permissions matrix, API contracts and roadmap: see
+[`../../docs/README.md`](../../docs/README.md).
 
 ## Layout of a module
 

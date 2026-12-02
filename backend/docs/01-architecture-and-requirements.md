@@ -1,0 +1,114 @@
+# 01 – Architecture & Requirements
+
+## 1. Scope
+
+Portak Logistics is a logistics and customs-clearance platform, launching in **Sudan** and designed to be **multi-country-ready**. The backend is a Laravel **modular monolith** exposing a versioned JSON API (`/api/v1`) consumed by **separate role-based Flutter applications** (one app/portal per actor type). No microservices.
+
+## 2. Confirmed addendum decisions
+
+### D1 – China Partner (CONFIRMED)
+- A China Partner has an **independent account and portal** inside the platform.
+- It receives **sourcing requests**, reviews specifications, and **submits prices/quotations to Portak**.
+
+### D2 – Wallet deductions (CONFIRMED)
+- **Every wallet deduction requires its own explicit customer approval.**
+- Approving fees/charges does **not** authorize a wallet deduction.
+- Every deduction has **its own approval record and audit trail.**
+
+### D3 – Transport companies (CONFIRMED)
+- **Independent company accounts and portals.**
+- Each company manages **its own trucks and drivers**.
+- Support: assigning trucks/drivers to trips, delivery confirmation, proof of delivery, settlements.
+
+### D4 – Dynamic forms (CONFIRMED)
+- Required for **all services and request types**, not Export only.
+- Each service has **independently configurable** fields and form definitions.
+- Field types, options, validation, visibility, conditional logic, file requirements, **form versioning**.
+- **Historical submissions retain the exact form version** used at submission time.
+
+### D5 – Standing constraints (CONFIRMED)
+- Laravel stays the backend; separate role-based Flutter apps are preserved.
+- Multi-country-ready, starting with Sudan.
+- **Admin configurability never bypasses financial integrity, authorization, security or audit.**
+
+## 3. Actors and portals
+
+| Actor | Organisation-scoped? | Portal / app | Summary |
+|---|---|---|---|
+| Customer | No (individual user; business customers OPEN) | Customer app | Requests services, approves fees, approves wallet deductions, tracks shipments |
+| Portak staff (admin, operations, finance, support, warehouse) | Platform level | Operations portal | Runs the platform; cross-organisation access is permission-gated and audited |
+| Customs broker / agent | Open: individual or office (see doc 07) | Customs app | Clearance work, costs, documents |
+| **China Partner** | **Yes – `china_partner` organisation** | **China Partner portal** | Sees only requests assigned to it; submits quotations |
+| **Transport company** (owner, dispatcher, accountant) | **Yes – `transport_company` organisation** | **Transport company portal** | Manages fleet and drivers, takes trips, settlements |
+| **Driver** | **Yes – belongs to one transport company** | Driver app | Executes assigned trips, confirms delivery, captures proof of delivery |
+
+The legacy server already had customer, customs_agent, driver, warehouse_manager, employee and admin roles in a single flat `role` model with no organisations. The new model adds an **organisation (tenant) layer**.
+
+## 4. Architectural principles
+
+1. **Modular monolith** – modules under `app/Modules/<Module>`; they interact through services/contracts, not through each other's models.
+2. **Thin controllers**; logic in injected services; validation in Form Requests (`ApiFormRequest`, deny-by-default `authorize()`); output through API Resources and `ApiResponse`.
+3. **Schema only via migrations**; module-owned migrations auto-load.
+4. **Versioned API** – `/api/v1`, breaking changes go to `/api/v2`.
+5. **Security by default** – no fake auth, no fake payment success, restrictive CORS, no secrets in the repo.
+6. **Everything user-facing is translatable** (`lang/{en,ar}`), Arabic/RTL first-class.
+7. **Server is authoritative** – clients never decide authorization, form validity, amounts or approvals.
+
+## 5. Tenancy and company-level data isolation (PROPOSED)
+
+- Introduce **`organizations`** (types: `china_partner`, `transport_company`, later `customs_office`, …). A user belongs to the platform or to organisations via `organization_memberships` (with a role per membership).
+- Every row owned by a company carries **`organization_id`** (trucks, drivers' company link, trips, settlements, quotations, etc.).
+- **Three enforcement layers** (all required, none optional):
+  1. **Query scope** – an `OrganizationScoped` model trait applies a global scope from the authenticated *acting organisation*; no un-scoped queries inside portal controllers.
+  2. **Policies** – every model policy checks organisation membership *and* permission; there is no "admin of everything" shortcut inside a company portal.
+  3. **Tests** – a mandatory cross-tenant test per endpoint: company B can never read/update/list company A's data (expects 404, not 403, to avoid leaking existence).
+- **Defense in depth (OPEN):** PostgreSQL Row-Level Security on tenant tables (`SET app.current_org`) as a second barrier.
+- Platform staff may access organisations' data only with explicit permissions; every cross-organisation read of sensitive data is audited.
+- File storage is namespaced per organisation; signed, expiring URLs; no public buckets.
+- A China Partner sees **only** requests assigned to its organisation and, by default, **not the customer's identity** (Portak is the intermediary) – OPEN, see doc 07.
+
+## 6. Multi-country readiness (PROPOSED)
+
+- `countries` (ISO 3166-1), `currencies` (ISO 4217, exponent), `locales`; **Sudan / SDG / ar + en** seeded first.
+- Country-scoped configuration instead of code branches: service availability, fee/tax rules, document requirements, forms, ports/border points, working calendar, payment methods.
+- `country_code` on organisations, services, form definitions, warehouses, ports and customs offices; amounts are always stored with a **currency**, never assumed SDG.
+- Time stored in UTC; display timezone per country/user.
+- Adding a country = data + configuration + (rarely) a country adapter for customs/payment integrations behind interfaces.
+
+## 7. Wallet and money rules (PROPOSED, implements D2)
+
+1. Money is stored as **integer minor units + currency code** (no floats). 
+2. Balances are **derived from an append-only ledger**; the cached balance is verified against it.
+3. A deduction is possible only through **`wallet_deduction_requests` → `wallet_deduction_approvals` → ledger debit**, in that order.
+4. The approval is bound to the exact **amount, currency, wallet, purpose and target** (via a canonical hash). If anything changes, the approval is void.
+5. **One approval ↔ at most one ledger debit** (unique constraint). Approvals expire and are single-use.
+6. Approving a fee quote / invoice (`charge approval`) is a **different record** and never creates a deduction.
+7. Staff, admins and partner/transport users **cannot approve on behalf of a customer** and cannot create approvals. No admin override path exists.
+8. The approval step requires strong customer re-authentication (OTP/PIN/biometric – method OPEN) and records device, IP, locale and time.
+9. Reversals/refunds are new ledger entries linked to the original, with their own authorisation and audit; nothing is ever updated or deleted.
+10. The legacy `POST /wallet/pay-shipment` (immediate debit of cost + fees) is **not carried over**.
+
+## 8. Dynamic form engine (PROPOSED, implements D4)
+
+- Every service and request type has a **form definition**; a definition has **immutable published versions**; submissions point at the exact version.
+- Fields have types (text, number, date, select, multi-select, boolean, file, country, port, …), options, validation rules, visibility, conditional logic, and file requirements.
+- Conditions and validation are stored as **declarative JSON** (a small, whitelisted expression grammar). **No code or script is ever stored or evaluated.**
+- The server validates every submission against the stored version; clients render from the same definition.
+- Guard rails (admin configurability never bypasses integrity): form answers are **inputs, never authority** – fees, prices, taxes, approvals and wallet movements are never taken from answers; publishing a form is permissioned and audited; forms for services with financial impact can require a second approver (maker-checker – OPEN); personally sensitive fields can be flagged for restricted visibility and masking.
+
+## 9. China Partner flow (PROPOSED, implements D1)
+
+Customer submits a sourcing request (dynamic form) → Portak reviews and **assigns to a China Partner organisation** → partner reviews specifications, may request clarification, **submits a quotation** (versioned, with validity) → Portak evaluates and issues its **own customer quote** (partner prices are never shown to customers unless Portak decides so – OPEN) → customer accepts → order proceeds into the shared import lifecycle (doc 06).
+
+## 10. Transport company flow (PROPOSED, implements D3)
+
+Portak (or the shipment lifecycle) creates a **transport job** → offered/assigned to a transport company → the company **assigns one of its own vehicles and drivers** to a **trip** → driver executes: pickup, in transit, **delivery confirmation** with **proof of delivery** (photos, signature, recipient, optional OTP, geolocation) → delivery accepted → **settlement** for the company (lines per trip, deductions/penalties documented, approved by Portak finance, payout recorded in the ledger). Shipment bidding is explicitly **out of scope**.
+
+## 11. Cross-cutting requirements
+
+- **Audit:** append-only `audit_logs` for security- and money-relevant actions (who, acting organisation, action, subject, before/after summary, request id, IP). Wallet, approvals, form publishing, role changes and settlements are always audited.
+- **Idempotency** keys on money and approval endpoints.
+- **Rate limiting** stricter on OTP/approval endpoints.
+- **Notifications** (push/SMS/e-mail) are event-driven, translatable, and never carry secrets.
+- **Observability:** request id on every response and log line (already in foundation).
+- **Soft deletes** only where history is not legally or financially relevant; financial records and form versions are never deleted.
