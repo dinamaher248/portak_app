@@ -36,3 +36,18 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+
+# Laravel runtime files
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*.log
+
+# Keep directory placeholders
+!/storage/framework/**/.gitignore
+!/storage/logs/.gitignore
