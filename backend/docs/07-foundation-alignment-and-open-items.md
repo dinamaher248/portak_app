@@ -39,6 +39,7 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 
 | # | Decision | Resolution |
 |---|---|---|
+| R2 | Transport assignment model | **Confirmed by the product owner:** sequential targeted offers, no public bidding; company acceptance is final; configurable driver-assignment deadline (default 30 minutes); on expiry the task returns to the office/reassignment workflow. Documented in doc 01 §10, 02, 04 §5. The offer/expiry data design is [P] |
 | R1 | Definition of the three Import entry paths (formerly O1) | **Confirmed by the product owner:** New Importer – Not Purchased Yet; Already Shipped – Not Arrived Yet; Already Purchased – Select Required Services. Documented in [doc 06](06-import-lifecycle.md). Only New Importer uses the China Partner |
 
 ## 4. OPEN decisions
@@ -72,7 +73,14 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 | O26 | Quotation lifecycle | Validity, expiry, rejection reasons, renegotiation/counter-offer, re-issue |
 | O27 | One vs several China Partners per sourcing request | Default proposal: one active assignment; competing quotes only if the business wants them |
 | O28 | Launch order of the paths and service-availability gating | Which path launches first in Sudan; whether services are hidden until their fulfilment module exists (proposed) |
+| O29 | Independent drivers vs company-owned drivers | Confirmed only that each company manages its own drivers. Options: (a) drivers only inside a company (current model, one company at a time); (b) also freelance drivers as one-person companies; (c) a driver working for several companies. **Not decided – the model assumes (a)** |
+| O30 | Offer ordering and timeouts | Who chooses the next company (operations manually vs ranked list/rules); whether a pending offer has its own response timeout; max re-offers before escalation |
+| O31 | Reassignment after driver-deadline expiry | Who works the office queue; whether the failing company is penalised or excluded for that job; can the same company be re-offered; manual handling when no company remains |
+| O32 | Deadline configuration scope and clock | Global vs per country/company/service; business-hours pause or wall clock; allowed range; effect on a deadline already running when config changes (proposal: new awards only) |
+| O33 | Company decline/lapse effects | Is a decline reason mandatory; do declines/lapses feed settlement or scoring; notifications to customer on delay |
+| O34 | Storage: independent partners vs Portak warehouse | Audit baseline says storage is a partner-provided service, not an inventory application, but the legacy model has `warehouse_id` on shipments and `in_warehouse` stage. Needs: is there a storage partner organisation type (own portal?), who assigns, pricing/billing, whether goods in storage need status/PoD, relation to the `warehouse_manager` role. **Not modelled yet** |
+| O35 | "Office Staff" role | Audit requires it; docs use `operations`/`support`. Decide whether `operations` is the Office Staff role, which also owns the reassignment queue |
 
 ## 5. Next step
 
-After you confirm the open items that block it (O4–O7, O11 first, plus O20–O22 for the import paths), the recommended next step is **Phase 1 Step 02 – Authentication and acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy). Step 02 is **not started**.
+After you confirm the open items that block it (O4–O7, O11, O35 first, plus O20–O22 for the import paths; O29–O34 do not block Step 02 but block Phase 6/storage design), the recommended next step is **Phase 1 Step 02 – Authentication and acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy). Step 02 is **not started**.

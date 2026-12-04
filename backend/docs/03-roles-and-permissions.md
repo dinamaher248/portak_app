@@ -49,7 +49,8 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 | Deposits / refunds | own deposit | — | — | A (refund, separate authorisation) | — | — | — | — | — |
 | **Vehicles** | — | R | R | — | — | — | — | **org CRUD** | own trip R |
 | **Transport drivers** | — | R | R | — | — | — | — | **org CRUD** | own R |
-| Transport jobs | — | R | CRU, offer | R | R | — | — | org R / accept | — |
+| Transport jobs | — | R | CRU, offer, **re-offer / reassign** | R | R | — | — | org R (only jobs offered to it) / accept · decline | — |
+| **Transport job offers** [P] | — | R | create (sequential), withdraw | R | R | — | — | own R / respond (accept is final) | — |
 | **Trips (assign truck+driver)** | R (tracking) | R | R | R | R | — | — | **org CRU, assign** | asg R/U status |
 | **Delivery confirmation / PoD** | R | R | R | R | R | — | — | org R | **asg C** |
 | **Settlements** | — | R | R | **A** (platform side) | — | — | — | org R/C (accountant), submit | — |

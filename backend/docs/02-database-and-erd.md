@@ -81,6 +81,8 @@ erDiagram
     users ||--o| transport_drivers : "is"
     shipments ||--o{ transport_jobs : needs
     transport_jobs ||--o{ trips : "executed as"
+    transport_jobs ||--o{ transport_job_offers : "offered via"
+    organizations ||--o{ transport_job_offers : receives
     organizations ||--o{ trips : operates
     vehicles ||--o{ trips : assigned
     transport_drivers ||--o{ trips : assigned
@@ -121,7 +123,9 @@ erDiagram
 | `transport_company_profiles` | organization_id, commercial reg./licence refs, payout details ref, status | Verification state controls whether jobs can be offered |
 | `vehicles` | id, organization_id, plate_number, type, capacity, status, documents | **Owned by one company**; unique(org, plate) |
 | `transport_drivers` | id, organization_id, user_id, licence_no, licence_expiry, status | Driver belongs to **one company** at a time |
-| `transport_jobs` | id, shipment_id, origin, destination, status, offered_to_organization_id, accepted_at | Work unit created from the shipment lifecycle, **only when inland transportation is in the shipment's scope** |
+| `transport_jobs` | id, shipment_id, origin, destination, status (`pending_offer`/`offered`/`awarded`/`driver_assigned`/`reassignment_required`/`cancelled`) **[P]**, awarded_offer_id NULL, driver_deadline_at NULL, reassignment_count | Work unit created from the shipment lifecycle, **only when inland transportation is in the shipment's scope**. Replaces the single `offered_to_organization_id`/`accepted_at` columns, which cannot hold a sequence of offers |
+| `transport_job_offers` **[P]** | id, transport_job_id, organization_id, sequence_no, status (`pending`/`accepted`/`declined`/`expired`/`withdrawn`/`lapsed`), offered_by, offered_at, expires_at NULL, responded_at, decline_reason, driver_deadline_at NULL | **Sequential targeted offers.** Partial UNIQUE: at most one `pending` offer per job; at most one `accepted` per job; `accepted` is final (no transition back). `lapsed` = accepted but no driver before the deadline. Append-only history; no public/bid fields by design |
+| `transport_task_deadline_settings` **[P]** | id, scope (global/country/organization NULL), driver_assignment_minutes (default **30**), offer_response_minutes NULL | Configurable deadline. Config changes are audited and apply to **new** awards only; the deadline is copied to `transport_job_offers.driver_deadline_at` at acceptance so later changes never alter running offers |
 | `trips` | id, organization_id, transport_job_id, vehicle_id, driver_id, status, planned/started/ended_at, assigned_by | Constraint: vehicle and driver must belong to `trips.organization_id` (composite FK) |
 | `trip_stops` | trip_id, seq, type (pickup/dropoff), location, eta, arrived_at | |
 | `delivery_confirmations` | id, trip_id, shipment_id, confirmed_by_driver_id, confirmed_at, recipient_name, otp_verified bool, geo | One per delivered shipment |
@@ -183,7 +187,7 @@ Evolves the legacy `shipments`, `shipment_status_history`, `documents` and `noti
 | `shipment_status_history` | id, shipment_id, from_status, to_status, actor, reason, at | Append-only |
 | `bills_of_lading` | id, shipment_request_id, shipment_id NULL, version, bl_number, carrier, vessel, voyage, port_of_loading, port_of_discharge, etd, eta, consignee, file_id, checksum, status (uploaded/under_review/verified/rejected), rejection_reason, verified_by, verified_at | **Required for `already_shipped`** (enforced in app + submission guard); also attachable for other paths. Verified files are immutable; replacements are new versions |
 | `bl_containers` | bill_of_lading_id, container_no, type, seal_no | |
-| `shipment_tracking_events` | id, shipment_id, bill_of_lading_id NULL, type (departed/transshipment/eta_changed/arrived/…), location, occurred_at, source (`manual` \| `carrier_api`), recorded_by | Append-only timeline shown to the customer |
+| `shipment_tracking_events` | id, shipment_id NULL, shipment_request_id NULL, bill_of_lading_id NULL, type (departed/transshipment/eta_changed/arrived/…), location, occurred_at, source (`manual` \| `carrier_api`), recorded_by | Append-only timeline shown to the customer. **Gap fixed [P]:** an `already_shipped` request is tracked **before** any shipment exists, so `shipment_id` is nullable and `shipment_request_id` is set; CHECK that at least one of the two is present |
 | `charges`, `charge_approvals` | see 3.5 | Created from accepted quote lines and later events |
 | `documents` | id, subject_type/id, document_type, file_id, uploaded_by, status | Generic documents; B/L has its own table because of verification and tracking |
 
@@ -197,7 +201,8 @@ Evolves the legacy `shipments`, `shipment_status_history`, `documents` and `noti
 6. Settlement lines reference only `delivered`, confirmed trips of the settling organisation.
 7. **Path guard:** `sourcing_requests` can exist only for `entry_path = 'new_importer'` (composite FK + CHECK). Paths 2 and 3 can never have sourcing records.
 8. **B/L guard:** an `already_shipped` request cannot leave `draft` without at least one non-rejected `bills_of_lading` row; `UNIQUE (carrier, bl_number)` among non-rejected rows (rule to confirm with operations, O23).
-9. **Scope guard:** a `customer_quote_lines` row with a `service_id` must reference a service in the request's `shipment_request_services` (Path 3 quotes contain only selected services).
+9. **Scope guard (Paths 2 and 3):** a `customer_quote_lines` row with a `service_id` must reference a service in the request's `shipment_request_services` (Path 3 quotes contain only selected services). **Path 1 is the exception by direction of derivation:** its `shipment_request_services` rows are *derived from* the quotation lines (see the table above), so the guard does not apply there; the Path 1 invariant is rule 7 plus `selected_by = 'system'`.
+10. **[P] Transport offer guard:** one `pending` and at most one `accepted` offer per `transport_job`; a trip may only be created for the organisation of the job's accepted offer and before `driver_deadline_at`; `trips.organization_id` = accepted offer's `organization_id`. Expiry is processed by a scheduled job that is idempotent and audited; a late driver assignment after expiry is refused (`409`).
 10. **One shipment per accepted quote** (`shipments.accepted_quote_id` UNIQUE) and quotes are immutable once issued (changes = new version).
 11. `customer_quote_decisions` cannot reference or create wallet/ledger rows; money moves only through deduction approvals.
 

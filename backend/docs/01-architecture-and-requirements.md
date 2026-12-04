@@ -19,6 +19,7 @@ Portak Logistics is a logistics and customs-clearance platform, launching in **S
 - **Independent company accounts and portals.**
 - Each company manages **its own trucks and drivers**.
 - Support: assigning trucks/drivers to trips, delivery confirmation, proof of delivery, settlements.
+- **Assignment rule (CONFIRMED, D3 addendum):** transport companies receive **sequential, targeted offers** – there is **no public bidding**. **Company acceptance is final.** After acceptance a **configurable driver-assignment deadline** starts (**default 30 minutes**). If no driver is assigned before it expires, the task **returns to the office/reassignment workflow**. Details and open points: §10, [doc 07](07-foundation-alignment-and-open-items.md) O29–O33.
 
 ### D4 – Dynamic forms (CONFIRMED)
 - Required for **all services and request types**, not Export only.
@@ -110,9 +111,11 @@ The China Partner participates only in **Path 1 – New Importer**:
 customer submits product specifications → Portak reviews and **assigns the sourcing request to a China Partner organisation** → partner reviews specifications (may ask clarifications through Portak) → partner **submits the product price including delivery to the customer** (versioned, with validity) → Portak adds the applicable local costs and issues its **own customer quotation** (partner prices are not shown to customers unless Portak decides – OPEN) → customer accepts or rejects → acceptance converges into the shared shipment lifecycle ([doc 06](06-import-lifecycle.md)).
 
 Paths 2 and 3 never create sourcing assignments; this is enforced in the data model, not only in code. Open points: meaning of "including delivery to the customer" (O20), one vs several partners per request (O27), post-acceptance procurement and payments (O25).
-## 10. Transport company flow (PROPOSED, implements D3)
+## 10. Transport company flow (assignment rule CONFIRMED; the data design below is PROPOSED; implements D3)
 
-When inland transportation is in a shipment's scope (any entry path), Portak (or the shipment lifecycle) creates a **transport job** → offered/assigned to a transport company → the company **assigns one of its own vehicles and drivers** to a **trip** → driver executes: pickup, in transit, **delivery confirmation** with **proof of delivery** (photos, signature, recipient, optional OTP, geolocation) → delivery accepted → **settlement** for the company (lines per trip, deductions/penalties documented, approved by Portak finance, payout recorded in the ledger). Shipment bidding is explicitly **out of scope**.
+**[C]** Offers are sequential and targeted, never public; company acceptance is final; a configurable deadline (default 30 min) then applies to driver assignment; on expiry the task returns to the office/reassignment workflow.
+
+**[P] Flow.** When inland transportation is in a shipment's scope (any entry path), the shipment lifecycle creates a **transport job** → Portak operations send it as an **offer to one transport company at a time** (`transport_job_offers`) → if the company declines or the offer lapses, operations (or a configured order) offer it to the next company → on **acceptance (final)** the job is awarded and the **driver-assignment deadline** starts → the company **assigns one of its own vehicles and drivers** to a **trip** before the deadline → on expiry with no driver, the job moves to `reassignment_required` and appears in the office queue (operations decide: re-offer to another company or handle manually; the previous company's acceptance is recorded as lapsed, not deleted) → driver executes: pickup, in transit, **delivery confirmation** with **proof of delivery** (photos, signature, recipient, optional OTP, geolocation) → delivery accepted → **settlement** for the company (lines per trip, deductions/penalties documented, approved by Portak finance, payout recorded in the ledger). Shipment bidding is explicitly **out of scope**. Whether a driver may exist outside a company (independent driver) is **not decided** – see O29.
 
 ## 11. Cross-cutting requirements
 

@@ -150,7 +150,7 @@ POST /partner/sourcing-assignments/{id}/decline
 CRUD /transport/vehicles
 CRUD /transport/drivers                           (links a user to this company)
 GET  /transport/jobs                              offered/assigned to this company
-POST /transport/jobs/{id}/accept | /decline
+POST /transport/jobs/{id}/accept | /decline       [P] acts on this company's pending offer; accept is FINAL (no withdraw); decline needs a reason
 POST /transport/trips                             { "job_id", "vehicle_id", "driver_id", "planned_start" }
 PUT  /transport/trips/{id}/assignment             reassign truck/driver (audited, only before start)
 GET  /transport/trips/{id}
@@ -164,11 +164,16 @@ POST /driver/trips/{id}/deliveries                delivery confirmation (+ geo, 
 POST /driver/deliveries/{id}/proof                multipart PoD files (signature/photo)
 
 # admin
-POST /admin/transport/jobs/{id}/offer             { "organization_id": "…" }
+POST /admin/transport/jobs/{id}/offer             [P] { "organization_id": "…", "expires_at"?: "…" } – one pending offer per job; 409 if one is pending/accepted
+POST /admin/transport/jobs/{id}/offers/{offer}/withdraw   [P] only while pending
+POST /admin/transport/jobs/{id}/reassign          [P] only from `reassignment_required`; creates the next offer (or marks manual handling)
+GET  /admin/transport/reassignment-queue          [P] jobs whose driver-assignment deadline expired
+GET|PUT /admin/transport/settings/deadlines       [P] driver_assignment_minutes (default 30), audited; applies to new awards only
 POST /admin/transport/deliveries/{id}/accept | /reject
 POST /admin/settlements/{id}/approve | /reject    finance maker-checker
 ```
-Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path).
+Responses for a job expose `status`, `driver_deadline_at` (ISO-8601 UTC) and `seconds_remaining` so the Flutter app need not compute it. Errors: `409 offer_not_pending`, `409 offer_already_accepted`, `409 driver_deadline_expired`, `403` for a company that has no offer on the job. There is no public job board endpoint.
+Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; `POST /transport/trips` is refused after `driver_deadline_at` and for any company other than the accepted one; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path).
 
 ## 6. Contracts – Wallet, charges and deduction approvals
 

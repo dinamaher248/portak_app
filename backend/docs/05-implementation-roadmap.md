@@ -48,7 +48,7 @@ Depends on: Phase 1 Step 03 (organisations/roles), Phase 2 (forms), Phase 3 (quo
 ## Phase 6 – Transport companies & fleet (inland transportation service)
 Depends on Phase 3 (shipments with scope) and Phase 1 Step 03; can run **in parallel with Phase 5**.
 1. Transport company onboarding/verification, vehicles, drivers.
-2. Transport jobs (only when inland transport is in scope), offer/accept, trips (assign truck + driver), driver app API.
+2. Transport jobs (only when inland transport is in scope), **sequential targeted offers** (no public bidding), final acceptance, **configurable driver-assignment deadline (default 30 min)** with an idempotent expiry scheduler that returns the job to the office reassignment queue, trips (assign truck + driver), driver app API. Blocked on O29–O33 (doc 07).
 3. Delivery confirmation + proof of delivery (files, geo, OTP), acceptance.
 4. Settlements (company side + finance approval, ledger payout).
 

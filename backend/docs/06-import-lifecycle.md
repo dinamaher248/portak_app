@@ -174,7 +174,7 @@ Examples: a Path 3 shipment with only `customs_clearance` runs `accepted → in_
 
 Rules:
 - Only `ShipmentLifecycleService` changes status; each transition has permission, preconditions, history and audit. Clients never set status.
-- `transport_assigned` requires a trip whose vehicle and driver belong to the **same** transport company. A transport job exists only when inland transport is in scope.
+- `transport_assigned` requires a trip whose vehicle and driver belong to the **same** transport company, and that company is the one whose offer was accepted. A transport job exists only when inland transport is in scope. **[C]** If no driver is assigned before the driver-assignment deadline (default 30 min, configurable), the shipment does **not** reach `transport_assigned`; the job returns to the office/reassignment workflow (shipment status stays `customs_released`/`in_warehouse`).
 - `delivered` requires delivery confirmation and proof of delivery. `closed` requires in-scope charges settled and, where applicable, the transport settlement line.
 - Legacy mapping: `assigned_driver → transport_assigned`, `in_transit → inland_in_transit`, `pending →` request-level statuses (`draft … quoted`), others unchanged.
 
