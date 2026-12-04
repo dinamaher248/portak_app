@@ -2,42 +2,53 @@
 
 Status: PROPOSED. Each step is delivered on its own branch/commit set, reviewed, and approved before the next starts. Sudan is the first country; multi-country support is built into the data model from Phase 2.
 
+Scope anchor (CONFIRMED): three Import entry paths – **New Importer** (needs the China Partner), **Already Shipped** (Bill of Lading), **Already Purchased** (select services) – converging into one shipment lifecycle ([doc 06](06-import-lifecycle.md)). The roadmap is ordered by **technical dependency**; launch priority between paths is a business decision (O28).
+
 ## Phase 1 – Backend foundation
 | Step | Content | Status |
 |---|---|---|
 | 01 | Laravel skeleton, PostgreSQL, `/api/v1`, health, conventions, tests, README | Committed; **awaiting local verification** |
-| 01a | Architecture addendum documentation (this set) + minimal foundation alignment | This commit |
-| 02 | Authentication (OTP/password), tokens, acting-organisation context, rate limits | After approval |
+| 01a | Architecture addendum documentation + minimal foundation alignment | Committed (2nd commit) |
+| 01b | Import-path correction: three confirmed paths, B/L, service selection, consistency pass | This commit (3rd commit) |
+| 02 | Authentication (OTP/password), tokens, acting-organisation context, rate limits | **Not started** – after approval |
 | 03 | Users, Organizations, memberships, Roles/Permissions, policies, tenancy scope + cross-tenant test harness | |
 | 04 | Audit (append-only), Storage (private, signed URLs), Notifications skeleton, Countries/Currencies seed (Sudan/SDG) | |
 
 ## Phase 2 – Dynamic Form Engine & service catalogue
-1. Services catalogue + country availability.
+1. `services` with `kind` (request types and fulfilment services), country availability and `service_entry_paths`.
 2. Form definitions/versions/fields/options/conditions/file requirements (admin API), publish immutability + DB triggers.
 3. Validation/condition engine (shared grammar, server-authoritative), submissions + revisions, golden tests for version retention.
-4. Seed forms for the initial services (**all** services, not only Export); Flutter form renderer contract.
+4. Seed request-type forms for the **three import paths** and a form per fulfilment service (sea freight, customs clearance, inland transport, shipment insurance, shipment follow-up); Flutter form renderer contract.
 
-## Phase 3 – Import shipment core
-1. Shipment requests (entry path), shipments, status history, documents.
-2. Shared lifecycle state machine (doc 06) with guarded transitions.
-3. Customs broker/agent assignment and clearance tasks; warehouse hand-off.
-4. Tracking API for customers.
+## Phase 3 – Shipment requests, quotations and shared lifecycle (path-independent core)
+No China Partner and no wallet are required for this phase.
+1. `shipment_requests`, intake-strategy contract, request statuses.
+2. Quotation engine: `fee_rules`, `customer_quotes` + lines, issue, accept/reject, `QuoteLineSource` contract.
+3. `ShipmentConvergenceService` and `ShipmentLifecycleService` (service-driven stages, scope guard).
+4. **Path 3 – Already Purchased:** service selection, per-service forms, quotation from selected services.
+5. **Path 2 – Already Shipped:** B/L upload, verification, `shipment_tracking_events`, arrival transition.
+6. Customs broker/agent assignment and clearance tasks; warehouse hand-off; customer tracking API.
 
 ## Phase 4 – Wallet & financial integrity
 1. Currencies, wallet accounts, append-only ledger, balance cache + reconciliation job.
 2. Charges + **charge approvals** (fees).
 3. **Deduction requests + individual approvals** + atomic execution, expiry, idempotency, re-auth method.
-4. Deposits/payments integration (gateway adapters behind interfaces), refunds with maker-checker, finance reports.
+4. Deposits/payments (gateway adapters behind interfaces), refunds with maker-checker, finance reports.
 5. Security review of money flows before any production use.
 
-## Phase 5 – China Partner (sourcing)
-1. Partner organisations/profiles/users, partner portal API.
-2. Sourcing requests (form-driven), assignment, clarifications, versioned quotations, Portak customer quotes.
-3. Convergence into the shipment lifecycle (doc 06).
+## Phase 5 – China Partner & Path 1 (New Importer)
+China Partner functionality is scheduled **here, together with the only path that uses it**.
+Depends on: Phase 1 Step 03 (organisations/roles), Phase 2 (forms), Phase 3 (quotation engine, convergence). Path 1 **go-live** additionally needs Phase 4 for any payment step.
+1. Partner organisations/profiles/users and the partner portal API.
+2. Path 1 intake (product specifications), sourcing requests, assignment, clarifications.
+3. Partner quotations (price including delivery to the customer), versioned and immutable once submitted.
+4. Portak customer quotation = partner quotation line + local cost lines (reuses the Phase 3 engine).
+5. Convergence into the shared lifecycle with the `procurement` stage (scope per O25).
 
-## Phase 6 – Transport companies & fleet
+## Phase 6 – Transport companies & fleet (inland transportation service)
+Depends on Phase 3 (shipments with scope) and Phase 1 Step 03; can run **in parallel with Phase 5**.
 1. Transport company onboarding/verification, vehicles, drivers.
-2. Transport jobs, offer/accept, trips (assign truck + driver), driver app API.
+2. Transport jobs (only when inland transport is in scope), offer/accept, trips (assign truck + driver), driver app API.
 3. Delivery confirmation + proof of delivery (files, geo, OTP), acceptance.
 4. Settlements (company side + finance approval, ledger payout).
 
@@ -48,7 +59,24 @@ Performance, backups, observability, penetration test, data migration from the l
 Country configuration packs (services, forms, fees, documents), local payment/customs adapters.
 
 ## Dependency summary
-Auth → Organizations/Roles → Audit/Storage → Forms → Shipments → Wallet/Charges → ChinaPartners / Transport (parallelisable after Shipments + Wallet) → Hardening.
+```
+Auth → Organizations/Roles → Audit/Storage → Forms + Services
+     → Shipments (requests, quotes, convergence, lifecycle) ──► Path 3, Path 2
+     → Wallet/Charges ───────────────────────────────────────► payments for all paths
+     → ChinaPartners ► Path 1 (needs Forms, Shipments/Quotes; payments need Wallet)
+     → Transport (needs Shipments) ──────────────────────────► inland transportation service
+     → Hardening → Rollout
+```
+
+## Service availability gating (PROPOSED)
+A catalogue service is switched `active` only when its fulfilment capability exists, so customers are never offered something Portak cannot yet deliver:
+
+| Service | Becomes available after |
+|---|---|
+| Customs clearance, shipment follow-up | Phase 3 |
+| Sea freight, shipment insurance | Phase 3 as manual-fulfilment services (operations tasks and documents); automation OPEN (O24) |
+| Inland transportation | Phase 6 |
+| Sourcing (Path 1) | Phase 5 |
 
 ## Out of scope (unchanged)
 Shipment bidding system; separate warehouse application; microservices; rewriting the legacy Node server (it stays a reference until cut-over in Phase 7).

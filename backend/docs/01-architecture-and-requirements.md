@@ -31,14 +31,22 @@ Portak Logistics is a logistics and customs-clearance platform, launching in **S
 - Multi-country-ready, starting with Sudan.
 - **Admin configurability never bypasses financial integrity, authorization, security or audit.**
 
+### D6 – Import entry paths (CONFIRMED)
+There are exactly three Import entry paths, with distinct intake and workflows that converge into one shared shipment lifecycle where appropriate (details and the confirmed/proposed split in [doc 06](06-import-lifecycle.md)):
+1. **New Importer – Not Purchased Yet:** the customer submits product specifications; Portak assigns the sourcing request to a China Partner; the China Partner provides the product price including delivery to the customer; Portak adds the applicable local costs and prepares the final customer quotation; the customer accepts or rejects it.
+2. **Already Shipped – Not Arrived Yet:** the customer has already purchased and shipped the goods and uploads the Bill of Lading (B/L); Portak handles the remaining required procedures (shipment follow-up, customs clearance, applicable fees, inland transport) according to the requested service.
+3. **Already Purchased – Select Required Services:** the customer selects only the services needed (e.g. sea freight, customs clearance, inland transportation, shipment insurance); the system builds the request and quotation from the selected services.
+
+**Only the New Importer path involves the China Partner.** The other two paths neither require nor use it.
+
 ## 3. Actors and portals
 
 | Actor | Organisation-scoped? | Portal / app | Summary |
 |---|---|---|---|
-| Customer | No (individual user; business customers OPEN) | Customer app | Requests services, approves fees, approves wallet deductions, tracks shipments |
+| Customer | No (individual user; business customers OPEN) | Customer app | Chooses an import entry path, uploads the B/L (Already Shipped), selects services (Already Purchased), accepts or rejects quotations, approves fees, approves wallet deductions, tracks shipments |
 | Portak staff (admin, operations, finance, support, warehouse) | Platform level | Operations portal | Runs the platform; cross-organisation access is permission-gated and audited |
 | Customs broker / agent | Open: individual or office (see doc 07) | Customs app | Clearance work, costs, documents |
-| **China Partner** | **Yes – `china_partner` organisation** | **China Partner portal** | Sees only requests assigned to it; submits quotations |
+| **China Partner** | **Yes – `china_partner` organisation** | **China Partner portal** | Sees only New Importer sourcing requests assigned to it; submits quotations |
 | **Transport company** (owner, dispatcher, accountant) | **Yes – `transport_company` organisation** | **Transport company portal** | Manages fleet and drivers, takes trips, settlements |
 | **Driver** | **Yes – belongs to one transport company** | Driver app | Executes assigned trips, confirms delivery, captures proof of delivery |
 
@@ -65,7 +73,7 @@ The legacy server already had customer, customs_agent, driver, warehouse_manager
 - **Defense in depth (OPEN):** PostgreSQL Row-Level Security on tenant tables (`SET app.current_org`) as a second barrier.
 - Platform staff may access organisations' data only with explicit permissions; every cross-organisation read of sensitive data is audited.
 - File storage is namespaced per organisation; signed, expiring URLs; no public buckets.
-- A China Partner sees **only** requests assigned to its organisation and, by default, **not the customer's identity** (Portak is the intermediary) – OPEN, see doc 07.
+- A China Partner sees **only** New Importer sourcing requests assigned to its organisation (no access to Already Shipped / Already Purchased requests, B/L documents or shipments) and, by default, **not the customer's identity** (Portak is the intermediary) – OPEN, see doc 07.
 
 ## 6. Multi-country readiness (PROPOSED)
 
@@ -82,7 +90,7 @@ The legacy server already had customer, customs_agent, driver, warehouse_manager
 3. A deduction is possible only through **`wallet_deduction_requests` → `wallet_deduction_approvals` → ledger debit**, in that order.
 4. The approval is bound to the exact **amount, currency, wallet, purpose and target** (via a canonical hash). If anything changes, the approval is void.
 5. **One approval ↔ at most one ledger debit** (unique constraint). Approvals expire and are single-use.
-6. Approving a fee quote / invoice (`charge approval`) is a **different record** and never creates a deduction.
+6. Approving a fee quote / invoice (`charge approval`) is a **different record** and never creates a deduction. Accepting a **customer quotation** is a third, separate commercial decision and also moves no money.
 7. Staff, admins and partner/transport users **cannot approve on behalf of a customer** and cannot create approvals. No admin override path exists.
 8. The approval step requires strong customer re-authentication (OTP/PIN/biometric – method OPEN) and records device, IP, locale and time.
 9. Reversals/refunds are new ledger entries linked to the original, with their own authorisation and audit; nothing is ever updated or deleted.
@@ -90,19 +98,21 @@ The legacy server already had customer, customs_agent, driver, warehouse_manager
 
 ## 8. Dynamic form engine (PROPOSED, implements D4)
 
-- Every service and request type has a **form definition**; a definition has **immutable published versions**; submissions point at the exact version.
+- Every service and request type has a **form definition**; a definition has **immutable published versions**; submissions point at the exact version. The three import entry paths are request types with their own intake forms, and each selectable service (e.g. sea freight, customs clearance, inland transportation, shipment insurance) has its own independently configurable form.
 - Fields have types (text, number, date, select, multi-select, boolean, file, country, port, …), options, validation rules, visibility, conditional logic, and file requirements.
 - Conditions and validation are stored as **declarative JSON** (a small, whitelisted expression grammar). **No code or script is ever stored or evaluated.**
 - The server validates every submission against the stored version; clients render from the same definition.
 - Guard rails (admin configurability never bypasses integrity): form answers are **inputs, never authority** – fees, prices, taxes, approvals and wallet movements are never taken from answers; publishing a form is permissioned and audited; forms for services with financial impact can require a second approver (maker-checker – OPEN); personally sensitive fields can be flagged for restricted visibility and masking.
 
-## 9. China Partner flow (PROPOSED, implements D1)
+## 9. China Partner flow (PROPOSED, implements D1 – New Importer path only)
 
-Customer submits a sourcing request (dynamic form) → Portak reviews and **assigns to a China Partner organisation** → partner reviews specifications, may request clarification, **submits a quotation** (versioned, with validity) → Portak evaluates and issues its **own customer quote** (partner prices are never shown to customers unless Portak decides so – OPEN) → customer accepts → order proceeds into the shared import lifecycle (doc 06).
+The China Partner participates only in **Path 1 – New Importer**:
+customer submits product specifications → Portak reviews and **assigns the sourcing request to a China Partner organisation** → partner reviews specifications (may ask clarifications through Portak) → partner **submits the product price including delivery to the customer** (versioned, with validity) → Portak adds the applicable local costs and issues its **own customer quotation** (partner prices are not shown to customers unless Portak decides – OPEN) → customer accepts or rejects → acceptance converges into the shared shipment lifecycle ([doc 06](06-import-lifecycle.md)).
 
+Paths 2 and 3 never create sourcing assignments; this is enforced in the data model, not only in code. Open points: meaning of "including delivery to the customer" (O20), one vs several partners per request (O27), post-acceptance procurement and payments (O25).
 ## 10. Transport company flow (PROPOSED, implements D3)
 
-Portak (or the shipment lifecycle) creates a **transport job** → offered/assigned to a transport company → the company **assigns one of its own vehicles and drivers** to a **trip** → driver executes: pickup, in transit, **delivery confirmation** with **proof of delivery** (photos, signature, recipient, optional OTP, geolocation) → delivery accepted → **settlement** for the company (lines per trip, deductions/penalties documented, approved by Portak finance, payout recorded in the ledger). Shipment bidding is explicitly **out of scope**.
+When inland transportation is in a shipment's scope (any entry path), Portak (or the shipment lifecycle) creates a **transport job** → offered/assigned to a transport company → the company **assigns one of its own vehicles and drivers** to a **trip** → driver executes: pickup, in transit, **delivery confirmation** with **proof of delivery** (photos, signature, recipient, optional OTP, geolocation) → delivery accepted → **settlement** for the company (lines per trip, deductions/penalties documented, approved by Portak finance, payout recorded in the ledger). Shipment bidding is explicitly **out of scope**.
 
 ## 11. Cross-cutting requirements
 

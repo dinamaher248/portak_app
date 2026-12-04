@@ -33,10 +33,14 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 | **Form definitions** | — | C/R/U | R | R | R | — | — | — | — |
 | **Form versions** | — | C/R, **P** (maker-checker OPEN) | R | R | — | — | — | — | — |
 | **Form submissions** | own C/R | R | R | R (financial subset) | R (masked) | R (asg) | R (asg, masked) | R (asg job data only) | — |
-| Sourcing requests | own C/R | R | CRU, assign | R | R | — | R (asg) | — | — |
-| **Sourcing quotations** | — | R | R/A | R | — | — | **org C/R/U (draft→submit)** | — | — |
-| Customer quotes | own R/**A (accept)** | R | CRU | R | R | — | — | — | — |
-| Shipments | own C/R | R | CRU | R | R | R/U (asg) | — | R (asg jobs) | R (asg trip) |
+| Sourcing requests (**New Importer path only**) | own R (created through the shipment request) | R | CRU, assign | R | R | — | R (asg, masked) | — | — |
+| **Sourcing quotations** (New Importer only) | — | R | R/A | R | — | — | **org C/R/U (draft→submit)** | — | — |
+| **Customer quotations (all paths)** | own R / **accept or reject** | R | CRU, issue | R | R | — | — | — | — |
+| **Shipment requests (3 entry paths)** | own C/R/U (draft), submit, cancel | R | CRU | R | R | — | — | — | — |
+| **Service selection / requested services** | own C/U (before quotation is issued) | R | CRU | R | R | — | — | — | — |
+| **Bill of Lading** | own C/R (upload; correct until verified) | R | CRU, **verify / reject** | R | R | R (asg) | — | — | — |
+| Shipments (created on quotation acceptance) | own R | R | CRU | R | R | R/U (asg) | — | R (asg jobs) | R (asg trip) |
+| **Tracking events** | own R | R | CRU (manual events) | R | R | R (asg) | — | — | — |
 | Charges (fees) | own R | R | CRU | CRU | R | propose | — | — | — |
 | **Charge approvals** | own **A** | — | — | — | — | — | — | — | — |
 | Wallet accounts / ledger | own R | R | — | R | R (masked) | — | — | — | — |
@@ -62,7 +66,9 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 5. **Form configuration:** forms cannot alter authorisation, amounts, approvals or ledger behaviour; publishing needs `form.version.publish`; all changes are audited.
 6. **Privileged access:** `super_admin` and `finance` actions on money are audited with reason; MFA required for platform roles (method OPEN).
 7. **Least data:** China Partner and transport roles receive masked projections (no customer wallet, no unrelated customer data, no other partner's prices).
+8. **Path isolation:** China Partner roles apply only to sourcing assignments of the New Importer path; they never see Already Shipped / Already Purchased requests, B/L documents or shipments. Transport roles see only the delivery data of their assigned jobs, never B/L or quotation data.
+9. **Three separate customer actions:** quotation acceptance, charge approval and wallet deduction approval are distinct permissions and records; holding one never implies another (doc 06 §8).
 
 ## 4. Permission key naming (PROPOSED)
 
-`<module>.<resource>.<action>` – e.g. `forms.version.publish`, `wallet.deduction.approve` (customer-only, non-assignable), `transport.trip.assign`, `sourcing.quotation.submit`, `finance.settlement.approve`. Policies check permission **and** organisation/ownership; tests assert denial for each role/resource pair in the matrix.
+`<module>.<resource>.<action>` – e.g. `forms.version.publish`, `wallet.deduction.approve` (customer-only, non-assignable), `transport.trip.assign`, `sourcing.quotation.submit`, `finance.settlement.approve`, `shipments.request.submit`, `quotes.quote.accept`, `quotes.quote.issue`, `shipments.bl.upload`, `shipments.bl.verify`, `shipments.tracking.record`. Policies check permission **and** organisation/ownership; tests assert denial for each role/resource pair in the matrix.

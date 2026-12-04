@@ -15,11 +15,11 @@ Added by the addendum (empty placeholders only): **Organizations, ChinaPartners,
 | Organizations | Organisations, memberships, tenancy context | Users |
 | Roles | Roles, permissions, policies registry | Organizations |
 | Audit | Append-only audit trail | – |
-| Services | Service catalogue, country availability | Forms |
+| Services | Service catalogue (request types and fulfilment services), country availability, path availability | Forms |
 | **Forms** | Definitions, versions, fields, options, conditions, submissions, validation engine | Storage |
-| Shipments | Shipment requests, shipments, lifecycle, history | Forms, Services |
-| Quotes | Customer quotes | Shipments, ChinaPartners |
-| **ChinaPartners** | Partner profiles, sourcing requests/assignments/quotations | Organizations, Forms |
+| Shipments | Shipment requests for the 3 entry paths (intake strategies), service selection, shipments, lifecycle, Bill of Lading, tracking events | Forms, Services, Quotes (via contract) |
+| Quotes | Customer quotations for **all** paths: lines from fee rules/manual lines/`QuoteLineSource` providers, issue, accept/reject | Shipments, Services, Finance (fee rules). Does **not** depend on ChinaPartners |
+| **ChinaPartners** | **New Importer path only:** partner profiles, sourcing requests/assignments/clarifications/quotations; registers as a `QuoteLineSource` for Path 1 | Organizations, Forms, Shipments |
 | Brokers | Customs brokers/agents, clearance tasks | Shipments |
 | **Transport** | Companies, vehicles, drivers, jobs, trips, PoD, settlements (operational side) | Organizations, Shipments |
 | **Wallet** | Accounts, ledger, deduction requests & approvals | Audit |
@@ -40,7 +40,7 @@ Routes are grouped by audience; the audience determines middleware (`auth`, acti
 | `/api/v1/auth/*`, `/api/v1/health*` | public/any | – |
 | `/api/v1/customer/*` | customer app | own records |
 | `/api/v1/admin/*` | Portak staff | platform, permissioned |
-| `/api/v1/partner/*` | China Partner portal | acting organisation = `china_partner` |
+| `/api/v1/partner/*` | China Partner portal (New Importer sourcing only) | acting organisation = `china_partner` |
 | `/api/v1/transport/*` | Transport company portal | acting organisation = `transport_company` |
 | `/api/v1/driver/*` | Driver app | own trips |
 | `/api/v1/broker/*` | Customs app | assigned work |
@@ -83,18 +83,55 @@ Submission request: `{ "form_version": 4, "answers": { "hs_code": "850440", … 
 Rules: the server validates against **that exact version** (`422` with per-field `errors` keyed by field key), re-evaluates conditions server-side, rejects unknown keys, and stores `form_version_id` + checksum. A submission to an archived version is refused only for *new* submissions; existing ones stay valid forever.
 Condition grammar: JSON AST with whitelisted operators (`eq, neq, in, gt, lt, and, or, not, filled`). No scripting.
 
-## 4. Contracts – China Partner
+## 3b. Contracts – Import entry paths, service selection, Bill of Lading and quotations
 
 ```
-# customer
-POST /customer/sourcing-requests                  (wraps a form submission)
-GET  /customer/sourcing-requests/{id}             status + Portak's customer quote (never partner price unless allowed)
-POST /customer/customer-quotes/{id}/accept        accepts Portak's quote (no money movement)
+GET  /customer/import-paths                       the three paths with their request-type forms and available services
+
+POST /customer/shipment-requests                  create DRAFT
+     { "entry_path": "new_importer" | "already_shipped" | "already_purchased",
+       "form_version": 3, "answers": {…}, "files": {…},
+       "services": [ { "service": "sea_freight", "form_version": 2, "answers": {…} }, … ] }
+PUT  /customer/shipment-requests/{id}             edit while draft / awaiting_customer
+POST /customer/shipment-requests/{id}/submit
+POST /customer/shipment-requests/{id}/cancel
+GET  /customer/shipment-requests/{id}             status, selected services, quotation(s), B/L status
+
+# Path 2 - Bill of Lading
+POST /customer/shipment-requests/{id}/bill-of-lading   multipart: file + structured fields (bl_number, carrier, vessel, ports, ETA, containers)
+PUT  /customer/bills-of-lading/{id}                    correct data / replace file (new version) while uploaded or rejected
+GET  /customer/shipments/{id}/tracking                 tracking timeline
+POST /admin/bills-of-lading/{id}/verify | /reject      { "reason" } on reject
+POST /admin/shipments/{id}/tracking-events             manual event (departed, ETA change, arrived …)
+GET  /broker/shipments/{id}/bill-of-lading             assigned broker only
+
+# Quotations (all paths)
+POST /admin/shipment-requests/{id}/quotes         build draft; Path 1 may reference "based_on_sourcing_quotation_id"
+PUT  /admin/quotes/{id}                           edit draft
+POST /admin/quotes/{id}/issue
+GET  /customer/quotes/{id}
+POST /customer/quotes/{id}/accept                 creates the shipment (convergence); NO wallet effect
+POST /customer/quotes/{id}/reject                 { "reason" }
+```
+
+Path rules enforced by the server (stable error `code`s):
+- `new_importer`: `services` must be omitted (scope derives from the quotation). A sourcing record is created by the system on submit.
+- `already_shipped`: submit is refused with `422 bill_of_lading_required` until a non-rejected B/L exists; requested services are optional/mandatory per O22.
+- `already_purchased`: `422 no_services_selected` if the list is empty; every selected service must be available on this path and country, and each is validated against its own form version. The quotation contains only the selected services.
+- Any path other than `new_importer` receives `409 sourcing_not_applicable` from sourcing endpoints.
+- Acceptance is idempotent (`Idempotency-Key`); a second call returns the same shipment.
+
+## 4. Contracts – China Partner (New Importer path only)
+
+```
+# customer – no separate sourcing endpoint: the request is created through
+# POST /customer/shipment-requests with entry_path=new_importer (see 3b)
+GET  /customer/sourcing-requests/{id}             read-only status of the sourcing step (partner price never shown unless Portak decides, O3)
 
 # admin
-POST /admin/sourcing-requests/{id}/assignments    { "partner_organization_id": "…" }
-GET  /admin/sourcing-requests/{id}/quotations     compare partner quotations
-POST /admin/customer-quotes                       build customer quote from a partner quotation
+POST /admin/sourcing-requests/{id}/assignments    { "partner_organization_id": "…" }   409 sourcing_not_applicable unless entry_path=new_importer
+GET  /admin/sourcing-requests/{id}/quotations     partner quotation(s); one active assignment by default (O27)
+# Portak's customer quotation is built through POST /admin/shipment-requests/{id}/quotes (see 3b)
 
 # partner (acting org = china_partner)
 GET  /partner/sourcing-assignments                only own assignments (masked customer)
@@ -131,7 +168,7 @@ POST /admin/transport/jobs/{id}/offer             { "organization_id": "…" }
 POST /admin/transport/deliveries/{id}/accept | /reject
 POST /admin/settlements/{id}/approve | /reject    finance maker-checker
 ```
-Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; a driver cannot be on two overlapping trips.
+Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path).
 
 ## 6. Contracts – Wallet, charges and deduction approvals
 
@@ -147,7 +184,7 @@ POST /customer/wallet/deduction-requests/{id}/approve   { "auth": { "method": "o
 POST /customer/wallet/deduction-requests/{id}/reject
 ```
 Responses and errors specific to money: `409 approval_expired | approval_already_used | payload_changed`, `402 insufficient_funds`, `422 reauth_failed`. Approving executes the debit **only** inside the same atomic transaction that consumes the approval; there is no separate "execute" endpoint callable by staff.
-There is **no** admin/staff endpoint to approve, edit, delete or back-date approvals or ledger entries. Refunds: `POST /admin/finance/refund-requests` (maker) + `…/{id}/approve` (checker, different user) → creates a reversing ledger entry.
+There is **no** admin/staff endpoint to approve, edit, delete or back-date approvals or ledger entries. Refunds: `POST /admin/finance/refund-requests` (maker) + `…/{id}/approve` (checker, different user) → creates a reversing ledger entry. Quotation acceptance (3b) is a separate endpoint and never touches the wallet.
 
 ## 7. Conventions to adopt in the foundation
 

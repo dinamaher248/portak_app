@@ -10,12 +10,12 @@ Branch: `feature/laravel-backend-foundation`.
 | 03 | [Roles & permissions](03-roles-and-permissions.md) | Roles, scoping, permission matrix, financial/admin guard rails |
 | 04 | [API modules & contracts](04-api-modules-and-contracts.md) | Module map, route groups per portal, request/response contracts for the new areas |
 | 05 | [Implementation roadmap](05-implementation-roadmap.md) | Phase breakdown and dependencies |
-| 06 | [Import lifecycle](06-import-lifecycle.md) | How the Import entry paths converge into one shipment lifecycle |
+| 06 | [Import lifecycle](06-import-lifecycle.md) | The three confirmed Import entry paths (New Importer, Already Shipped, Already Purchased), B/L, service selection, and how they converge into one shipment lifecycle |
 | 07 | [Foundation alignment & open items](07-foundation-alignment-and-open-items.md) | Foundation changes needed now, and decisions still OPEN |
 
 ## Conventions used in these documents
 
-- **CONFIRMED** – stated by the product owner in the Portak Addendum.
+- **CONFIRMED** – stated by the product owner (Portak Addendum and the confirmed Import entry paths).
 - **PROPOSED** – the architect's recommendation, derived from the confirmed decisions; needs review.
 - **OPEN** – not decided; listed again in document 07.
 - Table and route names are proposals. Nothing here is migrated or routed yet.

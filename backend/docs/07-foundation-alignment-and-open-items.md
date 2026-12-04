@@ -20,7 +20,10 @@ Foundation-level items **needed soon, not implemented now** (scheduled in the ro
 5. **Pagination/meta conventions** in `ApiResponse` – with the first list endpoint.
 6. **Cross-tenant test base class** – Step 03.
 7. Replace the sandbox-only assumption that tests use SQLite: add a CI job running tests on **PostgreSQL** before any trigger/RLS/jsonb feature lands (SQLite cannot validate those).
-8. Audience-prefixed route files per portal (`customer`, `admin`, `partner`, `transport`, `driver`, `broker`) – module `Routes/` can already host them; the loader may need a convention update at Step 02.
+8. **Entry-path strategy contract** (`ShipmentIntake`) and **`QuoteLineSource` contract** – Phase 3, defined before any path is built.
+9. Audience-prefixed route files per portal (`customer`, `admin`, `partner`, `transport`, `driver`, `broker`) – module `Routes/` can already host them; the loader may need a convention update at Step 02.
+
+Import-path correction (this commit): **no foundation code change is needed.** The `Shipments`, `Quotes`, `Services`, `ChinaPartners` and `Forms` placeholders already cover the design; no new module folders were added.
 
 Not changed on purpose: the `/api/v1` prefix, response envelope, exception rendering, locale handling, CORS policy, health endpoints, tests.
 
@@ -32,11 +35,16 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 - `zipFile.zip` (≈25 MB) committed to the repository.
 - Flat role model and single-table `drivers` without organisation ownership.
 
-## 3. OPEN decisions
+## 3. Resolved decisions
+
+| # | Decision | Resolution |
+|---|---|---|
+| R1 | Definition of the three Import entry paths (formerly O1) | **Confirmed by the product owner:** New Importer – Not Purchased Yet; Already Shipped – Not Arrived Yet; Already Purchased – Select Required Services. Documented in [doc 06](06-import-lifecycle.md). Only New Importer uses the China Partner |
+
+## 4. OPEN decisions
 
 | # | Topic | Options / note |
 |---|---|---|
-| O1 | **Definition of the three Import entry paths** | Not defined in the provided material (doc 06 uses assumptions) – **needs product owner input** |
 | O2 | Customer visibility for China Partners | Default proposal: masked (Portak is the intermediary) |
 | O3 | Are partner prices ever shown to customers? | Default proposal: no |
 | O4 | Business customers (company accounts) | Separate organisation type vs. individual-only at launch |
@@ -55,7 +63,16 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 | O17 | MFA for platform roles | Method and enforcement |
 | O18 | OpenAPI tooling and contract review with Flutter team | |
 | O19 | Data retention & privacy requirements (Sudan and future countries) | |
+| O20 | Meaning of "product price including delivery to the customer" (Path 1) | Delivery point/Incoterm, which segments the partner price covers, whether a breakdown is stored/visible |
+| O21 | Local costs in the customer quotation | Estimate vs binding; handling of customs duties assessed later (new charge + approval?); fee-rule scope |
+| O22 | Path 2 quotation and mandatory services | Is an upfront quotation required or only charges as they arise? Which services are default (follow-up, clearance) vs optional (inland transport)? |
+| O23 | B/L verification and tracking | Verifier and SLA, mandatory B/L fields, supporting documents, duplicate rule, B/L release types, manual vs carrier-API tracking |
+| O24 | Path 3 service catalogue and rules | Initial catalogue beyond the four examples, dependencies/exclusions between services, amendments after acceptance, auto-issued vs reviewed quotations, manual-fulfilment workflow (e.g. insurance) |
+| O25 | Path 1 after acceptance | Who pays the supplier and when, partner progress updates, who uploads the B/L, partner remuneration/settlement |
+| O26 | Quotation lifecycle | Validity, expiry, rejection reasons, renegotiation/counter-offer, re-issue |
+| O27 | One vs several China Partners per sourcing request | Default proposal: one active assignment; competing quotes only if the business wants them |
+| O28 | Launch order of the paths and service-availability gating | Which path launches first in Sudan; whether services are hidden until their fulfilment module exists (proposed) |
 
-## 4. Next step
+## 5. Next step
 
-After you confirm the open items that block it (O1, O4–O7, O11 first), the recommended next step is **Phase 1 Step 02 – Authentication and acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy). Step 02 is **not started**.
+After you confirm the open items that block it (O4–O7, O11 first, plus O20–O22 for the import paths), the recommended next step is **Phase 1 Step 02 – Authentication and acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy). Step 02 is **not started**.

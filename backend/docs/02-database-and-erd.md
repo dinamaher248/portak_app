@@ -45,14 +45,32 @@ erDiagram
     form_submissions ||--o{ form_submission_values : holds
     form_submissions ||--o{ form_submission_files : attaches
 
-    form_submissions ||--o| sourcing_requests : "request data"
+    users ||--o{ shipment_requests : submits
+    form_submissions ||--o| shipment_requests : "intake data"
+    shipment_requests ||--o{ shipment_request_services : "services in scope"
+    services ||--o{ shipment_request_services : "scope"
+    services ||--o{ service_entry_paths : "allowed on path"
+    shipment_request_services ||--o| form_submissions : "service form"
+
+    shipment_requests ||--o| sourcing_requests : "ONLY new_importer"
     sourcing_requests ||--o{ sourcing_assignments : "assigned to"
     organizations ||--o{ sourcing_assignments : "china partner"
     sourcing_assignments ||--o{ sourcing_quotations : "priced by"
     sourcing_quotations ||--o{ sourcing_quotation_items : lists
 
-    form_submissions ||--o| shipment_requests : "request data"
-    shipment_requests ||--o| shipments : "converges into"
+    shipment_requests ||--o{ bills_of_lading : "required for already_shipped"
+    bills_of_lading ||--o{ bl_containers : lists
+    bills_of_lading ||--o{ shipment_tracking_events : "tracked by"
+
+    shipment_requests ||--o{ customer_quotes : "quoted by"
+    customer_quotes ||--o{ customer_quote_lines : itemizes
+    sourcing_quotations ||--o{ customer_quote_lines : "source for new_importer only"
+    customer_quotes ||--o| customer_quote_decisions : "accepted or rejected"
+    customer_quotes ||--o| shipments : "acceptance converges into"
+    shipment_requests ||--o| shipments : origin
+    shipments ||--o{ shipment_services : "in scope"
+    shipments ||--o{ shipment_tracking_events : tracked
+    shipments ||--o{ bills_of_lading : holds
     shipments ||--o{ shipment_status_history : logs
     shipments ||--o{ charges : "fees/costs"
     charges ||--o{ charge_approvals : "customer approves fee"
@@ -87,16 +105,15 @@ erDiagram
 | `role_permissions` | role_id, permission_id | Admin can edit non-system roles only within guard rails (doc 03) |
 | `audit_logs` | id, at, actor_user_id, acting_organization_id, action, subject_type/id, summary jsonb, request_id, ip | Append-only |
 
-### 3.2 China Partner Management
+### 3.2 China Partner Management (New Importer path only)
 | Table | Key columns | Notes |
 |---|---|---|
 | `china_partner_profiles` | organization_id PK/FK, contact info, specialties, payout/billing info ref, status | Profile of a `china_partner` organisation |
-| `sourcing_requests` | id, customer_id, form_submission_id, status, country_code, created_at | The customer-facing request; its data lives in the form submission |
-| `sourcing_assignments` | id, sourcing_request_id, partner_organization_id, assigned_by, status (assigned/clarification/quoted/declined/expired), due_at | Partner visibility derives from this table |
+| `sourcing_requests` | id, shipment_request_id UNIQUE, entry_path (fixed `new_importer`), status, created_at | Created only for Path 1. Composite FK `(shipment_request_id, entry_path)` → `shipment_requests(id, entry_path)` plus `CHECK (entry_path = 'new_importer')` makes a sourcing record impossible for any other path. Specifications live in the request's form submission |
+| `sourcing_assignments` | id, sourcing_request_id, partner_organization_id, assigned_by, status (assigned/clarification/quoted/declined/expired), due_at | Partner visibility derives from this table. PROPOSED: at most one active assignment per sourcing request (partial unique index); reassignment closes the old one (competing partner quotes are OPEN, O27) |
 | `sourcing_clarifications` | id, assignment_id, author_user_id, message, files | Q&A between Portak and partner |
-| `sourcing_quotations` | id, assignment_id, version, currency_code, total_minor, lead_time_days, valid_until, status (draft/submitted/withdrawn/accepted/rejected), submitted_by | Versioned; submitted quotations are immutable (a revision = new version) |
+| `sourcing_quotations` | id, assignment_id, version, currency_code, total_minor, goods_price_minor NULL, delivery_to_customer_minor NULL, delivery_terms NULL, lead_time_days, valid_until, status (draft/submitted/withdrawn/accepted/rejected), submitted_by | `total_minor` is the product price **including delivery to the customer** (CONFIRMED). The breakdown columns and `delivery_terms` (destination/Incoterm) are PROPOSED pending O20. Versioned; submitted quotations are immutable (a revision = new version) |
 | `sourcing_quotation_items` | quotation_id, line_no, description, qty, unit_price_minor, spec_ref | |
-| `customer_quotes` | id, sourcing_request_id, based_on_quotation_id, price lines, valid_until, status | Portak's own offer to the customer; separate from partner price |
 
 ### 3.3 Transport Company & Fleet Management
 | Table | Key columns | Notes |
@@ -104,7 +121,7 @@ erDiagram
 | `transport_company_profiles` | organization_id, commercial reg./licence refs, payout details ref, status | Verification state controls whether jobs can be offered |
 | `vehicles` | id, organization_id, plate_number, type, capacity, status, documents | **Owned by one company**; unique(org, plate) |
 | `transport_drivers` | id, organization_id, user_id, licence_no, licence_expiry, status | Driver belongs to **one company** at a time |
-| `transport_jobs` | id, shipment_id, origin, destination, status, offered_to_organization_id, accepted_at | Work unit created from the shipment lifecycle |
+| `transport_jobs` | id, shipment_id, origin, destination, status, offered_to_organization_id, accepted_at | Work unit created from the shipment lifecycle, **only when inland transportation is in the shipment's scope** |
 | `trips` | id, organization_id, transport_job_id, vehicle_id, driver_id, status, planned/started/ended_at, assigned_by | Constraint: vehicle and driver must belong to `trips.organization_id` (composite FK) |
 | `trip_stops` | trip_id, seq, type (pickup/dropoff), location, eta, arrived_at | |
 | `delivery_confirmations` | id, trip_id, shipment_id, confirmed_by_driver_id, confirmed_at, recipient_name, otp_verified bool, geo | One per delivered shipment |
@@ -115,9 +132,10 @@ erDiagram
 ### 3.4 Dynamic Form Engine
 | Table | Key columns | Notes |
 |---|---|---|
-| `services` | id, key, country_code, name i18n, status | Catalogue of services/request types (all of them, not only Export) |
+| `services` | id, key, kind (`request_type` \| `fulfilment_service`), country_code, name i18n, status | Catalogue of request types (the three import paths) and fulfilment services (e.g. sea freight, customs clearance, inland transport, shipment insurance, shipment follow-up, sourcing). Keys are PROPOSED; a service becomes `active` only when its fulfilment capability is released |
 | `form_definitions` | id, key, name i18n, owner (platform), status | Logical form, e.g. "import-clearance" |
 | `service_form_bindings` | service_id, form_definition_id, country_code, active_from | Each service independently binds its own form |
+| `service_entry_paths` | service_id, entry_path, mode (`selectable` \| `default_included` \| `derived` \| `not_available`) | Which services a path may offer, e.g. Path 3 `selectable`; Path 1 `derived` from the quotation; Path 2 per requested service (O22). PROPOSED |
 | `form_versions` | id, form_definition_id, version_no, status (draft/published/archived), schema_checksum, published_at, published_by | **Published = immutable** (trigger + app guard) |
 | `form_sections` | id, form_version_id, key, title i18n, sort, visibility jsonb | |
 | `form_fields` | id, form_version_id, section_id, key, type, label i18n, help i18n, required, sort, validation jsonb, visibility jsonb, default jsonb, sensitivity | `key` unique per version; type from a **whitelist** |
@@ -145,8 +163,29 @@ Version-retention guarantee: a submission stores `form_version_id` **and** `sche
 
 Execution rule (single DB transaction, row lock on the account): verify approval exists, `decision=approved`, not expired, not used, payload hash and amount match, balance sufficient → insert one debit ledger entry referencing the approval → mark the request `executed` → write audit record. Any failure leaves no money movement.
 
-### 3.6 Shipment core (shared lifecycle)
-Evolves the legacy `shipments`/`shipment_status_history`/`documents`/`notifications` tables: `shipment_requests` (entry path + form submission), `shipments` (entry_path, status, parties, ports, warehouse, customs agent, country), `shipment_status_history`, `documents`. Costs move out of the shipment row into `charges` (§3.5). Detailed lifecycle in doc 06.
+### 3.6 Shipment requests, service selection and quotations (all three paths) – PROPOSED
+| Table | Key columns | Notes |
+|---|---|---|
+| `shipment_requests` | id, customer_id, **entry_path** (`new_importer` \| `already_shipped` \| `already_purchased`), status, country_code, form_submission_id, submitted_at | One per customer request. `UNIQUE (id, entry_path)` supports the path-guard foreign keys |
+| `shipment_request_services` | id, shipment_request_id, service_id, form_submission_id NULL, selected_by (customer \| system \| operations), status | Path 3: the customer's selections, each with its own form submission. Path 2: the requested services. Path 1: derived from the quotation lines |
+| `customer_quotes` | id, shipment_request_id, version, currency_code, total_minor, valid_until, status (draft/issued/accepted/rejected/expired/superseded), issued_by | Portak's offer to the customer, **for every path**. Separate from any partner price |
+| `customer_quote_lines` | quote_id, line_no, service_id NULL, kind (goods_and_delivery / local_cost / freight / clearance / transport / insurance / other), description, amount_minor, source (`partner_quotation` \| `fee_rule` \| `manual`), source_ref | Path 1 includes the accepted partner quotation as a line (`partner_quotation`); Paths 2/3 never reference one |
+| `customer_quote_decisions` | id, quote_id UNIQUE, customer_id, decision (accepted/rejected), reason NULL, decided_at, device, ip | Append-only. **Moves no money** and creates no wallet records |
+| `fee_rules` | id, country_code, service_id, code, calculation (fixed / percentage / whitelisted tiered), currency_code, active_from/to | Source of local-cost and service-fee lines. PROPOSED; scope and estimate-vs-binding behaviour OPEN (O21) |
+
+### 3.7 Shipments, Bill of Lading and tracking (shared core) – PROPOSED
+Evolves the legacy `shipments`, `shipment_status_history`, `documents` and `notifications` tables.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `shipments` | id, tracking_number, customer_id, entry_path, shipment_request_id, accepted_quote_id UNIQUE, country_code, status, warehouse_id, customs_agent_id | One table for all paths. `UNIQUE (accepted_quote_id)` = at most one shipment per accepted quote. Cost columns of the legacy table move to `charges` |
+| `shipment_services` | shipment_id, service_id, status (`pending` / `active` / `done` / `not_in_scope`), fulfilment_status | The **scope**. Drives which lifecycle stages apply (doc 06 §7) |
+| `shipment_status_history` | id, shipment_id, from_status, to_status, actor, reason, at | Append-only |
+| `bills_of_lading` | id, shipment_request_id, shipment_id NULL, version, bl_number, carrier, vessel, voyage, port_of_loading, port_of_discharge, etd, eta, consignee, file_id, checksum, status (uploaded/under_review/verified/rejected), rejection_reason, verified_by, verified_at | **Required for `already_shipped`** (enforced in app + submission guard); also attachable for other paths. Verified files are immutable; replacements are new versions |
+| `bl_containers` | bill_of_lading_id, container_no, type, seal_no | |
+| `shipment_tracking_events` | id, shipment_id, bill_of_lading_id NULL, type (departed/transshipment/eta_changed/arrived/…), location, occurred_at, source (`manual` \| `carrier_api`), recorded_by | Append-only timeline shown to the customer |
+| `charges`, `charge_approvals` | see 3.5 | Created from accepted quote lines and later events |
+| `documents` | id, subject_type/id, document_type, file_id, uploaded_by, status | Generic documents; B/L has its own table because of verification and tracking |
 
 ## 4. Key integrity rules
 
@@ -156,6 +195,11 @@ Evolves the legacy `shipments`/`shipment_status_history`/`documents`/`notificati
 4. Ledger `currency_code` equals its account's currency.
 5. Tenant tables always filtered by `organization_id`; cross-tenant tests mandatory.
 6. Settlement lines reference only `delivered`, confirmed trips of the settling organisation.
+7. **Path guard:** `sourcing_requests` can exist only for `entry_path = 'new_importer'` (composite FK + CHECK). Paths 2 and 3 can never have sourcing records.
+8. **B/L guard:** an `already_shipped` request cannot leave `draft` without at least one non-rejected `bills_of_lading` row; `UNIQUE (carrier, bl_number)` among non-rejected rows (rule to confirm with operations, O23).
+9. **Scope guard:** a `customer_quote_lines` row with a `service_id` must reference a service in the request's `shipment_request_services` (Path 3 quotes contain only selected services).
+10. **One shipment per accepted quote** (`shipments.accepted_quote_id` UNIQUE) and quotes are immutable once issued (changes = new version).
+11. `customer_quote_decisions` cannot reference or create wallet/ledger rows; money moves only through deduction approvals.
 
 ## 5. Legacy mapping (reference only – no migration in this step)
 
@@ -168,3 +212,5 @@ Evolves the legacy `shipments`/`shipment_status_history`/`documents`/`notificati
 | `shipments.cost/customs_fee/customs_tax/additional_fees` | `charges` rows |
 | `POST /wallet/pay-shipment` | Replaced by deduction request + approval flow |
 | `audit_logs` | `audit_logs` (append-only, adds acting organisation) |
+| `shipments.status` (`pending`, `assigned_driver`, `in_transit`, …) | Request-level statuses before acceptance; `assigned_driver → transport_assigned`, `in_transit → inland_in_transit`; new `procurement`, `international_transit`, `arrived`, `closed` (doc 06 §7) |
+| `shipments.source_port`, `destination` | Ports/locations from the request forms and `bills_of_lading` |
