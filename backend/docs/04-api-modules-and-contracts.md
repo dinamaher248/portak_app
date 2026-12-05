@@ -83,6 +83,7 @@ Rules:
 - **Verifier state is server-side only:** anything a second-factor method needs between challenge and verification is persisted in the encrypted `auth_challenges.verifier_state`, loaded by challenge id at verification, and never read from the request. `payload` is display data for the client only and carries no trust; `second-factor/verify` accepts only `auth_challenge_id` and `proof`.
 - `GET /auth/me` reports `second_factor: verified|bypassed|not_required`.
 - Sensitive endpoints declare `second_factor.verified`; see doc 03 rule 11. A `bypassed` token must never satisfy it.
+- **Atomicity [P]:** OTP verification+consumption and second-factor verification+completion are each one database transaction using a row lock (`FOR UPDATE`) plus a conditional state transition; concurrent requests with the same challenge can never both succeed or issue two tokens. Challenge states only move forward (`pending → completed|expired|failed`); resend, expiry, replacement and failed attempts never restore an invalidated challenge. If encrypted verifier state cannot be decrypted or is invalid, the challenge fails closed and no token is issued; client-supplied state is never used.
 - Nothing in any response, log or audit record contains an OTP code, a second-factor proof or their hashes.
 
 ## 3. Contracts – Dynamic forms
