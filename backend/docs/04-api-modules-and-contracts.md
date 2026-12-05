@@ -20,7 +20,7 @@ Added by the addendum (empty placeholders only): **Organizations, ChinaPartners,
 | Shipments | Shipment requests for the 3 entry paths (intake strategies), service selection, shipments, lifecycle, Bill of Lading, tracking events | Forms, Services, Quotes (via contract) |
 | Quotes | Customer quotations for **all** paths: lines from fee rules/manual lines/`QuoteLineSource` providers, issue, accept/reject | Shipments, Services, Finance (fee rules). Does **not** depend on ChinaPartners |
 | **ChinaPartners** | **New Importer path only:** partner profiles, sourcing requests/assignments/clarifications/quotations; registers as a `QuoteLineSource` for Path 1 | Organizations, Forms, Shipments |
-| Brokers | Customs brokers/agents, clearance tasks | Shipments |
+| Brokers | Customs offices/companies, licences, staff, provider selection, clearance tasks (R7) | Shipments, Organizations |
 | **Transport** | Companies, vehicles, drivers, jobs, trips, PoD, settlements (operational side) | Organizations, Shipments |
 | **Wallet** | Accounts, ledger, deduction requests & approvals | Audit |
 | Payments | Deposits, gateways, payment instructions | Wallet |

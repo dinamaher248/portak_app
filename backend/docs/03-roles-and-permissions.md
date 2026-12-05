@@ -9,11 +9,12 @@ Status: PROPOSED. Authorization = **role permissions ∩ scope** (platform / org
 | `customer` | own records | Customer app | Individual account |
 | `super_admin` | platform | Operations | Break-glass; few accounts; MFA; every action audited |
 | `admin` | platform | Operations | Platform configuration (services, forms, roles within limits) |
-| `operations` | platform | Operations | Day-to-day shipments, assignments |
+| `operations` | platform | Operations | **Office Staff (R3):** day-to-day shipments, assignments, transport offers and the reassignment queue |
 | `finance` | platform | Operations | Charges, settlements, wallet reconciliation; **cannot approve customer deductions** |
 | `support` | platform | Operations | Read-limited; tickets |
 | `warehouse_manager` | warehouse | Operations | Warehouse flows |
-| `customs_broker` | own assignments (office OPEN) | Customs app | Clearance work |
+| `customs_broker` | organisation (`customs_office`) | Customs app | Licence holder; clearance work and licence-bound actions (R7) |
+| `customs_staff` **[P]** | organisation (`customs_office`) | Customs app | Assistants / follow-up staff working under the office's licence; cannot perform licence-bound actions (exact list OPEN) |
 | `china_partner_admin` | organisation | China Partner portal | Manages partner users, quotations |
 | `china_partner_staff` | organisation | China Partner portal | Reviews requests, drafts quotations |
 | `transport_owner` | organisation | Transport portal | Full company control |

@@ -39,6 +39,13 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 
 | # | Decision | Resolution |
 |---|---|---|
+| R3 | Office Staff role (formerly O35) | **Approved:** `operations` is the Office Staff role (display name "Office Staff") and owns the transport reassignment queue |
+| R4 | Deduction approval re-authentication (formerly O7) | **Approved:** PIN baseline per approval, OTP step-up above a threshold or on a new device; thresholds/expiry stay OPEN (O8) |
+| R5 | PostgreSQL RLS (formerly O11) | **Approved:** application-level isolation everywhere plus RLS on high-risk tables (wallet, quotations, settlements, documents); designed in Step 03 |
+| R6 | Portak's own fleet (formerly O6) | **Confirmed by the client:** Portak has no trucks or drivers now or at launch; all transport via contracted companies or independent drivers; no Portak fleet is built, door kept open (`is_platform_operated` flag) |
+| R7 | Customs providers (formerly O5) | **Confirmed facts:** customs offices exist; one broker holds the licence; an office has 2–3 staff; the customer may choose an available office/company or Portak (own licence, source not final). **Approved model:** `customs_office` organisation with `customs_licences`, roles `customs_broker` + `customs_staff`, Portak as one provider |
+| R8 | Independent drivers (formerly O29) | **Confirmed fact:** independent drivers exist. **Approved model:** an independent driver is a one-person `transport_company` that self-assigns; same offer, trip and settlement flow |
+| R9 | Login method (part of O38) | **Approved:** phone + OTP as primary login for external apps; staff use phone OTP with a second-factor hook now, full MFA later (O17). Step 02 split into 02A (authentication, Sanctum) and 02B (acting organisation) |
 | R2 | Transport assignment model | **Confirmed by the product owner:** sequential targeted offers, no public bidding; company acceptance is final; configurable driver-assignment deadline (default 30 minutes); on expiry the task returns to the office/reassignment workflow. Documented in doc 01 §10, 02, 04 §5. The offer/expiry data design is [P] |
 | R1 | Definition of the three Import entry paths (formerly O1) | **Confirmed by the product owner:** New Importer – Not Purchased Yet; Already Shipped – Not Arrived Yet; Already Purchased – Select Required Services. Documented in [doc 06](06-import-lifecycle.md). Only New Importer uses the China Partner |
 
@@ -48,14 +55,10 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 |---|---|---|
 | O2 | Customer visibility for China Partners | Default proposal: masked (Portak is the intermediary) |
 | O3 | Are partner prices ever shown to customers? | Default proposal: no |
-| O4 | Business customers (company accounts) | Separate organisation type vs. individual-only at launch |
-| O5 | Customs brokers: individuals vs. offices (organisation type?) | Affects tenancy for the Customs app |
-| O6 | Portak's own fleet/drivers | Model as an internal `transport_company` organisation? Migration of legacy drivers |
-| O7 | Re-authentication method for deduction approval | OTP (SMS) / PIN / biometric-bound device / combination |
+| O4 | Business customers (company accounts) | **Client has not answered.** Working assumption [P, not a rule]: individual customers at launch; `customer_company` reserved; nullable organisation in the acting context. Change would be additive (Step 03) |
 | O8 | Approval expiry window and who may create requests | e.g. minutes–hours; system events only (proposal) |
 | O9 | Refund/reversal authorisation | Maker-checker on finance side (proposal); does the customer re-approve? |
 | O10 | Form publishing governance | Maker-checker for forms of services with financial impact |
-| O11 | PostgreSQL Row-Level Security as extra tenant barrier | Recommended; needs decision before Step 03 |
 | O12 | Money storage standard | Minor-unit integers (proposal) |
 | O13 | Settlement rules | Rate cards, penalties, payout cycle, currency, disputes |
 | O14 | Proof-of-delivery standard | Mandatory elements (photo, signature, OTP, geo) per country/service |
@@ -72,15 +75,16 @@ Not changed on purpose: the `/api/v1` prefix, response envelope, exception rende
 | O25 | Path 1 after acceptance | Who pays the supplier and when, partner progress updates, who uploads the B/L, partner remuneration/settlement |
 | O26 | Quotation lifecycle | Validity, expiry, rejection reasons, renegotiation/counter-offer, re-issue |
 | O27 | One vs several China Partners per sourcing request | Default proposal: one active assignment; competing quotes only if the business wants them |
+| O36 | Customs provider selection | Pricing per provider vs Portak-set price; when the customer chooses (request vs quotation); what "available" means; handling of a provider that declines or becomes unavailable |
+| O37 | Portak as customs provider | Licence source (rented vs internal), when it becomes selectable (licence `active`), who may act under it |
+| O38 | Staff authentication details | Second-factor method (see O17) and OTP provider/SMS delivery in Sudan (O15) |
 | O28 | Launch order of the paths and service-availability gating | Which path launches first in Sudan; whether services are hidden until their fulfilment module exists (proposed) |
-| O29 | Independent drivers vs company-owned drivers | Confirmed only that each company manages its own drivers. Options: (a) drivers only inside a company (current model, one company at a time); (b) also freelance drivers as one-person companies; (c) a driver working for several companies. **Not decided – the model assumes (a)** |
 | O30 | Offer ordering and timeouts | Who chooses the next company (operations manually vs ranked list/rules); whether a pending offer has its own response timeout; max re-offers before escalation |
 | O31 | Reassignment after driver-deadline expiry | Who works the office queue; whether the failing company is penalised or excluded for that job; can the same company be re-offered; manual handling when no company remains |
 | O32 | Deadline configuration scope and clock | Global vs per country/company/service; business-hours pause or wall clock; allowed range; effect on a deadline already running when config changes (proposal: new awards only) |
 | O33 | Company decline/lapse effects | Is a decline reason mandatory; do declines/lapses feed settlement or scoring; notifications to customer on delay |
 | O34 | Storage: independent partners vs Portak warehouse | Audit baseline says storage is a partner-provided service, not an inventory application, but the legacy model has `warehouse_id` on shipments and `in_warehouse` stage. Needs: is there a storage partner organisation type (own portal?), who assigns, pricing/billing, whether goods in storage need status/PoD, relation to the `warehouse_manager` role. **Not modelled yet** |
-| O35 | "Office Staff" role | Audit requires it; docs use `operations`/`support`. Decide whether `operations` is the Office Staff role, which also owns the reassignment queue |
 
 ## 5. Next step
 
-After you confirm the open items that block it (O4–O7, O11, O35 first, plus O20–O22 for the import paths; O29–O34 do not block Step 02 but block Phase 6/storage design), the recommended next step is **Phase 1 Step 02 – Authentication and acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy). Step 02 is **not started**.
+The blocking items are now resolved (R3–R9; O4 keeps its working assumption). The recommended next step is **Phase 1 Step 02A – Authentication** (Sanctum, phone OTP, audience-scoped tokens), then **02B – Acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy, RLS). Step 02 is **not started** and awaits explicit approval of the implementation plan.

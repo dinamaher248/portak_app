@@ -82,6 +82,8 @@ erDiagram
     shipments ||--o{ transport_jobs : needs
     transport_jobs ||--o{ trips : "executed as"
     transport_jobs ||--o{ transport_job_offers : "offered via"
+    organizations ||--o{ customs_licences : holds
+    organizations ||--o{ shipment_service_providers : "chosen as provider"
     organizations ||--o{ transport_job_offers : receives
     organizations ||--o{ trips : operates
     vehicles ||--o{ trips : assigned
@@ -100,7 +102,9 @@ erDiagram
 | Table | Key columns | Notes |
 |---|---|---|
 | `users` | id, name, phone, email, password/otp fields, locale, status | Global identity; no company data on the row |
-| `organizations` | id, type, name, legal_name, country_code, status, settings jsonb | `type` ∈ china_partner, transport_company, (later) customs_office |
+| `organizations` | id, type, name, legal_name, country_code, status, is_platform_operated bool default false, settings jsonb | `type` ∈ china_partner, transport_company, customs_office; **reserved (unused): customer_company (O4)**. An independent driver is a transport_company with one member (R8). A customs company is a `customs_office` (R7) |
+| `customs_licences` **[P]** | id, organization_id, holder_user_id, licence_no, issuing_authority, country_code, valid_from, valid_to, status (`pending`/`active`/`suspended`/`expired`), source (`own`/`rented`/`internal`), document_id | One licence is held by one broker. An office is selectable and can clear shipments only with an `active`, unexpired licence. Portak's own licence may be `pending` (O37) |
+| `shipment_service_providers` **[P]** | id, shipment_service_id, organization_id, selected_by, status | Customer's choice of customs provider on the `customs_clearance` service line; pricing per provider OPEN (O36) |
 | `organization_memberships` | user_id, organization_id NULL=platform, role_id, status | A user may hold different roles in different organisations; unique(user, org, role) |
 | `roles` | id, key, scope (platform/organization/customer), name i18n | Seeded, system roles protected |
 | `permissions` | id, key (e.g. `wallet.deduction.view`), description | Code-defined, seeded |
@@ -202,17 +206,17 @@ Evolves the legacy `shipments`, `shipment_status_history`, `documents` and `noti
 7. **Path guard:** `sourcing_requests` can exist only for `entry_path = 'new_importer'` (composite FK + CHECK). Paths 2 and 3 can never have sourcing records.
 8. **B/L guard:** an `already_shipped` request cannot leave `draft` without at least one non-rejected `bills_of_lading` row; `UNIQUE (carrier, bl_number)` among non-rejected rows (rule to confirm with operations, O23).
 9. **Scope guard (Paths 2 and 3):** a `customer_quote_lines` row with a `service_id` must reference a service in the request's `shipment_request_services` (Path 3 quotes contain only selected services). **Path 1 is the exception by direction of derivation:** its `shipment_request_services` rows are *derived from* the quotation lines (see the table above), so the guard does not apply there; the Path 1 invariant is rule 7 plus `selected_by = 'system'`.
-10. **[P] Transport offer guard:** one `pending` and at most one `accepted` offer per `transport_job`; a trip may only be created for the organisation of the job's accepted offer and before `driver_deadline_at`; `trips.organization_id` = accepted offer's `organization_id`. Expiry is processed by a scheduled job that is idempotent and audited; a late driver assignment after expiry is refused (`409`).
 10. **One shipment per accepted quote** (`shipments.accepted_quote_id` UNIQUE) and quotes are immutable once issued (changes = new version).
 11. `customer_quote_decisions` cannot reference or create wallet/ledger rows; money moves only through deduction approvals.
+12. **[P] Transport offer guard:** one `pending` and at most one `accepted` offer per `transport_job`; a trip may only be created for the organisation of the job's accepted offer and before `driver_deadline_at`; `trips.organization_id` = accepted offer's `organization_id`. Expiry is processed by a scheduled job that is idempotent and audited; a late driver assignment after expiry is refused (`409`).
 
 ## 5. Legacy mapping (reference only – no migration in this step)
 
 | Legacy (`server/src/db/schema.sql`) | New |
 |---|---|
 | `roles`, `users.role_id` | `roles`, `permissions`, `organization_memberships` |
-| `drivers` (single table, vehicle columns inline) | `transport_drivers` + `vehicles` under an organisation (Portak-internal fleet becomes an organisation – OPEN) |
-| `customs_agents` | Customs/Brokers module (office modelling OPEN) |
+| `drivers` (single table, vehicle columns inline) | `transport_drivers` + `vehicles` under an organisation (no Portak-internal fleet, R6: legacy drivers move into external companies or one-person independent-driver companies) |
+| `customs_agents` | `customs_office` organisations + `customs_licences` + memberships (R7); Brokers module |
 | `wallets.balance`, `transactions` | `wallet_accounts` + append-only `wallet_ledger_entries` (+ cache) |
 | `shipments.cost/customs_fee/customs_tax/additional_fees` | `charges` rows |
 | `POST /wallet/pay-shipment` | Replaced by deduction request + approval flow |
