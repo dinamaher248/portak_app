@@ -1,0 +1,53 @@
+{
+  "@@locale": "ar",
+  "appName": "بورتك",
+  "languageToggle": "English",
+  "currencySdg": "ج.س",
+  "actionRetry": "إعادة المحاولة",
+  "actionApprove": "موافقة",
+  "actionReject": "رفض",
+  "actionReupload": "إعادة الرفع",
+  "actionUpload": "رفع الملف",
+  "actionCopy": "نسخ",
+  "copied": "تم النسخ",
+  "columnAction": "إجراء",
+  "selected": "تم الاختيار",
+  "select": "اختيار",
+  "stateLoading": "جارٍ التحميل",
+  "stateEmptyTitle": "لا توجد بيانات بعد",
+  "stateEmptyMessage": "ستظهر البيانات هنا عند توفرها",
+  "stateErrorTitle": "حدث خطأ",
+  "stateErrorMessage": "تعذر تحميل البيانات",
+  "stateOfflineTitle": "بدون إنترنت",
+  "stateOfflineMessage": "تأكد من الاتصال ثم حاول مرة أخرى",
+  "demoBadge": "وضع تجريبي",
+  "docNotUploaded": "لم يُرفع",
+  "docUploaded": "مرفوع",
+  "docUnderReview": "قيد المراجعة",
+  "docAccepted": "مقبول",
+  "docRejected": "مرفوض",
+  "docRejectionReason": "سبب الرفض: {reason}",
+  "@docRejectionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stageDone": "مكتمل",
+  "stageCurrent": "جارٍ",
+  "stageUpcoming": "قادم",
+  "deadlineRemaining": "الوقت المتبقي",
+  "deadlineExpired": "انتهت المهلة",
+  "stepOf": "الخطوة {current} من {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}
