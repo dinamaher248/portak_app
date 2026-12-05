@@ -27,11 +27,12 @@ class HealthCheckTest extends TestCase
             ->assertJsonStructure([
                 'success',
                 'message',
-                'data' => ['status', 'service', 'environment', 'version', 'timestamp'],
+                'data' => ['status', 'service', 'version', 'timestamp'],
             ])
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.status', 'ok')
-            ->assertJsonPath('data.version', 'v1');
+            ->assertJsonPath('data.version', 'v1')
+            ->assertJsonMissingPath('data.environment');
     }
 
     public function test_readiness_reports_database_ok(): void

@@ -16,7 +16,6 @@ class HealthCheckService
         return [
             'status' => 'ok',
             'service' => (string) config('app.name'),
-            'environment' => app()->environment(),
             'version' => (string) config('portak.api_version'),
             'timestamp' => now()->toIso8601String(),
         ];
