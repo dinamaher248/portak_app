@@ -35,7 +35,7 @@ Inter-module rule: call another module's **service contract (interface)**, never
 
 Routes are grouped by audience; the audience determines middleware (`auth`, acting organisation, permission) and the allowed resource projections.
 
-| Prefix | App / portal audience key **[P names]** | Client | Tenancy |
+| Prefix | App / web audience key **[P – API-level proposal, not a confirmed deployment structure, O48]** | Client | Tenancy |
 |---|---|---|---|
 | `/api/v1/auth/*`, `/api/v1/health*` | public/any | – | – |
 | `/api/v1/customer/*` | `customer_app` | Portak Customer mobile app | own records |
@@ -46,9 +46,42 @@ Routes are grouped by audience; the audience determines middleware (`auth`, acti
 | `/api/v1/storage/*` | `storage_partner_portal` | Storage Partner web portal – **route set not designed (O34)** | acting organisation = `storage_partner` [P] |
 | `/api/v1/admin/*` | `staff_dashboard` | Internal Portak staff/admin web dashboard | platform, permissioned |
 
-Exactly three mobile apps and four web surfaces exist; no other app audience is defined. The audience key is stored as the token ability. **Audience is not a role and not an organisation membership** (doc 03 rule 10).
+Exactly three mobile apps are confirmed; the web side is described as web-only access for transport companies, China Partners, Storage Partners and staff, and **whether those are separate portals or sections of one shared web platform is OPEN (O48)**. No other app audience is defined. The audience key is stored as the token ability. **Audience is not a role and not an organisation membership** (doc 03 rule 10).
 
 The acting organisation is chosen at login/switch and carried in the token, **never** from a request parameter. Resource IDs from other organisations return `404`.
+
+## 2b. Contracts – Authentication flow [P, method-independent]
+
+Phone OTP is the first factor for everyone. A second factor is added only when the policy requires it (staff; production enforcement **OPEN, O17**). The flow is identical for every second-factor method: the method is hidden behind `SecondFactorVerifier`, and the client only echoes whatever challenge it is given.
+
+```
+POST /auth/otp/request            { phone, audience }
+  → 200 generic (no user enumeration; same body whether or not the phone is known)
+
+POST /auth/otp/verify             { phone, code, audience, device_name }
+  → 200 { status: "authenticated", token, token_type, abilities, user }                    # no second factor required
+  → 200 { status: "second_factor_required",
+          auth_challenge: { id, expires_at, method, payload? } }                           # NO token yet
+  → 403 audience_not_available_yet | second_factor_not_configured | account_suspended
+  → 422 otp_invalid | otp_expired      429 too_many_attempts
+
+POST /auth/second-factor/verify   { auth_challenge_id, proof }
+  → 200 { status: "authenticated", token, token_type, abilities, user }
+  → 422 second_factor_invalid          429 too_many_attempts
+  → 410 auth_challenge_expired (or already used)
+
+POST /auth/second-factor/resend   { auth_challenge_id }          # only for methods that deliver a challenge; throttled
+  → 200 { auth_challenge: { id, expires_at, method, payload? } }
+```
+
+Rules:
+- **A token is issued only by one `TokenIssuer`, and only after every required factor has succeeded.** Phone OTP alone never yields a token when a second factor is required; `auth_challenge` is not a token and is rejected by every other endpoint.
+- `auth_challenge.id` is an unguessable random identifier and is not a credential: it is bound to the user, audience and device name, expires quickly, is single use and attempt-limited (a failed limit invalidates it, forcing a new phone OTP).
+- `method` is an opaque string supplied by the verifier (the method itself is OPEN, O17); `payload` is whatever that method needs the client to display or echo (it may be empty). The API does not interpret `proof`.
+- Token abilities: the audience key plus exactly one assurance ability: `second_factor:verified` (all required factors passed), `second_factor:bypassed` (development-only bypass, see doc 03 rule 11) or `second_factor:not_required`.
+- `GET /auth/me` reports `second_factor: verified|bypassed|not_required`.
+- Sensitive endpoints declare `second_factor.verified`; see doc 03 rule 11. A `bypassed` token must never satisfy it.
+- Nothing in any response, log or audit record contains an OTP code, a second-factor proof or their hashes.
 
 ## 3. Contracts – Dynamic forms
 
