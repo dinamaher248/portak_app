@@ -35,15 +35,18 @@ Inter-module rule: call another module's **service contract (interface)**, never
 
 Routes are grouped by audience; the audience determines middleware (`auth`, acting organisation, permission) and the allowed resource projections.
 
-| Prefix | Audience | Tenancy |
-|---|---|---|
-| `/api/v1/auth/*`, `/api/v1/health*` | public/any | – |
-| `/api/v1/customer/*` | customer app | own records |
-| `/api/v1/admin/*` | Portak staff | platform, permissioned |
-| `/api/v1/partner/*` | China Partner portal (New Importer sourcing only) | acting organisation = `china_partner` |
-| `/api/v1/transport/*` | Transport company portal | acting organisation = `transport_company` |
-| `/api/v1/driver/*` | Driver app | own trips |
-| `/api/v1/broker/*` | Customs app | assigned work |
+| Prefix | App / portal audience key **[P names]** | Client | Tenancy |
+|---|---|---|---|
+| `/api/v1/auth/*`, `/api/v1/health*` | public/any | – | – |
+| `/api/v1/customer/*` | `customer_app` | Portak Customer mobile app | own records |
+| `/api/v1/driver/*` | `driver_app` | Portak Drivers mobile app | own trips |
+| `/api/v1/broker/*` | `broker_app` | Customs/Broker mobile app | acting organisation = `customs_office`; assigned work |
+| `/api/v1/transport/*` | `transport_portal` | Transport company web portal | acting organisation = `transport_company` |
+| `/api/v1/partner/*` | `china_partner_portal` | China Partner web portal (New Importer sourcing only) | acting organisation = `china_partner` |
+| `/api/v1/storage/*` | `storage_partner_portal` | Storage Partner web portal – **route set not designed (O34)** | acting organisation = `storage_partner` [P] |
+| `/api/v1/admin/*` | `staff_dashboard` | Internal Portak staff/admin web dashboard | platform, permissioned |
+
+Exactly three mobile apps and four web surfaces exist; no other app audience is defined. The audience key is stored as the token ability. **Audience is not a role and not an organisation membership** (doc 03 rule 10).
 
 The acting organisation is chosen at login/switch and carried in the token, **never** from a request parameter. Resource IDs from other organisations return `404`.
 
@@ -151,7 +154,7 @@ CRUD /transport/vehicles
 CRUD /transport/drivers                           (links a user to this company)
 GET  /transport/jobs                              offered/assigned to this company
 POST /transport/jobs/{id}/accept | /decline       [P] acts on this company's pending offer; accept = COMPANY acceptance of responsibility (final, no withdraw), not a driver acceptance; decline needs a reason
-POST /transport/trips                             { "job_id", "vehicle_id", "driver_id", "planned_start" }  → trip `pending_driver_response`
+POST /transport/trips                             [P] { "job_id", "driver_id", "vehicle_id", "planned_start" }  → trip `pending_driver_response`. `vehicle_id` + `driver_id` together is a PROPOSAL; whether the vehicle must be assigned at the same time as the driver is OPEN (O46)
 GET  /transport/trips/{id}/responses              [P] driver responses for this company's trip
 PUT  /transport/trips/{id}/assignment             reassign truck/driver (audited, only before start)
 GET  /transport/trips/{id}
@@ -177,7 +180,7 @@ POST /admin/transport/deliveries/{id}/accept | /reject
 POST /admin/settlements/{id}/approve | /reject    finance maker-checker
 ```
 Responses for a job expose `status`, `driver_assignment_deadline_at` (ISO-8601 UTC) and `seconds_remaining` so the Flutter app need not compute it. Errors: `409 offer_not_pending`, `409 offer_already_accepted`, `409 driver_assignment_deadline_expired`, `409 trip_not_awaiting_response`, `403` for a company that has no offer on the job. There is no public job board endpoint.
-Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; `POST /transport/trips` is refused after `driver_assignment_deadline_at` and for any company other than the accepted one; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path). Driver responses are accepted only from the trip's assigned driver; `counter-offer` validates a positive integer `amount_minor` and a currency code.
+Validation: `driver_id` (and `vehicle_id` when supplied) must belong to the acting organisation and be available; `POST /transport/trips` is refused after `driver_assignment_deadline_at` and for any company other than the accepted one; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path). Driver responses are accepted only from the trip's assigned driver; `counter-offer` validates a positive integer `amount_minor` and a currency code.
 **No endpoints are defined (OPEN) for:** approving or rejecting a counter-price (O39/O40), re-assignment after a driver rejection (O41), or a driver response deadline (O42).
 
 ## 6. Contracts – Wallet, charges and deduction approvals

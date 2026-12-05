@@ -6,21 +6,22 @@ Status: PROPOSED. Authorization = **role permissions ∩ scope** (platform / org
 
 | Role key | Scope | Portal | Notes |
 |---|---|---|---|
-| `customer` | own records | Customer app | Individual account |
-| `super_admin` | platform | Operations | Break-glass; few accounts; second factor (method OPEN, O17); every action audited |
-| `admin` | platform | Operations | Platform configuration (services, forms, roles within limits) |
-| `operations` | platform | Operations | **Office Staff (R3):** day-to-day shipments, assignments, transport offers and the reassignment queue |
-| `finance` | platform | Operations | Charges, settlements, wallet reconciliation; **cannot approve customer deductions** |
-| `support` | platform | Operations | Read-limited; tickets |
-| `warehouse_manager` | warehouse | Operations | Warehouse flows |
-| `customs_broker` | organisation (`customs_office`) | Customs app | Licence holder; clearance work and licence-bound actions (R7) |
-| `customs_staff` **[P]** | organisation (`customs_office`) | Customs app | Assistants / follow-up staff working under the office's licence; cannot perform licence-bound actions (exact list OPEN) |
-| `china_partner_admin` | organisation | China Partner portal | Manages partner users, quotations |
-| `china_partner_staff` | organisation | China Partner portal | Reviews requests, drafts quotations |
-| `transport_owner` | organisation | Transport portal | Full company control |
-| `transport_dispatcher` | organisation | Transport portal | Fleet, drivers, trip assignment |
-| `transport_accountant` | organisation | Transport portal | Settlements (read/submit) |
-| `driver` | own trips within organisation | Driver app | Executes trips, confirms delivery |
+| `customer` | own records | Customer mobile app | Individual account |
+| `super_admin` | platform | Staff dashboard (web) | Break-glass; few accounts; second factor (method OPEN, O17); every action audited |
+| `admin` | platform | Staff dashboard (web) | Platform configuration (services, forms, roles within limits) |
+| `operations` | platform | Staff dashboard (web) | **Office Staff (R3):** day-to-day shipments, assignments, transport offers and the reassignment queue |
+| `finance` | platform | Staff dashboard (web) | Charges, settlements, wallet reconciliation; **cannot approve customer deductions** |
+| `support` | platform | Staff dashboard (web) | Read-limited; tickets |
+| `warehouse_manager` | warehouse | Staff dashboard (web) | Warehouse flows |
+| `customs_broker` | organisation (`customs_office`) | Customs/Broker mobile app | Licence holder; clearance work and licence-bound actions (R7) |
+| `customs_staff` **[P]** | organisation (`customs_office`) | Customs/Broker mobile app | Assistants / follow-up staff working under the office's licence; cannot perform licence-bound actions (exact list OPEN) |
+| `china_partner_admin` | organisation | China Partner portal (web) | Manages partner users, quotations |
+| `china_partner_staff` | organisation | China Partner portal (web) | Reviews requests, drafts quotations |
+| `transport_owner` | organisation | Transport portal (web) | Full company control |
+| `transport_dispatcher` | organisation | Transport portal (web) | Fleet, drivers, trip assignment |
+| `transport_accountant` | organisation | Transport portal (web) | Settlements (read/submit) |
+| *(storage partner roles)* | organisation (`storage_partner`) | Storage Partner portal (web) | **Not defined – OPEN (O34).** No roles are invented here |
+| `driver` | own trips within organisation | Drivers mobile app | Executes trips, confirms delivery |
 
 ## 2. Permission matrix
 
@@ -71,6 +72,7 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 7. **Least data:** China Partner and transport roles receive masked projections (no customer wallet, no unrelated customer data, no other partner's prices).
 8. **Path isolation:** China Partner roles apply only to sourcing assignments of the New Importer path; they never see Already Shipped / Already Purchased requests, B/L documents or shipments. Transport roles see only the delivery data of their assigned jobs, never B/L or quotation data.
 9. **Three separate customer actions:** quotation acceptance, charge approval and wallet deduction approval are distinct permissions and records; holding one never implies another (doc 06 §8).
+10. **Audience, role and membership are separate checks [P]:** (a) the token's app audience must match the route group; (b) the user must hold a role valid for that audience; (c) for organisation portals the user must hold a live membership in the acting organisation. Passing one never implies another; a user may hold several roles and receive a separate token per app audience.
 
 ## 4. Permission key naming (PROPOSED)
 
