@@ -46,7 +46,7 @@ Routes are grouped by audience; the audience determines middleware (`auth`, acti
 | `/api/v1/storage/*` | `storage_partner_portal` | Storage Partner web portal – **route set not designed (O34)** | acting organisation = `storage_partner` [P] |
 | `/api/v1/admin/*` | `staff_dashboard` | Internal Portak staff/admin web dashboard | platform, permissioned |
 
-Exactly three mobile apps are confirmed; the web side is described as web-only access for transport companies, China Partners, Storage Partners and staff, and **whether those are separate portals or sections of one shared web platform is OPEN (O48)**. No other app audience is defined. The audience key is stored as the token ability. **Audience is not a role and not an organisation membership** (doc 03 rule 10).
+Exactly three mobile apps are confirmed; the web side is described as web-only access for transport companies, China Partners, Storage Partners and staff, and **whether those are separate portals or sections of one shared web platform is OPEN (O48)**. No other app audience is defined. The audience is stored as the exact token ability `audience:<key>`. **Audience is not a role and not an organisation membership** (doc 03 rule 10).
 
 The acting organisation is chosen at login/switch and carried in the token, **never** from a request parameter. Resource IDs from other organisations return `404`.
 
@@ -58,12 +58,12 @@ Phone OTP is the first factor for everyone. A second factor is added only when t
 POST /auth/otp/request            { phone, audience }
   → 200 generic (no user enumeration; same body whether or not the phone is known)
 
-POST /auth/otp/verify             { phone, code, audience, device_name }
+POST /auth/otp/verify             { phone, code, audience, device_name }     # audience must equal the one the OTP was requested for
   → 200 { status: "authenticated", token, token_type, abilities, user }                    # no second factor required
   → 200 { status: "second_factor_required",
           auth_challenge: { id, expires_at, method, payload? } }                           # NO token yet
   → 403 audience_not_available_yet | second_factor_not_configured | account_suspended
-  → 422 otp_invalid | otp_expired      429 too_many_attempts
+  → 422 otp_invalid | otp_expired      429 too_many_attempts     # a wrong audience returns the same otp_invalid as a wrong code
 
 POST /auth/second-factor/verify   { auth_challenge_id, proof }
   → 200 { status: "authenticated", token, token_type, abilities, user }
@@ -78,7 +78,9 @@ Rules:
 - **A token is issued only by one `TokenIssuer`, and only after every required factor has succeeded.** Phone OTP alone never yields a token when a second factor is required; `auth_challenge` is not a token and is rejected by every other endpoint.
 - `auth_challenge.id` is an unguessable random identifier and is not a credential: it is bound to the user, audience and device name, expires quickly, is single use and attempt-limited (a failed limit invalidates it, forcing a new phone OTP).
 - `method` is an opaque string supplied by the verifier (the method itself is OPEN, O17); `payload` is whatever that method needs the client to display or echo (it may be empty). The API does not interpret `proof`.
-- Token abilities: the audience key plus exactly one assurance ability: `second_factor:verified` (all required factors passed), `second_factor:bypassed` (development-only bypass, see doc 03 rule 11) or `second_factor:not_required`.
+- **OTP is bound to its audience:** `otp_challenges` stores the audience from `/otp/request`; `/otp/verify` requires an exact match on phone + audience. An OTP requested for one audience can never be verified for another; a mismatch yields the same `422 otp_invalid` as a wrong code, issues nothing and does not consume or reveal the original challenge. `device_name` is supplied at verify time and bound to the resulting `auth_challenge`.
+- **Exact token abilities:** `TokenIssuer` issues exactly two abilities: `audience:<key>` and one of `second_factor:verified` (all required factors passed), `second_factor:bypassed` (development-only, doc 03 rule 11) or `second_factor:not_required`. It **never issues Sanctum's wildcard `*`**. Audience and assurance middleware compare the token's stored abilities exactly and reject wildcard, missing, duplicate or extra abilities (`403 token_invalid_abilities`).
+- **Verifier state is server-side only:** anything a second-factor method needs between challenge and verification is persisted in the encrypted `auth_challenges.verifier_state`, loaded by challenge id at verification, and never read from the request. `payload` is display data for the client only and carries no trust; `second-factor/verify` accepts only `auth_challenge_id` and `proof`.
 - `GET /auth/me` reports `second_factor: verified|bypassed|not_required`.
 - Sensitive endpoints declare `second_factor.verified`; see doc 03 rule 11. A `bypassed` token must never satisfy it.
 - Nothing in any response, log or audit record contains an OTP code, a second-factor proof or their hashes.
