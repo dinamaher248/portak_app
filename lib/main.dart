@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config/theme.dart';
 import 'config/router.dart';
+import 'core/demo/component_gallery.dart';
+import 'core/demo/demo_mode.dart';
 import 'core/l10n/l10n.dart';
 import 'core/l10n/locale_cubit.dart';
 import 'services/api_service.dart';
@@ -32,6 +34,11 @@ void main() async {
   );
 }
 
+/// `--dart-define=PORTAK_GALLERY=true` (with PORTAK_DEMO) opens the
+/// component review screen instead of the app.
+const bool _showGallery =
+    DemoMode.enabled && bool.fromEnvironment('PORTAK_GALLERY');
+
 class PortakApp extends StatelessWidget {
   const PortakApp({super.key});
 
@@ -53,7 +60,8 @@ class PortakApp extends StatelessWidget {
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          initialRoute: '/splash',
+          home: _showGallery ? const ComponentGallery() : null,
+          initialRoute: _showGallery ? null : '/splash',
           onGenerateRoute: AppRouter.generateRoute,
           onUnknownRoute: (_) => MaterialPageRoute(
             builder: (_) => const SplashScreen(),
