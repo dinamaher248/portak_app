@@ -54,6 +54,11 @@ class _ComponentGalleryState extends State<ComponentGallery> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [for (final brand in AppBrand.values) RoleIcon(brand)],
+          ),
+          const SizedBox(height: AppSpacing.section),
           const StepProgress(current: 2),
           const SizedBox(height: AppSpacing.section),
           for (var i = 0; i < 2; i++) ...[
