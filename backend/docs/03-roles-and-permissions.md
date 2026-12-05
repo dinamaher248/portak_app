@@ -7,7 +7,7 @@ Status: PROPOSED. Authorization = **role permissions ∩ scope** (platform / org
 | Role key | Scope | Portal | Notes |
 |---|---|---|---|
 | `customer` | own records | Customer app | Individual account |
-| `super_admin` | platform | Operations | Break-glass; few accounts; MFA; every action audited |
+| `super_admin` | platform | Operations | Break-glass; few accounts; second factor (method OPEN, O17); every action audited |
 | `admin` | platform | Operations | Platform configuration (services, forms, roles within limits) |
 | `operations` | platform | Operations | **Office Staff (R3):** day-to-day shipments, assignments, transport offers and the reassignment queue |
 | `finance` | platform | Operations | Charges, settlements, wallet reconciliation; **cannot approve customer deductions** |
@@ -50,8 +50,9 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 | Deposits / refunds | own deposit | — | — | A (refund, separate authorisation) | — | — | — | — | — |
 | **Vehicles** | — | R | R | — | — | — | — | **org CRUD** | own trip R |
 | **Transport drivers** | — | R | R | — | — | — | — | **org CRUD** | own R |
-| Transport jobs | — | R | CRU, offer, **re-offer / reassign** | R | R | — | — | org R (only jobs offered to it) / accept · decline | — |
-| **Transport job offers** [P] | — | R | create (sequential), withdraw | R | R | — | — | own R / respond (accept is final) | — |
+| Transport jobs | — | R | CRU, offer, **re-offer / reassign** | R | R | — | — | org R (only jobs offered to it) / company accept · decline | — |
+| **Transport job offers** [P] | — | R | create (sequential), withdraw | R | R | — | — | own R / **company accept** (final) · decline | — |
+| **Driver responses** [P] | — | R | R | R | R | — | — | org R | **own: accept / reject / counter-price offer.** Who approves a counter-price and what follows a rejection: **OPEN** (O39–O41) |
 | **Trips (assign truck+driver)** | R (tracking) | R | R | R | R | — | — | **org CRU, assign** | asg R/U status |
 | **Delivery confirmation / PoD** | R | R | R | R | R | — | — | org R | **asg C** |
 | **Settlements** | — | R | R | **A** (platform side) | — | — | — | org R/C (accountant), submit | — |
@@ -66,7 +67,7 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 3. **Tenant isolation:** organisation roles are valid only inside their organisation; there is no cross-organisation role.
 4. **Role editing limits:** system roles are read-only; an admin cannot grant a permission they do not hold themselves; permissions marked `protected` (wallet/ledger/audit/role administration) cannot be assigned to organisation roles at all.
 5. **Form configuration:** forms cannot alter authorisation, amounts, approvals or ledger behaviour; publishing needs `form.version.publish`; all changes are audited.
-6. **Privileged access:** `super_admin` and `finance` actions on money are audited with reason; MFA required for platform roles (method OPEN).
+6. **Privileged access:** `super_admin` and `finance` actions on money are audited with reason; a second factor for platform roles is proposed (method and enforcement OPEN, O17); phone + OTP login with a second-factor hook is approved (R9).
 7. **Least data:** China Partner and transport roles receive masked projections (no customer wallet, no unrelated customer data, no other partner's prices).
 8. **Path isolation:** China Partner roles apply only to sourcing assignments of the New Importer path; they never see Already Shipped / Already Purchased requests, B/L documents or shipments. Transport roles see only the delivery data of their assigned jobs, never B/L or quotation data.
 9. **Three separate customer actions:** quotation acceptance, charge approval and wallet deduction approval are distinct permissions and records; holding one never implies another (doc 06 §8).

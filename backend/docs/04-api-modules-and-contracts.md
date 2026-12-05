@@ -10,7 +10,7 @@ Added by the addendum (empty placeholders only): **Organizations, ChinaPartners,
 | Module | Responsibility | Depends on |
 |---|---|---|
 | System | Health, version | – |
-| Auth | Login/OTP/tokens, acting-organisation selection, MFA | Users |
+| Auth | Phone + OTP login, Sanctum tokens (one system for all apps), acting-organisation selection, second-factor hook (method OPEN) | Users |
 | Users | Identity & profile | – |
 | Organizations | Organisations, memberships, tenancy context | Users |
 | Roles | Roles, permissions, policies registry | Organizations |
@@ -150,15 +150,19 @@ POST /partner/sourcing-assignments/{id}/decline
 CRUD /transport/vehicles
 CRUD /transport/drivers                           (links a user to this company)
 GET  /transport/jobs                              offered/assigned to this company
-POST /transport/jobs/{id}/accept | /decline       [P] acts on this company's pending offer; accept is FINAL (no withdraw); decline needs a reason
-POST /transport/trips                             { "job_id", "vehicle_id", "driver_id", "planned_start" }
+POST /transport/jobs/{id}/accept | /decline       [P] acts on this company's pending offer; accept = COMPANY acceptance of responsibility (final, no withdraw), not a driver acceptance; decline needs a reason
+POST /transport/trips                             { "job_id", "vehicle_id", "driver_id", "planned_start" }  → trip `pending_driver_response`
+GET  /transport/trips/{id}/responses              [P] driver responses for this company's trip
 PUT  /transport/trips/{id}/assignment             reassign truck/driver (audited, only before start)
 GET  /transport/trips/{id}
 GET  /transport/settlements | POST /transport/settlements/{id}/submit | /dispute
 
 # driver app
-GET  /driver/trips                                own assigned trips
-POST /driver/trips/{id}/start
+GET  /driver/trips                                own assigned trips (each shows `status` and `response_status`)
+POST /driver/trips/{id}/accept                    [P] driver accepts the task
+POST /driver/trips/{id}/reject                    [P] { "reason"? } driver rejects the task
+POST /driver/trips/{id}/counter-offer             [P] { "amount_minor", "currency_code", "note"? } driver submits a counter-price
+POST /driver/trips/{id}/start                     [P] requires `driver_accepted` (self-assigned case OPEN, O45)
 POST /driver/trips/{id}/stops/{stop}/arrive
 POST /driver/trips/{id}/deliveries                delivery confirmation (+ geo, recipient, optional OTP)
 POST /driver/deliveries/{id}/proof                multipart PoD files (signature/photo)
@@ -168,12 +172,13 @@ POST /admin/transport/jobs/{id}/offer             [P] { "organization_id": "…"
 POST /admin/transport/jobs/{id}/offers/{offer}/withdraw   [P] only while pending
 POST /admin/transport/jobs/{id}/reassign          [P] only from `reassignment_required`; creates the next offer (or marks manual handling)
 GET  /admin/transport/reassignment-queue          [P] jobs whose driver-assignment deadline expired
-GET|PUT /admin/transport/settings/deadlines       [P] driver_assignment_minutes (default 30), audited; applies to new awards only
+GET|PUT /admin/transport/settings/deadlines       [P] Admin only, audited: driver_assignment_minutes (proposed default 30, not client-confirmed); applies to new company acceptances only
 POST /admin/transport/deliveries/{id}/accept | /reject
 POST /admin/settlements/{id}/approve | /reject    finance maker-checker
 ```
-Responses for a job expose `status`, `driver_deadline_at` (ISO-8601 UTC) and `seconds_remaining` so the Flutter app need not compute it. Errors: `409 offer_not_pending`, `409 offer_already_accepted`, `409 driver_deadline_expired`, `403` for a company that has no offer on the job. There is no public job board endpoint.
-Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; `POST /transport/trips` is refused after `driver_deadline_at` and for any company other than the accepted one; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path).
+Responses for a job expose `status`, `driver_assignment_deadline_at` (ISO-8601 UTC) and `seconds_remaining` so the Flutter app need not compute it. Errors: `409 offer_not_pending`, `409 offer_already_accepted`, `409 driver_assignment_deadline_expired`, `409 trip_not_awaiting_response`, `403` for a company that has no offer on the job. There is no public job board endpoint.
+Validation: `vehicle_id` and `driver_id` must belong to the acting organisation and be available; `POST /transport/trips` is refused after `driver_assignment_deadline_at` and for any company other than the accepted one; a driver cannot be on two overlapping trips. A transport job exists only when inland transportation is in the shipment's scope (any entry path). Driver responses are accepted only from the trip's assigned driver; `counter-offer` validates a positive integer `amount_minor` and a currency code.
+**No endpoints are defined (OPEN) for:** approving or rejecting a counter-price (O39/O40), re-assignment after a driver rejection (O41), or a driver response deadline (O42).
 
 ## 6. Contracts – Wallet, charges and deduction approvals
 

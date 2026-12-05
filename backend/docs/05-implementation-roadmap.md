@@ -10,7 +10,7 @@ Scope anchor (CONFIRMED): three Import entry paths – **New Importer** (needs t
 | 01 | Laravel skeleton, PostgreSQL, `/api/v1`, health, conventions, tests, README | Committed; **awaiting local verification** |
 | 01a | Architecture addendum documentation + minimal foundation alignment | Committed (2nd commit) |
 | 01b | Import-path correction: three confirmed paths, B/L, service selection, consistency pass | This commit (3rd commit) |
-| 02 | Authentication (OTP/password), tokens, acting-organisation context, rate limits | **Not started** – after approval |
+| 02 | Authentication (phone + OTP, Sanctum tokens, staff second-factor hook – method OPEN), acting-organisation context, rate limits; split 02A / 02B | **Not started** – after approval |
 | 03 | Users, Organizations, memberships, Roles/Permissions, policies, tenancy scope + cross-tenant test harness | |
 | 04 | Audit (append-only), Storage (private, signed URLs), Notifications skeleton, Countries/Currencies seed (Sudan/SDG) | |
 
@@ -48,7 +48,7 @@ Depends on: Phase 1 Step 03 (organisations/roles), Phase 2 (forms), Phase 3 (quo
 ## Phase 6 – Transport companies & fleet (inland transportation service)
 Depends on Phase 3 (shipments with scope) and Phase 1 Step 03; can run **in parallel with Phase 5**.
 1. Transport company onboarding/verification, vehicles, drivers.
-2. Transport jobs (only when inland transport is in scope), **sequential targeted offers** (no public bidding), final acceptance, **configurable driver-assignment deadline (default 30 min)** with an idempotent expiry scheduler that returns the job to the office reassignment queue, trips (assign truck + driver), driver app API. Blocked on O30–O33 (doc 07).
+2. Transport jobs (only when inland transport is in scope), **sequential targeted offers** (no public bidding), **company acceptance** (final), Admin-configurable **driver-assignment deadline (proposed default 30 min, not client-confirmed)** with an idempotent expiry scheduler that returns the job to the office reassignment queue, trips (assign truck + driver), **driver responses (accept / reject / counter-price)**, driver app API. Blocked on O30–O33 and O39–O45 (doc 07).
 3. Delivery confirmation + proof of delivery (files, geo, OTP), acceptance.
 4. Settlements (company side + finance approval, ledger payout).
 
