@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\SetLocale;
+use App\Modules\Auth\Http\Middleware\EnsureTokenAudience;
+use App\Modules\Auth\Http\Middleware\RequireVerifiedSecondFactor;
 use App\Support\Api\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi();
+        $middleware->alias([
+            'token.audience' => EnsureTokenAudience::class,
+            'second_factor.verified' => RequireVerifiedSecondFactor::class,
+        ]);
         $middleware->api(
             prepend: [AssignRequestId::class],
             append: [SetLocale::class],

@@ -31,6 +31,10 @@ final class ApiExceptionRenderer
             return ApiResponse::error(__('api.validation_failed'), 422, $e->errors(), 'validation_failed');
         }
 
+        if ($e instanceof ApiDomainException) {
+            return ApiResponse::error($e->getMessage(), $e->status, null, $e->errorCode);
+        }
+
         if ($e instanceof AuthenticationException) {
             return ApiResponse::error(__('api.unauthenticated'), 401, null, 'unauthenticated');
         }
