@@ -1,0 +1,42 @@
+<?php
+
+/*
+| Authentication settings (Phase 1, Step 02A). Values here are proposals, see docs/04 §2b.
+| The OTP test settings (`otp.test_phones`, `otp.test_code`) are read ONLY by OtpCodeGenerator,
+| which ignores them unless APP_ENV is local or testing.
+*/
+return [
+    'audiences' => [
+        'customer_app', 'driver_app', 'broker_app',
+        'transport_portal', 'china_partner_portal', 'storage_partner_portal',
+        'staff_dashboard',
+    ],
+
+    // TEMPORARY 02A limitation (not a business rule): other audiences return 403
+    // audience_not_available_yet until roles, memberships and onboarding exist (02B and later).
+    'issuable_audiences' => ['customer_app', 'staff_dashboard'],
+
+    'token' => [
+        'ttl_minutes' => (int) env('PORTAK_TOKEN_TTL_MINUTES', 43200),
+    ],
+
+    'otp' => [
+        'length' => 6,
+        'ttl_seconds' => 300,
+        'max_attempts' => 5,
+        'resend_cooldown_seconds' => 60,
+        'sender' => env('PORTAK_OTP_SENDER', 'null'),
+        'test_phones' => env('PORTAK_OTP_TEST_PHONES', ''),
+        'test_code' => env('PORTAK_OTP_TEST_CODE', ''),
+    ],
+
+    'second_factor' => [
+        // "required" (default) or "disabled". "disabled" only has an effect in local/testing.
+        'staff_mode' => env('PORTAK_STAFF_SECOND_FACTOR', 'required'),
+        'challenge_ttl_seconds' => 300,
+        'max_attempts' => 5,
+        'max_resends' => 3,
+        'resend_cooldown_seconds' => 30,
+        'max_state_bytes' => 4096,
+    ],
+];
