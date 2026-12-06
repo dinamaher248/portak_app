@@ -78,7 +78,10 @@ final class ConcurrencyTest extends TestCase
 
     private function statuses(array $results): array
     {
-        return array_count_values(array_column($results, 'status'));
+        $counts = array_count_values(array_column($results, 'status'));
+        ksort($counts); // completion order is nondeterministic; compare by status code only
+
+        return $counts;
     }
 
     public function test_correct_otp_submitted_concurrently_is_consumed_once_and_issues_one_token(): void

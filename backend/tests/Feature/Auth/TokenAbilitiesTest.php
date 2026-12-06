@@ -27,6 +27,14 @@ final class TokenAbilitiesTest extends AuthTestCase
         Route::middleware(['api', 'auth:sanctum', 'second_factor.verified'])->get('/api/_t/verified-any', fn () => ['ok' => true]);
     }
 
+    /** Sanctum's guard caches the resolved user per app instance; reset it so each call authenticates its own token. */
+    private function getAs(string $token, string $uri): \Illuminate\Testing\TestResponse
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($token)->getJson($uri);
+    }
+
     private function tokenWith(User $user, array $abilities): string
     {
         return $user->createToken('t', $abilities)->plainTextToken;
@@ -51,18 +59,18 @@ final class TokenAbilitiesTest extends AuthTestCase
         $user = $this->customer();
         $token = $this->tokenWith($user, ['audience:customer_app', 'second_factor:not_required']);
 
-        $this->withToken($token)->getJson('/api/_t/customer')->assertOk();
+        $this->getAs($token, '/api/_t/customer')->assertOk();
     }
 
     public function test_wrong_audience_is_rejected(): void
     {
         $user = $this->customer();
         $token = $this->tokenWith($user, ['audience:customer_app', 'second_factor:not_required']);
-        $this->withToken($token)->getJson('/api/_t/staff')->assertStatus(403)->assertJsonPath('code', 'audience_mismatch');
+        $this->getAs($token, '/api/_t/staff')->assertStatus(403)->assertJsonPath('code', 'audience_mismatch');
 
         $staff = $this->staff();
         $token = $this->tokenWith($staff, ['audience:staff_dashboard', 'second_factor:verified']);
-        $this->withToken($token)->getJson('/api/_t/customer')->assertStatus(403)->assertJsonPath('code', 'audience_mismatch');
+        $this->getAs($token, '/api/_t/customer')->assertStatus(403)->assertJsonPath('code', 'audience_mismatch');
     }
 
     /** @return array<string, array{list<mixed>}> */
@@ -92,7 +100,7 @@ final class TokenAbilitiesTest extends AuthTestCase
         $token = $this->tokenWith($user, $abilities);
 
         foreach (['/api/_t/customer', '/api/_t/staff', '/api/_t/staff-verified', '/api/_t/verified-any', '/api/v1/auth/me'] as $uri) {
-            $this->withToken($token)->getJson($uri)->assertStatus(403)->assertJsonPath('code', 'token_invalid_abilities');
+            $this->getAs($token, $uri)->assertStatus(403)->assertJsonPath('code', 'token_invalid_abilities');
         }
     }
 
@@ -104,7 +112,7 @@ final class TokenAbilitiesTest extends AuthTestCase
         $this->assertTrue($token->can('second_factor:verified'));
 
         $plain = $this->tokenWith($user, ['*']);
-        $this->withToken($plain)->getJson('/api/_t/staff-verified')->assertStatus(403);
+        $this->getAs($plain, '/api/_t/staff-verified')->assertStatus(403);
     }
 
     public function test_bypassed_and_not_required_tokens_never_pass_the_verified_check_even_for_internal_users(): void
@@ -114,13 +122,13 @@ final class TokenAbilitiesTest extends AuthTestCase
 
         foreach (['second_factor:bypassed', 'second_factor:not_required'] as $assurance) {
             $token = $this->tokenWith($internal, ['audience:staff_dashboard', $assurance]);
-            $this->withToken($token)->getJson('/api/_t/staff')->assertOk();                                   // audience ok
-            $this->withToken($token)->getJson('/api/_t/staff-verified')->assertStatus(403)->assertJsonPath('code', 'second_factor_required');
-            $this->withToken($token)->getJson('/api/_t/verified-any')->assertStatus(403)->assertJsonPath('code', 'second_factor_required');
+            $this->getAs($token, '/api/_t/staff')->assertOk();                                   // audience ok
+            $this->getAs($token, '/api/_t/staff-verified')->assertStatus(403)->assertJsonPath('code', 'second_factor_required');
+            $this->getAs($token, '/api/_t/verified-any')->assertStatus(403)->assertJsonPath('code', 'second_factor_required');
         }
 
         $token = $this->tokenWith($customer, ['audience:customer_app', 'second_factor:not_required']);
-        $this->withToken($token)->getJson('/api/_t/verified-any')->assertStatus(403)->assertJsonPath('code', 'second_factor_required');
+        $this->getAs($token, '/api/_t/verified-any')->assertStatus(403)->assertJsonPath('code', 'second_factor_required');
     }
 
     public function test_only_the_verified_ability_passes_the_verified_check(): void
@@ -128,7 +136,7 @@ final class TokenAbilitiesTest extends AuthTestCase
         $staff = $this->staff();
         $token = $this->tokenWith($staff, ['audience:staff_dashboard', 'second_factor:verified']);
 
-        $this->withToken($token)->getJson('/api/_t/staff-verified')->assertOk();
+        $this->getAs($token, '/api/_t/staff-verified')->assertOk();
     }
 
     public function test_an_expired_token_is_unauthenticated(): void
@@ -138,7 +146,7 @@ final class TokenAbilitiesTest extends AuthTestCase
 
         $this->travel(2)->minutes();
 
-        $this->withToken($token)->getJson('/api/_t/customer')->assertStatus(401);
+        $this->getAs($token, '/api/_t/customer')->assertStatus(401);
     }
 
     public function test_session_endpoints_require_a_token(): void
