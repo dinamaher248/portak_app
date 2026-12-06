@@ -20,7 +20,12 @@ Future<void> _pump(
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
   await tester.pumpWidget(
-    AppRoot(config: config, home: shell, preferences: preferences),
+    AppRoot(
+      config: config,
+      home: shell,
+      preferences: preferences,
+      splashDuration: Duration.zero,
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -59,8 +64,17 @@ void main() {
     });
   }
 
-  testWidgets('a build with no artwork shows no role icon', (tester) async {
-    await _pump(tester, portalConfig, const PortalShell());
-    expect(find.byType(Image), findsNothing);
-  });
+  for (final entry in builds.entries) {
+    testWidgets('${entry.key} shell shows its own logo', (tester) async {
+      final (config, shell) = entry.value;
+      await _pump(tester, config, shell);
+
+      final image = tester.widget<Image>(find.byKey(const Key('placeholder_logo')));
+      expect(image.image, isA<AssetImage>());
+      expect(
+        (image.image as AssetImage).assetName,
+        config.branding.logoAsset,
+      );
+    });
+  }
 }
