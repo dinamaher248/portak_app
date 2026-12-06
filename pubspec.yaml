@@ -46,6 +46,9 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/apps/portak/
+    - assets/apps/drivers/
+    - assets/apps/broker/
 
   fonts:
     - family: Alexandria

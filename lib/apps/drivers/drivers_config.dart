@@ -1,9 +1,13 @@
-import '../../core/app/app.dart';
-import '../../core/widgets/role_icon.dart';
+import 'package:flutter/painting.dart';
 
-/// Identity of the Portak Drivers build.
+import '../../core/app/app.dart';
+
+/// Identity of the drivers app, "Portak Drivers".
 const AppConfig driversConfig = AppConfig(
   kind: AppKind.drivers,
   code: 'drivers',
-  brand: AppBrand.driver,
+  branding: AppBranding(
+    logoAsset: 'assets/apps/drivers/icon.png',
+    splashBackground: Color(0xFFEEF8FB),
+  ),
 );

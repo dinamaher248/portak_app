@@ -1,9 +1,13 @@
-import '../../core/app/app.dart';
-import '../../core/widgets/role_icon.dart';
+import 'package:flutter/painting.dart';
 
-/// Identity of the Portak (customers) build.
+import '../../core/app/app.dart';
+
+/// Identity of the customer app, "Portak".
 const AppConfig portakConfig = AppConfig(
   kind: AppKind.portak,
   code: 'portak',
-  brand: AppBrand.client,
+  branding: AppBranding(
+    logoAsset: 'assets/apps/portak/icon.png',
+    splashBackground: Color(0xFF062451),
+  ),
 );

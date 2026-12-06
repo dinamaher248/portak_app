@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../demo/demo_mode.dart';
 import '../l10n/l10n.dart';
 import '../l10n/locale_cubit.dart';
-import '../theme/theme.dart';
-import '../widgets/role_icon.dart';
 import 'app_config.dart';
 
 /// Starting screen for a build whose features are not migrated yet. It shows
@@ -19,7 +17,7 @@ class PlaceholderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
-    final brand = config.brand;
+    final branding = config.branding;
 
     return Scaffold(
       body: SafeArea(
@@ -32,14 +30,14 @@ class PlaceholderPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (brand != null)
-                    RoleIcon(brand, size: 72)
-                  else
-                    const Icon(
-                      Icons.dashboard_outlined,
-                      size: 72,
-                      color: AppColors.teal,
-                    ),
+                  Image.asset(
+                    branding.logoAsset,
+                    key: const Key('placeholder_logo'),
+                    width: 72,
+                    height: 72,
+                    errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.dashboard_outlined, size: 72),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     config.displayName(l10n),

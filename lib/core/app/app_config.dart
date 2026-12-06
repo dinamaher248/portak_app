@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../l10n/l10n.dart';
-import '../widgets/role_icon.dart';
+import 'app_branding.dart';
 
 /// The four things built from this repository: three apps and one web-only
 /// build for the Admin Dashboard and partner portals.
@@ -13,7 +13,7 @@ class AppConfig extends Equatable {
   const AppConfig({
     required this.kind,
     required this.code,
-    this.brand,
+    required this.branding,
     this.releasable = true,
   });
 
@@ -22,8 +22,8 @@ class AppConfig extends Equatable {
   /// Internal code name (flavor, scheme, web target). Not a public name.
   final String code;
 
-  /// Launcher artwork, or null when the build has no approved artwork.
-  final AppBrand? brand;
+  /// Artwork shown on the splash and starting screens.
+  final AppBranding branding;
 
   /// False until the client names the app. A non-releasable build is for
   /// development only and gets no store ID.
@@ -45,5 +45,5 @@ class AppConfig extends Equatable {
   }
 
   @override
-  List<Object?> get props => [kind, code, brand, releasable];
+  List<Object?> get props => [kind, code, branding, releasable];
 }

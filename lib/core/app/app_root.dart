@@ -22,11 +22,15 @@ class AppRoot extends StatelessWidget {
     required this.config,
     required this.home,
     required this.preferences,
+    this.splashDuration = const Duration(milliseconds: 1200),
   });
 
   final AppConfig config;
   final Widget home;
   final SharedPreferences preferences;
+
+  /// How long the temporary splash shows. Zero skips it.
+  final Duration splashDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,13 @@ class AppRoot extends StatelessWidget {
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: _showGallery ? const ComponentGallery() : home,
+          home: _showGallery
+              ? const ComponentGallery()
+              : SplashGate(
+                  config: config,
+                  duration: splashDuration,
+                  child: home,
+                ),
         ),
       ),
     );
