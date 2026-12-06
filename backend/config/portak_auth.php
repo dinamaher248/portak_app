@@ -30,6 +30,16 @@ return [
         'test_code' => env('PORTAK_OTP_TEST_CODE', ''),
     ],
 
+    // Requests per minute. Keys are hashed identifiers (never raw phone numbers).
+    'throttle' => [
+        'otp_request_ip' => 10,
+        'otp_request_phone' => 3,
+        'otp_verify_ip' => 30,
+        'otp_verify_phone' => 10,
+        'second_factor_ip' => 30,
+        'second_factor_challenge' => 10,
+    ],
+
     'second_factor' => [
         // "required" (default) or "disabled". "disabled" only has an effect in local/testing.
         'staff_mode' => env('PORTAK_STAFF_SECOND_FACTOR', 'required'),

@@ -40,18 +40,18 @@ class AuthServiceProvider extends ServiceProvider
 
         // Keys hash the identifier so phone numbers never end up in cache keys or logs.
         RateLimiter::for('auth-otp-request', fn (Request $r): array => [
-            Limit::perMinute(10)->by('otp-req-ip:'.$r->ip()),
-            Limit::perMinute(3)->by('otp-req-phone:'.sha1((string) $r->input('phone'))),
+            Limit::perMinute((int) config('portak_auth.throttle.otp_request_ip'))->by('otp-req-ip:'.$r->ip()),
+            Limit::perMinute((int) config('portak_auth.throttle.otp_request_phone'))->by('otp-req-phone:'.sha1((string) $r->input('phone'))),
         ]);
 
         RateLimiter::for('auth-otp-verify', fn (Request $r): array => [
-            Limit::perMinute(30)->by('otp-ver-ip:'.$r->ip()),
-            Limit::perMinute(10)->by('otp-ver-phone:'.sha1((string) $r->input('phone'))),
+            Limit::perMinute((int) config('portak_auth.throttle.otp_verify_ip'))->by('otp-ver-ip:'.$r->ip()),
+            Limit::perMinute((int) config('portak_auth.throttle.otp_verify_phone'))->by('otp-ver-phone:'.sha1((string) $r->input('phone'))),
         ]);
 
         RateLimiter::for('auth-second-factor', fn (Request $r): array => [
-            Limit::perMinute(30)->by('sf-ip:'.$r->ip()),
-            Limit::perMinute(10)->by('sf-challenge:'.sha1((string) $r->input('auth_challenge_id'))),
+            Limit::perMinute((int) config('portak_auth.throttle.second_factor_ip'))->by('sf-ip:'.$r->ip()),
+            Limit::perMinute((int) config('portak_auth.throttle.second_factor_challenge'))->by('sf-challenge:'.sha1((string) $r->input('auth_challenge_id'))),
         ]);
     }
 }
