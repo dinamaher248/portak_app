@@ -49,5 +49,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "appNameDrivers": "Portak Drivers",
+  "appNameBroker": "تطبيق المستخلص (نسخة تطوير)",
+  "appNamePortal": "لوحة الإدارة وبوابات الشركاء",
+  "placeholderTitle": "الشاشات قيد البناء",
+  "placeholderBody": "هذا هيكل أولي للتطبيق. تُضاف الشاشات في المراحل التالية، وبدون أي ربط بالخادم."
 }
