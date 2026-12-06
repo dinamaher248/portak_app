@@ -7,6 +7,7 @@ import 'package:portak_app/apps/drivers/drivers_shell.dart';
 import 'package:portak_app/apps/portak/portak_config.dart';
 import 'package:portak_app/apps/portak/portak_shell.dart';
 import 'package:portak_app/core/app/app.dart';
+import 'package:portak_app/core/l10n/l10n.dart';
 import 'package:portak_app/portals/shell/portal_config.dart';
 import 'package:portak_app/portals/shell/portal_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
