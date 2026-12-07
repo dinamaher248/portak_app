@@ -2,11 +2,11 @@ import 'package:flutter/painting.dart';
 
 import '../../core/app/app.dart';
 
-/// Identity of the broker / customs build. The client has not named this app,
-/// so `broker` is only a code name, the label is neutral and the build is
-/// development-only until a public name and final artwork are approved. The
-/// artwork below is the development icon supplied from Figma, not a final
-/// identity.
+/// Identity of the broker / customs build. "Portak Broker" and
+/// `com.portak.broker` are working values set by the project owner on 7 Dec
+/// 2026, not a client-confirmed public name. `releasable` stays false and the
+/// artwork is the development icon supplied from Figma, not a final identity,
+/// until the client approves the name.
 const AppConfig brokerConfig = AppConfig(
   kind: AppKind.broker,
   code: 'broker',

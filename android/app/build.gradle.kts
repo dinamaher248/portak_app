@@ -20,14 +20,41 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.portak_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // One flavor per build. Run with, for example:
+    //   flutter run --flavor drivers -t lib/main_drivers.dart
+    // `legacy` keeps the old application ID and lib/main.dart so existing
+    // installs and the old screens still build. The other IDs are working
+    // values, to be confirmed before publishing (docs/build_targets.md).
+    flavorDimensions += "app"
+    productFlavors {
+        create("legacy") {
+            dimension = "app"
+            applicationId = "com.example.portak_app"
+            resValue("string", "app_name", "portak")
+        }
+        create("portak") {
+            dimension = "app"
+            applicationId = "com.portak.app"
+            resValue("string", "app_name", "Portak")
+        }
+        create("drivers") {
+            dimension = "app"
+            applicationId = "com.portak.drivers"
+            resValue("string", "app_name", "Portak Drivers")
+        }
+        create("broker") {
+            dimension = "app"
+            applicationId = "com.portak.broker"
+            resValue("string", "app_name", "Portak Broker")
+        }
     }
 
     buildTypes {

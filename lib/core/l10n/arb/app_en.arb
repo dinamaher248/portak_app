@@ -34,7 +34,7 @@
   "deadlineExpired": "Deadline expired",
   "stepOf": "Step {current} of {total}",
   "appNameDrivers": "Portak Drivers",
-  "appNameBroker": "Broker app (development)",
+  "appNameBroker": "Portak Broker",
   "appNamePortal": "Admin and partner portals",
   "placeholderTitle": "Screens are being built",
   "placeholderBody": "This is a starting shell. Screens are added in later stages, with no server connection."
