@@ -35,6 +35,7 @@ void main() {
     expect(find.text('home-marker'), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('splash_page')), findsNothing);
     expect(find.text('home-marker'), findsOneWidget);
   });
@@ -49,7 +50,7 @@ void main() {
         splashDuration: Duration.zero,
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('splash_page')), findsNothing);
     expect(find.text('home-marker'), findsOneWidget);
   });
