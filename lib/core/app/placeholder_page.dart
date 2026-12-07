@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../demo/demo_mode.dart';
 import '../l10n/l10n.dart';
 import '../l10n/locale_cubit.dart';
+import '../layout/layout.dart';
 import 'app_config.dart';
 
 /// Starting screen for a build whose features are not migrated yet. It shows
@@ -19,16 +20,21 @@ class PlaceholderPage extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final branding = config.branding;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
+    return AdaptiveShell(
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
+            constraints: BoxConstraints(
+              minHeight:
+                  constraints.maxHeight > 48 ? constraints.maxHeight - 48 : 0,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Image.asset(
                     branding.logoAsset,
@@ -78,7 +84,8 @@ class PlaceholderPage extends StatelessWidget {
                       child: Text(l10n.languageToggle),
                     ),
                   ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

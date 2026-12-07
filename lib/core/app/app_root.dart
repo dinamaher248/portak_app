@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../demo/component_gallery.dart';
 import '../demo/demo_mode.dart';
 import '../l10n/l10n.dart';
 import '../l10n/locale_cubit.dart';
+import '../navigation/navigation.dart';
 import '../theme/theme.dart';
 import 'app_config.dart';
+import 'splash_page.dart';
 
 /// `--dart-define=PORTAK_GALLERY=true` (with PORTAK_DEMO) opens the
 /// component review screen instead of the app.
 const bool _showGallery =
     DemoMode.enabled && bool.fromEnvironment('PORTAK_GALLERY');
 
-/// Shared MaterialApp for every build: theme, language, RTL and the title.
-/// Real routing arrives in a later stage; [home] is the only screen for now.
-class AppRoot extends StatelessWidget {
+/// Shared MaterialApp for every build: theme, language, RTL, title, routing
+/// and the temporary splash. [home] is the only route for now.
+class AppRoot extends StatefulWidget {
   const AppRoot({
     super.key,
     required this.config,
@@ -33,24 +36,41 @@ class AppRoot extends StatelessWidget {
   final Duration splashDuration;
 
   @override
+  State<AppRoot> createState() => _AppRootState();
+}
+
+class _AppRootState extends State<AppRoot> {
+  // Created once: rebuilding the router on a language change would reset
+  // the current page.
+  late final GoRouter _router = createAppRouter(
+    home: _showGallery ? const ComponentGallery() : widget.home,
+  );
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => LocaleCubit(preferences),
+      create: (_) => LocaleCubit(widget.preferences),
       child: BlocBuilder<LocaleCubit, Locale>(
-        builder: (context, locale) => MaterialApp(
-          onGenerateTitle: (context) => config.displayName(context.l10n),
+        builder: (context, locale) => MaterialApp.router(
+          onGenerateTitle: (context) =>
+              widget.config.displayName(context.l10n),
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme(),
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: _showGallery
-              ? const ComponentGallery()
-              : SplashGate(
-                  config: config,
-                  duration: splashDuration,
-                  child: home,
-                ),
+          routerConfig: _router,
+          builder: (context, child) => SplashGate(
+            config: widget.config,
+            duration: widget.splashDuration,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );
