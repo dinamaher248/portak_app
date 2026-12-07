@@ -9,6 +9,9 @@ use App\Modules\Auth\Contracts\AuthEventRecorder;
 use App\Modules\Auth\Contracts\OtpSender;
 use App\Modules\Auth\Contracts\SecondFactorVerifier;
 use App\Modules\Auth\Models\AuthChallenge;
+use App\Modules\Organizations\Models\Organization;
+use App\Modules\Organizations\Services\MembershipService;
+use App\Modules\Roles\Services\RoleCatalogSynchronizer;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
 
@@ -23,6 +26,9 @@ trait InteractsWithAuth
 
     protected function setUpAuth(): void
     {
+        // Truncation-based tests wipe the seeded catalogue; syncing is idempotent.
+        app(RoleCatalogSynchronizer::class)->sync();
+
         $this->sender = new FakeOtpSender();
         $this->events = new InMemoryAuthEventRecorder();
         $this->app->instance(OtpSender::class, $this->sender);
@@ -56,14 +62,29 @@ trait InteractsWithAuth
         return $verifier;
     }
 
+    /** An active user holding a live `customer` membership. */
     protected function customer(array $attributes = []): User
     {
-        return User::factory()->create($attributes);
+        return $this->grant(User::factory()->create($attributes), 'customer');
     }
 
-    protected function staff(array $attributes = []): User
+    /** An active user holding a live platform role (default `operations`), eligible for staff_dashboard. */
+    protected function staff(array $attributes = [], string $role = 'operations'): User
     {
-        return User::factory()->internal()->create($attributes);
+        return $this->grant(User::factory()->create($attributes), $role);
+    }
+
+    /** Grants a live membership through the real service (bootstrap path: no actor). Returns the user. */
+    protected function grant(User $user, string $roleKey, ?Organization $organization = null): User
+    {
+        app(MembershipService::class)->grant($user, $roleKey, $organization);
+
+        return $user;
+    }
+
+    protected function organization(string $type = 'transport_company', string $status = 'active', string $name = 'Org'): Organization
+    {
+        return Organization::query()->create(['type' => $type, 'name' => $name, 'status' => $status]);
     }
 
     protected function requestCode(string $phone, string $audience = 'customer_app'): string

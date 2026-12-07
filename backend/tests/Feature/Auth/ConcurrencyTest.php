@@ -45,7 +45,8 @@ final class ConcurrencyTest extends TestCase
     protected function tearDown(): void
     {
         if ($this->booted) {
-            DB::statement('TRUNCATE TABLE personal_access_tokens, auth_challenges, otp_challenges, users RESTART IDENTITY CASCADE');
+            DB::statement('TRUNCATE TABLE personal_access_tokens, auth_challenges, otp_challenges, organization_memberships, permission_role, permissions, roles, organizations, users RESTART IDENTITY CASCADE');
+            app(\App\Modules\Roles\Services\RoleCatalogSynchronizer::class)->sync();
         }
 
         parent::tearDown();
@@ -246,7 +247,7 @@ final class ConcurrencyTest extends TestCase
 
     public function test_distinct_users_do_not_interfere_under_load(): void
     {
-        $users = User::factory()->count(4)->create();
+        $users = collect(range(1, 4))->map(fn () => $this->customer());
         $codes = [];
         foreach ($users as $u) {
             $codes[$u->phone] = $this->requestCode($u->phone);

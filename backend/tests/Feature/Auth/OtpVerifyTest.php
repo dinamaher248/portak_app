@@ -114,7 +114,7 @@ final class OtpVerifyTest extends AuthTestCase
 
         // Tampering with the stored audience must not make the code valid for another audience.
         OtpChallenge::query()->update(['audience' => 'staff_dashboard']);
-        $user->forceFill(['is_internal' => true])->save();
+        $this->grant($user, 'operations');
 
         $this->verifyCode($user->phone, $code, 'staff_dashboard')->assertStatus(422);
     }

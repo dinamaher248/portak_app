@@ -36,4 +36,27 @@ return [
         'resend_too_soon' => 'يرجى الانتظار قبل طلب رمز آخر.',
         'resend_limit_reached' => 'تم بلوغ حد إعادة الإرسال. ابدأ من جديد.',
     ],
+
+    'authz' => [
+        'acting_organization_required' => 'اختر المؤسسة التي تعمل باسمها أولاً.',
+        'acting_organization_invalid' => 'المؤسسة المحددة لم تعد متاحة لك. اختر مرة أخرى.',
+        'acting_organization_not_applicable' => 'هذا التطبيق لا يعمل داخل مؤسسة.',
+        'acting_organization_switched' => 'تم تحديث المؤسسة الفاعلة.',
+        'acting_organization_cleared' => 'تم مسح المؤسسة الفاعلة.',
+        'audience_not_eligible' => 'هذا الحساب لا يملك صلاحية الوصول إلى هذا التطبيق.',
+        'permission_denied' => 'ليست لديك صلاحية لتنفيذ هذا الإجراء.',
+        'permission_not_grantable' => 'لا يمكنك منح دور يتضمن صلاحيات لا تملكها.',
+        'membership_exists' => 'هذه العضوية موجودة بالفعل.',
+        'last_super_admin' => 'لا يمكن إزالة آخر مشرف أعلى نشط.',
+        'invalid_status_transition' => 'تغيير الحالة هذا غير مسموح.',
+        'already_revoked' => 'تم إلغاء هذه العضوية بالفعل.',
+        'role_not_found' => 'الدور غير موجود.',
+        'role_organization_mismatch' => 'لا يمكن استخدام هذا الدور مع هذه المؤسسة.',
+        'organization_unavailable' => 'المؤسسة غير متاحة لهذا التغيير.',
+        'self_membership_change' => 'لا يمكنك تغيير عضوياتك بنفسك.',
+        'user_exists' => 'يوجد مستخدم بهذا رقم الهاتف بالفعل.',
+        'created' => 'تم الإنشاء.',
+        'updated' => 'تم التحديث.',
+    ],
+
 ];

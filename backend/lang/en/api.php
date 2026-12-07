@@ -36,4 +36,27 @@ return [
         'resend_too_soon' => 'Please wait before requesting another one.',
         'resend_limit_reached' => 'The resend limit has been reached. Start again.',
     ],
+
+    'authz' => [
+        'acting_organization_required' => 'Select the organisation you are acting for first.',
+        'acting_organization_invalid' => 'The selected organisation is no longer available to you. Select again.',
+        'acting_organization_not_applicable' => 'This app does not act inside an organisation.',
+        'acting_organization_switched' => 'Acting organisation updated.',
+        'acting_organization_cleared' => 'Acting organisation cleared.',
+        'audience_not_eligible' => 'This account has no access to this app.',
+        'permission_denied' => 'You do not have permission to do this.',
+        'permission_not_grantable' => 'You cannot grant a role holding permissions you do not have.',
+        'membership_exists' => 'This membership already exists.',
+        'last_super_admin' => 'The last active super administrator cannot be removed.',
+        'invalid_status_transition' => 'This status change is not allowed.',
+        'already_revoked' => 'This membership has already been revoked.',
+        'role_not_found' => 'The role does not exist.',
+        'role_organization_mismatch' => 'This role cannot be used with this organisation.',
+        'organization_unavailable' => 'The organisation is not available for this change.',
+        'self_membership_change' => 'You cannot change your own memberships.',
+        'user_exists' => 'A user with this phone number already exists.',
+        'created' => 'Created.',
+        'updated' => 'Updated.',
+    ],
+
 ];

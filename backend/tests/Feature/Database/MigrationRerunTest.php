@@ -14,7 +14,10 @@ use Tests\TestCase;
  */
 final class MigrationRerunTest extends TestCase
 {
-    private const FUNCTIONS = ['otp_challenges_forward_only', 'auth_challenges_forward_only'];
+    private const FUNCTIONS = [
+        'otp_challenges_forward_only', 'auth_challenges_forward_only', 'organizations_guard',
+        'permission_role_guard', 'organization_memberships_guard',
+    ];
 
     protected function setUp(): void
     {
@@ -28,14 +31,14 @@ final class MigrationRerunTest extends TestCase
 
     private function functionCount(): int
     {
-        return (int) DB::scalar('select count(*) from pg_proc where proname in (?, ?)', self::FUNCTIONS);
+        return (int) DB::scalar('select count(*) from pg_proc where proname in ('.implode(',', array_fill(0, count(self::FUNCTIONS), '?')).')', self::FUNCTIONS);
     }
 
     public function test_migrate_fresh_can_run_repeatedly_on_the_same_database(): void
     {
         foreach ([1, 2, 3] as $_) {
             $this->artisan('migrate:fresh')->assertExitCode(0);
-            $this->assertSame(2, $this->functionCount());
+            $this->assertSame(count(self::FUNCTIONS), $this->functionCount());
         }
     }
 
@@ -50,6 +53,6 @@ final class MigrationRerunTest extends TestCase
         $this->artisan('migrate')->assertExitCode(0);
         $this->artisan('migrate:reset')->assertExitCode(0);
         $this->artisan('migrate')->assertExitCode(0);
-        $this->assertSame(2, $this->functionCount());
+        $this->assertSame(count(self::FUNCTIONS), $this->functionCount());
     }
 }

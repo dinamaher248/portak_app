@@ -6,30 +6,33 @@ namespace App\Modules\Auth\Services;
 
 use App\Models\User;
 use App\Modules\Auth\Enums\Audience;
+use App\Modules\Organizations\Services\MembershipDirectory;
 
 /**
- * TEMPORARY (02A): which user may authenticate for which audience. Only customer_app (non-internal
- * users) and staff_dashboard (users flagged is_internal) are issuable. 02B replaces the is_internal
- * flag with roles and organisation memberships; this is NOT a business rule about drivers/partners.
+ * Who may authenticate for which audience (Step 02B): an ACTIVE user with at least one LIVE membership whose
+ * role is valid for the audience (and, for organisation audiences, whose organisation is active). The audience
+ * must also be issuable (config, TEMPORARY limitation, D-07). Replaces the 02A is_internal flag.
  */
 final class AudienceEligibility
 {
+    public function __construct(private readonly MembershipDirectory $directory)
+    {
+    }
+
+    /** Call inside the issuing transaction: the user row is share-locked so suspensions/membership changes serialise with the login. */
     public function userFor(string $phone, Audience $audience): ?User
     {
-        $internal = match ($audience) {
-            Audience::CustomerApp => false,
-            Audience::StaffDashboard => true,
-            default => null,
-        };
-
-        if ($internal === null || ! $audience->isIssuable()) {
+        if (! $audience->isIssuable()) {
             return null;
         }
 
-        return User::query()
-            ->where('phone', $phone)
-            ->where('status', 'active')
-            ->where('is_internal', $internal)
-            ->first();
+        $user = User::query()->where('phone', $phone)->where('status', 'active')->sharedLock()->first();
+
+        return ($user !== null && $this->isEligible($user, $audience)) ? $user : null;
+    }
+
+    public function isEligible(User $user, Audience $audience): bool
+    {
+        return $user->status === 'active' && $this->directory->isEligible($user, $audience);
     }
 }

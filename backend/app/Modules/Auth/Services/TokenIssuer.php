@@ -17,6 +17,10 @@ use LogicException;
  */
 final class TokenIssuer
 {
+    public function __construct(private readonly ActingOrganizationSelector $selector)
+    {
+    }
+
     public function issue(User $user, Audience $audience, Assurance $assurance, string $deviceName): NewAccessToken
     {
         $abilities = [$audience->ability(), $assurance->ability()];
@@ -25,10 +29,15 @@ final class TokenIssuer
             throw new LogicException('Tokens must carry exactly an audience and an assurance ability.');
         }
 
-        return $user->createToken(
+        $token = $user->createToken(
             Str::limit($deviceName, 100, ''),
             $abilities,
             now()->addMinutes((int) config('portak_auth.token.ttl_minutes')),
         );
+
+        // The acting organisation is a selection stored on the token row, never an ability.
+        $this->selector->autoSelect($user, $token->accessToken, $audience);
+
+        return $token;
     }
 }

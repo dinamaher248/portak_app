@@ -28,6 +28,7 @@ class SessionController extends Controller
             'user' => (new UserSummaryResource($request->user()))->resolve($request),
             'audience' => $claims->audience->value,
             'second_factor' => $claims->assurance->value,
+            'acting_organization_id' => $request->user()->currentAccessToken()->acting_organization_id,
         ]);
     }
 

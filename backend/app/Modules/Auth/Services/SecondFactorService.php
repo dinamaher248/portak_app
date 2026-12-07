@@ -30,6 +30,7 @@ class SecondFactorService
 {
     public function __construct(
         private readonly SecondFactorPolicy $policy,
+        private readonly AudienceEligibility $eligibility,
         private readonly TokenIssuer $tokens,
         private readonly AuthEventRecorder $events,
     ) {
@@ -82,11 +83,12 @@ class SecondFactorService
                 return ['gone'];
             }
 
-            $user = User::query()->find($challenge->user_id);
+            $user = User::query()->whereKey($challenge->user_id)->sharedLock()->first();
             $verifier = $this->policy->verifier();
             $audience = Audience::tryFrom((string) $challenge->audience);
 
             if ($user === null || $user->status !== 'active' || $verifier === null || $audience === null
+                || ! $this->eligibility->isEligible($user, $audience)
                 || ! $verifier->isAvailableFor($user) || $challenge->second_factor_method !== $verifier->method()) {
                 $this->transition($challenge->id, AuthChallenge::STATE_FAILED);
 
@@ -175,10 +177,12 @@ class SecondFactorService
                 return ['gone'];
             }
 
-            $user = User::query()->find($challenge->user_id);
+            $user = User::query()->whereKey($challenge->user_id)->sharedLock()->first();
             $verifier = $this->policy->verifier();
+            $audience = Audience::tryFrom((string) $challenge->audience);
 
-            if ($user === null || $user->status !== 'active' || $verifier === null
+            if ($user === null || $user->status !== 'active' || $verifier === null || $audience === null
+                || ! $this->eligibility->isEligible($user, $audience)
                 || ! $verifier->isAvailableFor($user) || $challenge->second_factor_method !== $verifier->method()) {
                 $this->transition($challenge->id, AuthChallenge::STATE_FAILED);
 

@@ -96,7 +96,7 @@ final class TokenAbilitiesTest extends AuthTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('malformedAbilitySets')]
     public function test_malformed_ability_sets_are_rejected_by_every_check(array $abilities): void
     {
-        $user = User::factory()->internal()->create();
+        $user = User::factory()->create();
         $token = $this->tokenWith($user, $abilities);
 
         foreach (['/api/_t/customer', '/api/_t/staff', '/api/_t/staff-verified', '/api/_t/verified-any', '/api/v1/auth/me'] as $uri) {
