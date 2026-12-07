@@ -48,7 +48,7 @@ Routes are grouped by audience; the audience determines middleware (`auth`, acti
 
 Exactly three mobile apps are confirmed; the web side is described as web-only access for transport companies, China Partners, Storage Partners and staff, and **whether those are separate portals or sections of one shared web platform is OPEN (O48)**. No other app audience is defined. The audience is stored as the exact token ability `audience:<key>`. **Audience is not a role and not an organisation membership** (doc 03 rule 10).
 
-The acting organisation is chosen at login/switch and carried in the token, **never** from a request parameter. Resource IDs from other organisations return `404`.
+The acting organisation is chosen at login/switch and stored **server-side on the token record** (`personal_access_tokens.acting_organization_id`; not an ability, never a request parameter or header). It is only a selection: every request re-checks live that the user is active, the organisation is `active`, and an `active` membership with a role valid for the token's audience exists. Resource IDs from other organisations return `404`.
 
 ## 2b. Contracts – Authentication flow [P, method-independent]
 
@@ -242,3 +242,19 @@ There is **no** admin/staff endpoint to approve, edit, delete or back-date appro
 - Error `code` values are stable and documented; messages are translated.
 - `Accept-Language: ar|en` already supported.
 - OpenAPI spec generated per module (tooling choice OPEN) and reviewed with the Flutter team before each phase.
+
+## 2c. Contracts – Acting organisation and staff administration (Step 02B)
+
+Middleware order: `auth:sanctum` → `token.audience[:key]` → `account.active` → `acting.organization` → `second_factor.verified` (where declared) → `permission:<key>`.
+
+| Method & path | Notes |
+|---|---|
+| `GET /auth/context` | `{audience, acting_organization, available_organizations[], permissions[]}` for the current context |
+| `PUT /auth/acting-organization` `{organization_id}` | switches this token only; 404 if not a live audience-valid member; 422 `acting_organization_not_applicable` for audiences without organisations; exactly-one eligible organisation is auto-selected at login |
+| `DELETE /auth/acting-organization` | clears the selection |
+| `GET/POST /admin/organizations`, `GET/PATCH /admin/organizations/{id}`, `POST …/{id}/activate\|suspend\|close` | staff_dashboard, permission-gated, mutations need `second_factor.verified` |
+| `GET/POST /admin/organizations/{id}/memberships`, `POST /admin/memberships`, `POST /admin/memberships/{id}/suspend\|reactivate`, `DELETE /admin/memberships/{id}` | grant/revoke; 409 `membership_exists`, `last_super_admin`, `already_revoked`; 403 `permission_not_grantable` |
+| `GET/POST /admin/users`, `GET /admin/users/{id}`, `POST /admin/users/{id}/suspend\|reactivate` | staff-created account shells (no self-registration, O47) |
+| `GET /admin/roles`, `GET /admin/permissions` | read-only |
+
+New error codes: `acting_organization_required`, `acting_organization_invalid`, `acting_organization_not_applicable`, `permission_denied`, `permission_not_grantable`, `membership_exists`, `last_super_admin`, `invalid_status_transition`, `already_revoked`, `account_suspended`. Console: `portak:bootstrap-super-admin {phone}`, `portak:sync-roles`.

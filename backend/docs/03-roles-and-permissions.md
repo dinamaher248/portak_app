@@ -78,3 +78,32 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 ## 4. Permission key naming (PROPOSED)
 
 `<module>.<resource>.<action>` – e.g. `forms.version.publish`, `wallet.deduction.approve` (customer-only, non-assignable), `transport.trip.assign`, `sourcing.quotation.submit`, `finance.settlement.approve`, `shipments.request.submit`, `quotes.quote.accept`, `quotes.quote.issue`, `shipments.bl.upload`, `shipments.bl.verify`, `shipments.tracking.record`. Policies check permission **and** organisation/ownership; tests assert denial for each role/resource pair in the matrix.
+
+## 5. Audience → valid roles, and the Step 02B permission set (approved D-08, D-09)
+
+A role contributes permissions to a token **only if it is valid for the token's audience**; permissions are the union of the user's live roles (in the acting organisation, or platform/customer scope) valid for that audience. Source of truth: `config/portak_authorization.php` (audience keys are API-level proposals, O48).
+
+| Audience | Valid roles |
+|---|---|
+| `customer_app` | `customer` |
+| `staff_dashboard` | `super_admin`, `admin`, `operations`, `finance`, `support`, `warehouse_manager` |
+| `broker_app` | `customs_broker`, `customs_staff` [P] |
+| `driver_app` | `driver` |
+| `transport_portal` | `transport_owner`, `transport_dispatcher`, `transport_accountant` |
+| `china_partner_portal` | `china_partner_admin`, `china_partner_staff` |
+| `storage_partner_portal` | none (O34) |
+
+Step 02B permissions (only for resources that exist in 02B; business modules register their own): `organizations.organization.{read,create,update,suspend}`, `organizations.membership.{read,grant,revoke}`, `organizations.platform_membership.{grant,revoke}` (protected), `users.user.{read,create,suspend}`, `roles.role.read`, `roles.permission.read`.
+
+| Permission | super_admin | admin | operations | finance | support |
+|---|---|---|---|---|---|
+| organizations.organization.read | ✔ | ✔ | ✔ | ✔ | ✔ |
+| organizations.organization.create/update/suspend | ✔ | ✔ | | | |
+| organizations.membership.read | ✔ | ✔ | ✔ | | |
+| organizations.membership.grant/revoke | ✔ | ✔ | | | |
+| organizations.platform_membership.grant/revoke | ✔ | | | | |
+| users.user.read | ✔ | ✔ | ✔ | ✔ | ✔ |
+| users.user.create/suspend | ✔ | ✔ | | | |
+| roles.role.read, roles.permission.read | ✔ | ✔ | | | |
+
+Guard rails (approved D-13): a grantor cannot grant a role holding a permission they do not hold; platform-role grants need `organizations.platform_membership.grant` (super_admin only); the last active `super_admin` cannot be revoked or suspended; no self-grant/self-revoke. There is **no** `Gate::before` or role bypass.

@@ -11,7 +11,8 @@ Scope anchor (CONFIRMED): three Import entry paths – **New Importer** (needs t
 | 01a | Architecture addendum documentation + minimal foundation alignment | Committed (2nd commit) |
 | 01b | Import-path correction: three confirmed paths, B/L, service selection, consistency pass | This commit (3rd commit) |
 | 02 | Authentication (phone + OTP, Sanctum tokens, staff second-factor hook – method OPEN), acting-organisation context, rate limits; split 02A / 02B | **Not started** – after approval |
-| 03 | Users, Organizations, memberships, Roles/Permissions, policies, tenancy scope + cross-tenant test harness | |
+| 02B | Organizations, memberships, roles/permissions, acting-organisation context, authorization framework, tenant-isolation harness, staff administration (**approved D-01: moved here from Step 03**) | In progress |
+| 03 | PostgreSQL RLS design/implementation (R5), remaining tenancy hardening, organisation-side member management (invitations, O47) | |
 | 04 | Audit (append-only), Storage (private, signed URLs), Notifications skeleton, Countries/Currencies seed (Sudan/SDG) | |
 
 ## Phase 2 – Dynamic Form Engine & service catalogue
