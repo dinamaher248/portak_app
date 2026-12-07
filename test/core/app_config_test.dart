@@ -20,8 +20,8 @@ void main() {
     );
   });
 
-  test('the unnamed broker app is development-only', () {
-    expect(brokerConfig.releasable, isFalse);
+  test('the broker app is named and releasable like the other apps', () {
+    expect(brokerConfig.releasable, isTrue);
     expect(portakConfig.releasable, isTrue);
     expect(driversConfig.releasable, isTrue);
   });

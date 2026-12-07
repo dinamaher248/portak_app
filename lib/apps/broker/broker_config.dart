@@ -3,10 +3,10 @@ import 'package:flutter/painting.dart';
 import '../../core/app/app.dart';
 
 /// Identity of the broker / customs build. "Portak Broker" and
-/// `com.portak.broker` are working values set by the project owner on 7 Dec
-/// 2026, not a client-confirmed public name. `releasable` stays false and the
-/// artwork is the development icon supplied from Figma, not a final identity,
-/// until the client approves the name.
+/// `com.portak.broker` were confirmed as the official name and ID by the
+/// project owner on 7 Dec 2026, so the build is releasable. The artwork is
+/// still the icon supplied from Figma and stays marked unapproved until the
+/// owner approves it as final.
 const AppConfig brokerConfig = AppConfig(
   kind: AppKind.broker,
   code: 'broker',
@@ -15,5 +15,4 @@ const AppConfig brokerConfig = AppConfig(
     splashBackground: Color(0xFF12BFE6),
     approved: false,
   ),
-  releasable: false,
 );

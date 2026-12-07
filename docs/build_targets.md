@@ -13,12 +13,12 @@ ARB files together (a test checks they agree).
 | Portals (web only) | `lib/main_portal.dart` | none | Admin and partner portals |
 | Legacy | `lib/main.dart` | `legacy`, `com.example.portak_app` | portak |
 
-"Portak Broker" and its ID were set by the project owner on 7 Dec 2026. They
-are not a client-confirmed public name, so the broker build stays
-`releasable: false` in `lib/apps/broker/broker_config.dart` until the client
-approves the name. Release signing for every flavor still uses the debug key
-(the existing TODO in `build.gradle.kts`); a real keystore is not part of this
-stage.
+"Portak Broker" and `com.portak.broker` were confirmed as official by the
+project owner on 7 Dec 2026, so `releasable` is true in
+`lib/apps/broker/broker_config.dart`. Its artwork is still the Figma icon and
+stays marked unapproved until the owner approves it as final. Release signing
+for every flavor still uses the debug key (the existing TODO in
+`build.gradle.kts`); a real keystore is not part of this stage.
 
 ## Android
 

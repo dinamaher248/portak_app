@@ -137,8 +137,8 @@ void main() {
       expect(english['appNameBroker'], 'Portak Broker');
     });
 
-    test('the broker app is still not releasable', () {
-      expect(brokerConfig.releasable, isFalse);
+    test('the broker app is releasable under the confirmed name', () {
+      expect(brokerConfig.releasable, isTrue);
     });
 
     test('build scripts exist for every web target', () {
