@@ -32,9 +32,11 @@ return new class extends Migration
 
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE auth_challenges ADD CONSTRAINT auth_challenges_state_check CHECK (state IN ('pending_second_factor', 'completed', 'expired', 'failed'))");
+            // CREATE OR REPLACE / DROP ... IF EXISTS keep up() re-runnable: migrate:fresh drops tables but
+            // NOT functions, so a plain CREATE FUNCTION fails with "function already exists" on the 2nd run.
             // Defence in depth: a terminal challenge can never be restored to another state.
             DB::unprepared(<<<'SQL'
-CREATE FUNCTION auth_challenges_forward_only() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION auth_challenges_forward_only() RETURNS trigger AS $$
 BEGIN
     IF OLD.state <> 'pending_second_factor' AND NEW.state IS DISTINCT FROM OLD.state THEN
         RAISE EXCEPTION 'auth_challenges state is terminal';
@@ -43,6 +45,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 SQL);
+            DB::unprepared('DROP TRIGGER IF EXISTS auth_challenges_forward_only ON auth_challenges');
             DB::unprepared('CREATE TRIGGER auth_challenges_forward_only BEFORE UPDATE ON auth_challenges FOR EACH ROW EXECUTE FUNCTION auth_challenges_forward_only()');
         }
     }

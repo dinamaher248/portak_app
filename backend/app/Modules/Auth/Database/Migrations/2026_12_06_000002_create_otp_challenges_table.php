@@ -34,9 +34,11 @@ return new class extends Migration
         );
 
         if (DB::getDriverName() === 'pgsql') {
+            // CREATE OR REPLACE / DROP ... IF EXISTS keep up() re-runnable: migrate:fresh drops tables but
+            // NOT functions, so a plain CREATE FUNCTION fails with "function already exists" on the 2nd run.
             // Defence in depth: consumed/invalidated markers can never be cleared again.
             DB::unprepared(<<<'SQL'
-CREATE FUNCTION otp_challenges_forward_only() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION otp_challenges_forward_only() RETURNS trigger AS $$
 BEGIN
     IF (OLD.consumed_at IS NOT NULL AND NEW.consumed_at IS DISTINCT FROM OLD.consumed_at)
        OR (OLD.invalidated_at IS NOT NULL AND NEW.invalidated_at IS DISTINCT FROM OLD.invalidated_at) THEN
@@ -46,6 +48,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 SQL);
+            DB::unprepared('DROP TRIGGER IF EXISTS otp_challenges_forward_only ON otp_challenges');
             DB::unprepared('CREATE TRIGGER otp_challenges_forward_only BEFORE UPDATE ON otp_challenges FOR EACH ROW EXECUTE FUNCTION otp_challenges_forward_only()');
         }
     }
