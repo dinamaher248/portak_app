@@ -72,5 +72,67 @@
       }
     }
   },
-  "portalDemoNote": "بيانات تجريبية: صلاحيات الدخول مجرد أمثلة."
+  "portalDemoNote": "بيانات تجريبية: صلاحيات الدخول مجرد أمثلة.",
+  "signInTitle": "تسجيل الدخول",
+  "signInSubtitle": "أدخل رقم هاتفك المسجل لنرسل لك رمز التحقق",
+  "phoneLabel": "رقم الهاتف",
+  "phoneHint": "مثال: 912345678",
+  "sendCode": "إرسال الرمز",
+  "otpTitle": "رمز التحقق",
+  "otpSubtitle": "أدخل الرمز المرسل إلى {phone}",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpLabel": "الرمز",
+  "verifyCode": "تأكيد",
+  "resendCode": "إعادة إرسال الرمز",
+  "resendIn": "يمكنك إعادة الإرسال بعد {seconds} ثانية",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "تغيير الرقم",
+  "signOut": "تسجيل الخروج",
+  "signedInAs": "تم تسجيل الدخول باسم {name}",
+  "@signedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrInvalidPhone": "رقم الهاتف غير صحيح. أدخل تسعة أرقام بعد +249",
+  "authErrNotRegistered": "هذا الرقم غير مسجل في هذا التطبيق",
+  "authErrWrongCode": "الرمز غير صحيح",
+  "authErrOffline": "لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مرة أخرى",
+  "authErrServer": "حدث خطأ في الخادم. حاول مرة أخرى",
+  "authErrUnavailable": "تسجيل الدخول غير متصل بالخادم بعد. شغّل النسخة التجريبية لتجربة الشاشات",
+  "demoPanelTitle": "لوحة التجربة",
+  "demoNumbers": "أرقام تجريبية: {numbers}",
+  "@demoNumbers": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "demoCode": "رمز التجربة: {code}",
+  "@demoCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "demoScenarioNormal": "عادي",
+  "demoScenarioOffline": "بدون إنترنت",
+  "demoScenarioServer": "خطأ في الخادم",
+  "demoSignedInNote": "دخول تجريبي، لا يوجد اتصال بالخادم"
 }

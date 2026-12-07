@@ -10,9 +10,12 @@ import 'app_config.dart';
 /// Starting screen for a build whose features are not migrated yet. It shows
 /// who the build is and nothing else: no data, no actions, no server.
 class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage({super.key, required this.config});
+  const PlaceholderPage({super.key, required this.config, this.footer});
 
   final AppConfig config;
+
+  /// Extra content under the language switch, added by the caller.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +87,10 @@ class PlaceholderPage extends StatelessWidget {
                       child: Text(l10n.languageToggle),
                     ),
                   ),
+                  if (footer != null) ...[
+                    const SizedBox(height: 16),
+                    footer!,
+                  ],
                   ],
                 ),
               ),
