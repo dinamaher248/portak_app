@@ -7,8 +7,6 @@ import 'package:portak_app/apps/drivers/drivers_shell.dart';
 import 'package:portak_app/apps/portak/portak_config.dart';
 import 'package:portak_app/apps/portak/portak_shell.dart';
 import 'package:portak_app/core/app/app.dart';
-import 'package:portak_app/portals/shell/portal_config.dart';
-import 'package:portak_app/portals/shell/portal_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -16,7 +14,6 @@ void main() {
     'portak': (portakConfig, const PortakShell()),
     'drivers': (driversConfig, const DriversShell()),
     'broker': (brokerConfig, const BrokerShell()),
-    'portal': (portalConfig, const PortalShell()),
   };
   const widths = {'phone': 360.0, 'tablet': 768.0, 'wide web': 1280.0};
 
