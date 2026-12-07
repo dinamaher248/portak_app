@@ -54,5 +54,23 @@
   "appNameBroker": "Portak Broker",
   "appNamePortal": "لوحة الإدارة وبوابات الشركاء",
   "placeholderTitle": "الشاشات قيد البناء",
-  "placeholderBody": "هذا هيكل أولي للتطبيق. تُضاف الشاشات في المراحل التالية، وبدون أي ربط بالخادم."
+  "placeholderBody": "هذا هيكل أولي للتطبيق. تُضاف الشاشات في المراحل التالية، وبدون أي ربط بالخادم.",
+  "portalHomeTitle": "بواباتك",
+  "portalEmptyTitle": "لا توجد بوابات بعد",
+  "portalEmptyMessage": "لم يمنحك مسؤول النظام صلاحية الدخول إلى أي بوابة. اطلب من المسؤول منحك الصلاحية.",
+  "portalNameAdmin": "لوحة الإدارة",
+  "portalNameChina": "بوابة شريك الصين",
+  "portalNameStorage": "بوابة شريك التخزين",
+  "portalGrantedBy": "منحها {name} بتاريخ {date}",
+  "@portalGrantedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "portalDemoNote": "بيانات تجريبية: صلاحيات الدخول مجرد أمثلة."
 }
