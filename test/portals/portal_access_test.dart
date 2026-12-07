@@ -10,7 +10,6 @@ import 'package:portak_app/portals/access/domain/portal_id.dart';
 import 'package:portak_app/portals/access/presentation/portal_access_cubit.dart';
 import 'package:portak_app/portals/access/presentation/portal_home_page.dart';
 import 'package:portak_app/portals/shell/portal_config.dart';
-import 'package:portak_app/portals/shell/portal_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/test_app.dart';
@@ -229,14 +228,14 @@ void main() {
     }
   });
 
-  testWidgets('the portals build opens on the empty state and switches language',
+  testWidgets('the portal home opens on the empty state and switches language',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       AppRoot(
         config: portalConfig,
-        home: const PortalShell(),
+        home: PortalHomePage(repository: _demo(), showDemoNote: false),
         preferences: preferences,
         splashDuration: Duration.zero,
       ),

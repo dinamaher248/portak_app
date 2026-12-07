@@ -7,6 +7,8 @@ import 'package:portak_app/apps/drivers/drivers_shell.dart';
 import 'package:portak_app/apps/portak/portak_config.dart';
 import 'package:portak_app/apps/portak/portak_shell.dart';
 import 'package:portak_app/core/app/app.dart';
+import 'package:portak_app/portals/shell/portal_config.dart';
+import 'package:portak_app/portals/shell/portal_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -14,12 +16,13 @@ void main() {
     'portak': (portakConfig, const PortakShell()),
     'drivers': (driversConfig, const DriversShell()),
     'broker': (brokerConfig, const BrokerShell()),
+    'portal': (portalConfig, const PortalShell()),
   };
   const widths = {'phone': 360.0, 'tablet': 768.0, 'wide web': 1280.0};
 
   for (final build in builds.entries) {
     for (final width in widths.entries) {
-      testWidgets('${build.key} at ${width.key} width has no overflow',
+      testWidgets('${build.key} sign-in at ${width.key} width has no overflow',
           (tester) async {
         tester.view.physicalSize = Size(width.value, 800);
         tester.view.devicePixelRatio = 1;
@@ -39,31 +42,16 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.byKey(const Key('placeholder_logo')), findsOneWidget);
-        final toggle = find.byKey(const Key('placeholder_language_toggle'));
-        expect(tester.getSize(toggle).height, greaterThanOrEqualTo(44));
+        expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
+        for (final key in ['auth_language_toggle', 'sign_in_submit']) {
+          final size = tester.getSize(find.byKey(Key(key)));
+          expect(size.height, greaterThanOrEqualTo(44), reason: key);
+        }
         expect(
-          tester.getSize(find.byType(PlaceholderPage)).width,
-          lessThanOrEqualTo(width.value),
+          tester.getSize(find.byKey(const Key('sign_in_phone'))).height,
+          greaterThanOrEqualTo(44),
         );
       });
     }
   }
-
-  testWidgets('the language switch keeps the current page', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final preferences = await SharedPreferences.getInstance();
-    await tester.pumpWidget(
-      AppRoot(
-        config: portakConfig,
-        home: const PortakShell(),
-        preferences: preferences,
-        splashDuration: Duration.zero,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('placeholder_language_toggle')));
-    await tester.pumpAndSettle();
-    expect(find.byType(PlaceholderPage), findsOneWidget);
-  });
 }

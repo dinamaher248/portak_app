@@ -8,6 +8,8 @@ import 'package:portak_app/apps/portak/portak_config.dart';
 import 'package:portak_app/apps/portak/portak_shell.dart';
 import 'package:portak_app/core/app/app.dart';
 import 'package:portak_app/core/l10n/l10n.dart';
+import 'package:portak_app/portals/shell/portal_config.dart';
+import 'package:portak_app/portals/shell/portal_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _pump(
@@ -28,50 +30,68 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+/// Every build opens on its own sign-in screen.
 void main() {
   final builds = <String, (AppConfig, Widget)>{
     'portak': (portakConfig, const PortakShell()),
     'drivers': (driversConfig, const DriversShell()),
     'broker': (brokerConfig, const BrokerShell()),
+    'portal': (portalConfig, const PortalShell()),
   };
 
   for (final entry in builds.entries) {
-    testWidgets('${entry.key} shell shows its name in Arabic then English',
+    testWidgets('${entry.key} opens on sign-in, in Arabic then English',
         (tester) async {
       final (config, shell) = entry.value;
       await _pump(tester, config, shell);
 
+      expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
       final arabic = AppLocalizations.of(
-        tester.element(find.byType(PlaceholderPage)),
+        tester.element(find.byKey(const Key('sign_in_page'))),
       );
+      expect(arabic.localeName, 'ar');
       expect(find.text(config.displayName(arabic)), findsOneWidget);
-      expect(find.text(arabic.placeholderTitle), findsOneWidget);
-      expect(find.byKey(const Key('placeholder_code')), findsOneWidget);
+      expect(find.text(arabic.signInTitle), findsOneWidget);
 
-      final toggle = find.byKey(const Key('placeholder_language_toggle'));
+      final toggle = find.byKey(const Key('auth_language_toggle'));
       expect(tester.getSize(toggle).height, greaterThanOrEqualTo(44));
       await tester.tap(toggle);
       await tester.pumpAndSettle();
 
       final english = AppLocalizations.of(
-        tester.element(find.byType(PlaceholderPage)),
+        tester.element(find.byKey(const Key('sign_in_page'))),
       );
       expect(english.localeName, 'en');
       expect(find.text(config.displayName(english)), findsOneWidget);
+      expect(find.text(english.signInTitle), findsOneWidget);
     });
-  }
 
-  for (final entry in builds.entries) {
-    testWidgets('${entry.key} shell shows its own logo', (tester) async {
+    testWidgets('${entry.key} sign-in shows its own logo', (tester) async {
       final (config, shell) = entry.value;
       await _pump(tester, config, shell);
 
-      final image = tester.widget<Image>(find.byKey(const Key('placeholder_logo')));
+      final image = tester.widget<Image>(find.byKey(const Key('auth_logo')));
       expect(image.image, isA<AssetImage>());
       expect(
         (image.image as AssetImage).assetName,
         config.branding.logoAsset,
       );
+    });
+
+    testWidgets('${entry.key} outside demo mode cannot sign in',
+        (tester) async {
+      final (config, shell) = entry.value;
+      await _pump(tester, config, shell);
+
+      await tester.enterText(find.byKey(const Key('sign_in_phone')), '900000001');
+      await tester.tap(find.byKey(const Key('sign_in_submit')));
+      await tester.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byKey(const Key('sign_in_page'))),
+      );
+      expect(find.text(l10n.authErrUnavailable), findsOneWidget);
+      expect(find.byKey(const Key('demo_panel')), findsNothing);
     });
   }
 }
