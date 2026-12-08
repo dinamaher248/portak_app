@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Modules\Roles\Authorization\ActingContextHolder;
 use App\Modules\Roles\Console\SyncRolesCommand;
+use App\Modules\Users\Console\BootstrapSuperAdminCommand;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Audit\LogAuditRecorder;
 use Illuminate\Support\ServiceProvider;
@@ -22,7 +23,7 @@ class AuthorizationServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncRolesCommand::class]);
+            $this->commands([SyncRolesCommand::class, BootstrapSuperAdminCommand::class]);
         }
     }
 }
