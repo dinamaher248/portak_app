@@ -46,3 +46,5 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Run the full suite on PostgreSQL (includes concurrency tests)
         run: php artisan test --compact
+      - name: Run the suite a second time on the SAME database (re-run safety)
+        run: php artisan test --compact

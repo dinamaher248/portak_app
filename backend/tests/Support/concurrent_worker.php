@@ -49,7 +49,15 @@ while (! file_exists($job['barrier'])) {
 }
 
 $started = microtime(true);
-$request = Request::create($job['uri'], $job['method'], [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], json_encode($job['body']));
+
+if (($job['kind'] ?? 'http') === 'service') {
+    $result = runService($job);
+    $finished = microtime(true);
+    echo json_encode($result + ['started' => $started, 'finished' => $finished]), "\n";
+    exit(0);
+}
+
+$request = Request::create($job['uri'], $job['method'], [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'] + (isset($job['token']) ? ['HTTP_AUTHORIZATION' => 'Bearer '.$job['token']] : []), json_encode($job['body']));
 $response = $app->make(HttpKernel::class)->handle($request);
 $finished = microtime(true);
 
@@ -59,3 +67,49 @@ echo json_encode([
     'started' => $started,
     'finished' => $finished,
 ]), "\n";
+
+/**
+ * Service-level jobs: the same domain services the controllers call, in their own process/connection.
+ * Domain failures are reported like HTTP errors (status + code).
+ *
+ * @param  array<string, mixed>  $job
+ * @return array{status: int, body: array<string, mixed>|null}
+ */
+function runService(array $job): array
+{
+    try {
+        $p = $job['params'];
+        switch ($job['action']) {
+            case 'grant':
+                $m = app(App\Modules\Organizations\Services\MembershipService::class)->grant(
+                    App\Models\User::query()->findOrFail($p['user_id']),
+                    $p['role_key'],
+                    isset($p['organization_id']) ? App\Modules\Organizations\Models\Organization::query()->findOrFail($p['organization_id']) : null,
+                );
+
+                return ['status' => 201, 'body' => ['id' => $m->getKey()]];
+            case 'revoke_membership':
+                app(App\Modules\Organizations\Services\MembershipService::class)->revoke(
+                    App\Modules\Organizations\Models\OrganizationMembership::query()->findOrFail($p['membership_id']), null, 'race',
+                );
+
+                return ['status' => 200, 'body' => null];
+            case 'suspend_user':
+                app(App\Modules\Users\Services\UserAdminService::class)->suspend(
+                    App\Models\User::query()->findOrFail($p['user_id']), App\Models\User::query()->findOrFail($p['actor_id']),
+                );
+
+                return ['status' => 200, 'body' => null];
+            case 'transition_org':
+                app(App\Modules\Organizations\Services\OrganizationService::class)->transition(
+                    App\Modules\Organizations\Models\Organization::query()->findOrFail($p['organization_id']), $p['to'], (int) $p['actor_id'],
+                );
+
+                return ['status' => 200, 'body' => null];
+        }
+
+        return ['status' => 500, 'body' => ['error' => 'unknown action']];
+    } catch (App\Support\Api\ApiDomainException $e) {
+        return ['status' => $e->status, 'body' => ['code' => $e->errorCode]];
+    }
+}
