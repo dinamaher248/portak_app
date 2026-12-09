@@ -24,6 +24,9 @@ final class TenantRls
 
     public const CURRENT_USER = "NULLIF(current_setting('app.current_user', true), '')::bigint";
 
+    /** A user whose OWN authority is being evaluated (login, eligibility, token reconciliation). Server-set only. */
+    public const SUBJECT_USER = "NULLIF(current_setting('app.subject_user', true), '')::bigint";
+
     public const PLATFORM = "COALESCE(current_setting('app.platform_access', true), 'off') = 'on'";
 
     /** Rows owned by an organisation: visible/writable inside that organisation (and to live platform staff). */

@@ -9,7 +9,5 @@ return [
     'tenant_columns' => ['organization_id', 'owner_user_id'],
 
     // table => reason (reviewed by a human; keep empty unless truly justified)
-    'exempt' => [
-        'organization_memberships' => 'TEMPORARY (S3 only): protected in S4 of Step 03.',
-    ],
+    'exempt' => [],
 ];
