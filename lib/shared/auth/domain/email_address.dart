@@ -13,6 +13,7 @@ class EmailAddress extends LoginIdentifier {
   @override
   String get value => address;
 
+  @override
   String get display => address;
 
   static EmailAddress? tryParse(String input) {

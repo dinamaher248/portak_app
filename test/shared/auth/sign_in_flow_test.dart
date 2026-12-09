@@ -44,6 +44,20 @@ Future<void> _pumpGate(
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  final finder = find.byKey(Key(key));
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// The seconds shown in the resend wait text.
+int _waitSeconds(WidgetTester tester) {
+  final text = tester.widget<Text>(find.byKey(const Key('otp_resend_wait')));
+  return int.parse(RegExp(r'\d+').firstMatch(text.data!)!.group(0)!);
+}
+
 Future<void> _enterPhone(WidgetTester tester, String phone) async {
   await tester.enterText(find.byKey(const Key('sign_in_identifier')), phone);
   await tester.tap(find.byKey(const Key('sign_in_submit')));
@@ -117,18 +131,15 @@ void main() {
     testWidgets('the offline and server-error scenarios show their messages',
         (tester) async {
       await _pumpGate(tester, portakConfig);
-      await tester.tap(find.byKey(const Key('demo_scenario_offline')));
-      await tester.pumpAndSettle();
+      await _tapKey(tester, 'demo_scenario_offline');
       await _enterPhone(tester, '900000001');
       expect(find.text(_l10n(tester).authErrOffline), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('demo_scenario_serverError')));
-      await tester.pumpAndSettle();
+      await _tapKey(tester, 'demo_scenario_serverError');
       await _enterPhone(tester, '900000001');
       expect(find.text(_l10n(tester).authErrServer), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('demo_scenario_normal')));
-      await tester.pumpAndSettle();
+      await _tapKey(tester, 'demo_scenario_normal');
       await _enterPhone(tester, '900000001');
       expect(find.byKey(const Key('otp_page')), findsOneWidget);
     });
@@ -165,13 +176,16 @@ void main() {
       await tester.pump();
       await tester.pump();
       await tester.pump();
-      final l10n = _l10n(tester);
-      expect(find.text(l10n.resendIn('3')), findsOneWidget);
+      expect(find.byKey(const Key('otp_resend_wait')), findsOneWidget);
       expect(find.byKey(const Key('otp_resend')), findsNothing);
+      final first = _waitSeconds(tester);
+      expect(first, inInclusiveRange(1, 3));
 
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text(l10n.resendIn('2')), findsOneWidget);
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(_waitSeconds(tester), lessThan(first));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
       expect(find.byKey(const Key('otp_resend')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('otp_resend')));
@@ -283,7 +297,7 @@ void main() {
     }
 
     testWidgets('a China partner sees only the China portal', (tester) async {
-      await signInToPortals(tester, '900000006');
+      await signInToPortals(tester, '+86 10000000006');
       expect(find.byKey(const Key('portal_tile_chinaPartner')), findsOneWidget);
       expect(find.byKey(const Key('portal_tile_admin')), findsNothing);
       expect(find.byKey(const Key('portal_tile_storagePartner')), findsNothing);

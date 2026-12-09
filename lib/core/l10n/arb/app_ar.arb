@@ -211,5 +211,87 @@
   "shipErrMissingGoods": "أدخل وصف البضاعة",
   "shipErrMissingFactory": "أدخل اسم المصنع",
   "shipErrMissingInvoice": "أدخل رقم الفاتورة",
-  "shipErrNoDocuments": "أضف مستندًا واحدًا على الأقل"
+  "shipErrNoDocuments": "أضف مستندًا واحدًا على الأقل",
+  "navTracking": "تتبع الشحنات",
+  "navWallet": "المحفظة",
+  "trackTitle": "تتبع الشحنات",
+  "trackEmpty": "لا توجد شحنات بعد",
+  "trackRoute": "{origin} إلى {destination}",
+  "@trackRoute": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackLoadFailed": "تعذر تحميل البيانات",
+  "trackRetry": "إعادة المحاولة",
+  "trackTimeline": "مراحل الشحنة",
+  "trackStatusSubmitted": "تم استلام الطلب",
+  "trackStatusInClearance": "قيد التخليص",
+  "trackStatusInTransit": "في الطريق",
+  "trackStatusDelivered": "تم التسليم",
+  "quoteTitle": "عرض السعر",
+  "quoteServices": "الخدمات",
+  "quoteFees": "الرسوم",
+  "quoteTotal": "الإجمالي",
+  "quoteLineFreight": "الشحن",
+  "quoteLineClearance": "التخليص الجمركي",
+  "quoteLinePortFees": "رسوم الميناء",
+  "quoteLineHandling": "رسوم المناولة",
+  "quoteAccept": "قبول العرض",
+  "quoteDecline": "رفض العرض",
+  "quoteAccepted": "تم قبول العرض",
+  "quoteDeclined": "تم رفض العرض",
+  "quoteNote": "قبول العرض لا يخصم أي مبلغ. الدفع خطوة منفصلة تحتاج موافقتك على المبلغ",
+  "payFromWallet": "الدفع من المحفظة",
+  "payPaid": "تم الدفع",
+  "payDescription": "شحنة {reference}",
+  "@payDescription": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "payApprovalTitle": "تأكيد الخصم من المحفظة",
+  "payApprovalBody": "سيتم خصم {amount} من محفظتك مقابل {description}",
+  "@payApprovalBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "payBalanceBefore": "رصيدك الحالي: {balance}",
+  "@payBalanceBefore": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "payBalanceAfter": "الرصيد بعد الخصم: {balance}",
+  "@payBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "payApprove": "موافقة وخصم المبلغ",
+  "payCancel": "إلغاء، لا تخصم",
+  "payErrInsufficient": "الرصيد غير كافٍ. لم يُخصم أي مبلغ",
+  "payErrFailed": "تعذر إكمال الدفع. راجع المحفظة قبل المحاولة مرة أخرى",
+  "walletTitle": "المحفظة",
+  "walletBalance": "الرصيد الحالي",
+  "walletTransactions": "العمليات",
+  "walletNoTransactions": "لا توجد عمليات بعد",
+  "walletSampleNote": "نسخة تجريبية: الرصيد والعملة أمثلة فقط"
 }

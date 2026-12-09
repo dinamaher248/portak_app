@@ -44,7 +44,7 @@ class _OtpPageState extends State<OtpPage> {
         final identifier = state.identifier;
         // Isolate the number so it reads left to right inside Arabic text.
         final shownPhone =
-            identifier == null ? '' : '⁦${identifier.display}⁩';
+            identifier == null ? '' : '\u2066${identifier.display}\u2069';
         final waiting = state.resendSeconds > 0;
         return AuthScaffold(
           key: const Key('otp_page'),
