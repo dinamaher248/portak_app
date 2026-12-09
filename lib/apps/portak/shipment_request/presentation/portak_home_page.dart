@@ -9,6 +9,10 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../shared/auth/auth.dart';
 import '../domain/shipment_repository.dart';
 import '../domain/shipment_request.dart';
+import '../../tracking/domain/tracking.dart';
+import '../../tracking/presentation/shipments_page.dart';
+import '../../wallet/domain/wallet.dart';
+import '../../wallet/presentation/wallet_page.dart';
 import 'shipment_labels.dart';
 import 'shipment_request_page.dart';
 
@@ -21,12 +25,16 @@ class PortakHomePage extends StatefulWidget {
     required this.session,
     required this.repository,
     required this.picker,
+    required this.tracking,
+    required this.wallet,
   });
 
   final AppConfig config;
   final AuthSession session;
   final ShipmentRepository repository;
   final DocumentPicker picker;
+  final TrackingRepository tracking;
+  final WalletRepository wallet;
 
   @override
   State<PortakHomePage> createState() => _PortakHomePageState();
@@ -92,6 +100,35 @@ class _PortakHomePageState extends State<PortakHomePage> {
                 key: const Key('ship_new'),
                 label: l10n.shipNew,
                 onPressed: _open,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                key: const Key('nav_tracking'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSizes.button),
+                ),
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => ShipmentsPage(
+                      tracking: widget.tracking,
+                      wallet: widget.wallet,
+                    ),
+                  ),
+                ),
+                child: Text(l10n.navTracking),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                key: const Key('nav_wallet'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSizes.button),
+                ),
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => WalletPage(wallet: widget.wallet),
+                  ),
+                ),
+                child: Text(l10n.navWallet),
               ),
               const SizedBox(height: AppSpacing.section),
               Text(l10n.shipDrafts, style: AppTextStyles.sectionTitle),

@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../shared/auth/auth.dart';
 import 'portak_config.dart';
+import 'tracking/data/mock_tracking_repository.dart';
+import 'wallet/data/mock_wallet_repository.dart';
 import 'shipment_request/data/mock_shipment_repository.dart';
 import 'shipment_request/presentation/portak_home_page.dart';
 
@@ -18,6 +20,8 @@ class _PortakShellState extends State<PortakShell> {
   // Kept for the life of the shell so drafts survive navigation.
   final MockShipmentRepository _shipments = MockShipmentRepository();
   final MockDocumentPicker _picker = MockDocumentPicker();
+  final MockTrackingRepository _tracking = MockTrackingRepository();
+  final MockWalletRepository _wallet = MockWalletRepository();
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,8 @@ class _PortakShellState extends State<PortakShell> {
         session: session,
         repository: _shipments,
         picker: _picker,
+        tracking: _tracking,
+        wallet: _wallet,
       ),
     );
   }
