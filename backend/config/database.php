@@ -97,6 +97,23 @@ return [
             'sslmode' => 'prefer',
         ],
 
+        // Privileged connection for migrations, seeders and portak:* console commands (Step 03, D3-03).
+        // Falls back to the default credentials, so single-role local setups keep working unchanged.
+        'system' => [
+            'driver' => 'pgsql',
+            'url' => env('DB_SYSTEM_URL', env('DB_URL')),
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('DB_SYSTEM_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('DB_SYSTEM_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

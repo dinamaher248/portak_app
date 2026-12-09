@@ -13,6 +13,7 @@ use App\Modules\Roles\Models\Role;
 use App\Modules\Roles\Services\RoleCatalogSynchronizer;
 use App\Modules\Roles\Support\AuthzException;
 use App\Support\Audit\AuditRecorder;
+use App\Support\Console\UsesSystemConnection;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -22,12 +23,16 @@ use Illuminate\Support\Facades\DB;
  */
 final class BootstrapSuperAdminCommand extends Command
 {
+    use UsesSystemConnection;
+
     protected $signature = 'portak:bootstrap-super-admin {phone : E.164, e.g. +249911111111} {--name= : Display name} {--email= : Optional email, an alternative OTP login identifier} {--allow-additional : Allow when a super_admin already exists}';
 
     protected $description = 'Create the first super_admin account/membership (console only).';
 
     public function handle(RoleCatalogSynchronizer $catalog, MembershipService $memberships, AuditRecorder $audit): int
     {
+        $this->useSystemConnection();
+
         $phone = (string) $this->argument('phone');
 
         if (preg_match(Phone::PATTERN, $phone) !== 1) {

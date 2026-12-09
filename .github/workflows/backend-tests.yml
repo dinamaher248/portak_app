@@ -44,6 +44,13 @@ jobs:
           coverage: none
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Provision the runtime roles (portak_owner / portak_app) for the RLS tests
+        env:
+          PGPASSWORD: ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U portak_ci -d portak_test -v ON_ERROR_STOP=1 \
+            -v owner_password=ci_owner_only -v app_password=ci_app_only \
+            -f database/provisioning/postgres-roles.sql
       - name: Run the full suite on PostgreSQL (includes concurrency tests)
         run: php artisan test --compact
       - name: Run the suite a second time on the SAME database (re-run safety)
