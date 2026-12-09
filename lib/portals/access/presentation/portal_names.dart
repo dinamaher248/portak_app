@@ -10,6 +10,8 @@ extension PortalIdName on PortalId {
         return l10n.portalNameChina;
       case PortalId.storagePartner:
         return l10n.portalNameStorage;
+      case PortalId.transportCompany:
+        return l10n.portalNameTransport;
     }
   }
 }

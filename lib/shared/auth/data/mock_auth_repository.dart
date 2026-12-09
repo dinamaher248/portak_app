@@ -87,6 +87,13 @@ class MockAuthRepository implements AuthRepository, AuthDemoControls {
       app: AppKind.drivers,
     ),
     DemoAccount(
+      phone: '+249900000004',
+      email: 'companydriver@demo.test',
+      userId: 'demo-company-driver',
+      name: 'Demo company driver',
+      app: AppKind.drivers,
+    ),
+    DemoAccount(
       phone: '+249900000003',
       email: 'broker@demo.test',
       userId: 'demo-broker',
@@ -105,6 +112,13 @@ class MockAuthRepository implements AuthRepository, AuthDemoControls {
       email: 'china@demo.test',
       userId: 'demo-china',
       name: 'Demo China partner',
+      app: AppKind.portal,
+    ),
+    DemoAccount(
+      phone: '+249900000009',
+      email: 'transport@demo.test',
+      userId: 'demo-transport',
+      name: 'Demo transport company',
       app: AppKind.portal,
     ),
     DemoAccount(

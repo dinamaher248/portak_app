@@ -41,6 +41,14 @@ class MockPortalAccessRepository implements PortalAccessRepository {
       grantedBy: 'Demo administrator',
       grantedAt: _sampleDate,
     ),
+    PortalAccessGrant(
+      granteeId: 'demo-transport',
+      granteeName: 'Demo transport company',
+      portal: PortalId.transportCompany,
+      status: GrantStatus.active,
+      grantedBy: 'Demo administrator',
+      grantedAt: _sampleDate,
+    ),
     // Withdrawn on purpose: a withdrawn grant must not open anything.
     PortalAccessGrant(
       granteeId: 'demo-withdrawn',

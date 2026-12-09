@@ -24,6 +24,7 @@ class PortalHomePage extends StatelessWidget {
     this.granteeId,
     this.actions = const [],
     this.showDemoNote = DemoMode.enabled,
+    this.moduleBuilder,
   });
 
   final PortalAccessRepository repository;
@@ -36,23 +37,36 @@ class PortalHomePage extends StatelessWidget {
 
   final bool showDemoNote;
 
+  /// Builds the module screen of a portal; the default is [moduleFor]. The
+  /// portal shell passes one that shares its mock repositories.
+  final PortalModuleBuilder? moduleBuilder;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
           PortalAccessCubit(repository, granteeId: granteeId)..load(),
       child: AdaptiveShell(
-        body: _PortalHomeBody(actions: actions, showDemoNote: showDemoNote),
+        body: _PortalHomeBody(
+          actions: actions,
+          showDemoNote: showDemoNote,
+          moduleBuilder: moduleBuilder ?? ((portal, _) => moduleFor(portal)),
+        ),
       ),
     );
   }
 }
 
 class _PortalHomeBody extends StatelessWidget {
-  const _PortalHomeBody({required this.actions, required this.showDemoNote});
+  const _PortalHomeBody({
+    required this.actions,
+    required this.showDemoNote,
+    required this.moduleBuilder,
+  });
 
   final List<Widget> actions;
   final bool showDemoNote;
+  final PortalModuleBuilder moduleBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +124,7 @@ class _PortalHomeBody extends StatelessWidget {
                         padding: const EdgeInsets.only(
                           bottom: AppSpacing.betweenCards,
                         ),
-                        child: _PortalTile(grant: grant),
+                        child: _PortalTile(grant: grant, moduleBuilder: moduleBuilder),
                       ),
                   ],
                 );
@@ -123,9 +137,10 @@ class _PortalHomeBody extends StatelessWidget {
 }
 
 class _PortalTile extends StatelessWidget {
-  const _PortalTile({required this.grant});
+  const _PortalTile({required this.grant, required this.moduleBuilder});
 
   final PortalAccessGrant grant;
+  final PortalModuleBuilder moduleBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +151,9 @@ class _PortalTile extends StatelessWidget {
     return AppCard(
       key: Key('portal_tile_${grant.portal.name}'),
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => moduleFor(grant.portal)),
+        MaterialPageRoute<void>(
+          builder: (_) => moduleBuilder(grant.portal, grant.granteeId),
+        ),
       ),
       child: Row(
         children: [

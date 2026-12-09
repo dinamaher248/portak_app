@@ -122,7 +122,10 @@ void main() {
       expect(find.byKey(const Key('demo_panel')), findsOneWidget);
       final l10n = _l10n(tester);
       expect(
-        find.text(l10n.demoNumbers('+249900000002, driver@demo.test')),
+        find.text(l10n.demoNumbers(
+            '+249900000002, +249900000004, driver@demo.test, '
+            'companydriver@demo.test',
+          )),
         findsOneWidget,
       );
       expect(find.text(l10n.demoCode('123456')), findsOneWidget);
