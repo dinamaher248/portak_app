@@ -39,7 +39,7 @@ final class BootstrapSuperAdminCommand extends Command
         $role = Role::query()->where('key', 'super_admin')->firstOrFail();
 
         $exit = DB::transaction(function () use ($role, $phone, $memberships, $audit): int {
-            $existing = OrganizationMembership::query()->where('role_id', $role->getKey())->where('status', 'active')->lockForUpdate()->count();
+            $existing = OrganizationMembership::query()->where('role_id', $role->getKey())->where('status', 'active')->orderBy('id')->lockForUpdate()->pluck('id')->count();
 
             if ($existing > 0 && ! $this->option('allow-additional')) {
                 $this->error('An active super_admin already exists. Use --allow-additional to add another.');
@@ -48,7 +48,7 @@ final class BootstrapSuperAdminCommand extends Command
             }
 
             $user = User::query()->where('phone', $phone)->first()
-                ?? User::query()->create(['phone' => $phone, 'name' => (string) ($this->option('name') ?: 'Super Admin'), 'locale' => config('app.locale')]);
+                ?? User::query()->create(['phone' => $phone, 'name' => (string) ($this->option('name') ?: 'Super Admin'), 'locale' => config('app.locale')])->refresh();
 
             if ($user->status !== 'active') {
                 $this->error('That account is not active.');

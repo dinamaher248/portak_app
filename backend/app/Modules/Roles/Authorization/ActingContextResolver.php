@@ -38,6 +38,10 @@ final class ActingContextResolver
                 throw new AuthzException($memberships->isEmpty() ? 'audience_not_eligible' : 'acting_organization_required', 403);
             }
 
+            if ($memberships->isEmpty()) {
+                throw new AuthzException('audience_not_eligible', 403);
+            }
+
             $memberships = $memberships->where('organization_id', $actingId)->values();
 
             if ($memberships->isEmpty()) {

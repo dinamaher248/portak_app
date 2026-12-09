@@ -11,7 +11,7 @@ use App\Modules\Organizations\Services\MembershipDirectory;
 /**
  * Who may authenticate for which audience (Step 02B): an ACTIVE user with at least one LIVE membership whose
  * role is valid for the audience (and, for organisation audiences, whose organisation is active). The audience
- * must also be issuable (config, TEMPORARY limitation, D-07). Replaces the 02A is_internal flag.
+ * must also be issuable (config, TEMPORARY limitation, D-07). Replaces the temporary 02A internal-staff flag.
  */
 final class AudienceEligibility
 {

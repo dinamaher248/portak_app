@@ -31,7 +31,7 @@ final class UserAdminService
                     throw new AuthzException('user_exists', 409);
                 }
 
-                return User::query()->create(['phone' => $phone, 'name' => $name, 'locale' => $locale ?? config('app.locale')]);
+                return User::query()->create(['phone' => $phone, 'name' => $name, 'locale' => $locale ?? config('app.locale')])->refresh();
             });
         } catch (UniqueConstraintViolationException) {
             throw new AuthzException('user_exists', 409);

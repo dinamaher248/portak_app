@@ -21,7 +21,7 @@ final class LegacyFlagRemovedTest extends AuthTestCase
             }
         }
         // Migrations live under app/Modules/*/Database and legitimately mention the column.
-        $hits = array_filter($hits, fn ($p) => ! str_contains($p, '/Database/Migrations/'));
+        $hits = array_filter($hits, fn ($p) => ! str_contains(str_replace('\\', '/', $p), '/Database/Migrations/'));
 
         $this->assertSame([], array_values($hits));
     }

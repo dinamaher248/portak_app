@@ -60,7 +60,7 @@ final class TenantIsolationTest extends AuthzTestCase
         TenantProbeItem::query()->get();
     }
 
-    public function test_creating_a_row_for_another_organisation_is_refused_by_the_model(): void
+    public function test_a_row_can_never_be_created_for_another_organisation_the_acting_one_is_stamped(): void
     {
         [$a, $tokenA, , $b] = $this->twoTenants();
 

@@ -93,8 +93,16 @@ final class MembershipService
     {
         return DB::transaction(function () use ($membership, $by, $to, $reason): OrganizationMembership {
             $user = User::query()->whereKey($membership->user_id)->lockForUpdate()->firstOrFail();
+
+            // A membership's role never changes, so it can be read unlocked to decide the lock order.
+            $role = Role::query()->findOrFail(
+                OrganizationMembership::query()->whereKey($membership->getKey())->firstOrFail()->role_id
+            );
+
+            // Fixed global lock order (prevents deadlocks): user row, then ALL active super_admin rows in id
+            // order (only for that role), then the target row. Never target-first.
+            $superAdmins = $role->key === 'super_admin' ? $this->lockActiveSuperAdmins($role) : null;
             $current = OrganizationMembership::query()->whereKey($membership->getKey())->lockForUpdate()->firstOrFail();
-            $role = Role::query()->findOrFail($current->role_id);
 
             if ($current->status === 'revoked') {
                 throw new AuthzException('already_revoked', 409);
@@ -115,7 +123,11 @@ final class MembershipService
             }
 
             if ($to !== 'active' && $current->status === 'active') {
-                $this->assertNotLastSuperAdmin($role, $current);
+                if ($superAdmins !== null && ! $superAdmins->contains($current->getKey())) {
+                    // Became active between the two locks (a concurrent reactivation): re-read under lock.
+                    $superAdmins = $this->lockActiveSuperAdmins($role);
+                }
+                $this->assertNotLastSuperAdmin($role, $current, $superAdmins);
             }
 
             $current->status = $to;
@@ -182,15 +194,19 @@ final class MembershipService
         }
     }
 
-    /** Serialised: all active super_admin rows are locked in id order, then counted. */
-    private function assertNotLastSuperAdmin(Role $role, OrganizationMembership $target): void
+    /** @return \Illuminate\Support\Collection<int, int> ids of active super_admin rows, locked in id order */
+    private function lockActiveSuperAdmins(Role $role): \Illuminate\Support\Collection
     {
-        if ($role->key !== 'super_admin') {
+        return OrganizationMembership::query()->where('role_id', $role->getKey())->where('status', 'active')
+            ->orderBy('id')->lockForUpdate()->pluck('id');
+    }
+
+    /** @param \Illuminate\Support\Collection<int, int>|null $active the locked set from lockActiveSuperAdmins */
+    private function assertNotLastSuperAdmin(Role $role, OrganizationMembership $target, ?\Illuminate\Support\Collection $active): void
+    {
+        if ($role->key !== 'super_admin' || $active === null) {
             return;
         }
-
-        $active = OrganizationMembership::query()->where('role_id', $role->getKey())->where('status', 'active')
-            ->orderBy('id')->lockForUpdate()->pluck('id');
 
         if ($active->count() <= 1 && $active->contains($target->getKey())) {
             throw new AuthzException('last_super_admin', 409);

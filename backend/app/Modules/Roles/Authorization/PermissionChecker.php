@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Roles\Authorization;
 
-/** The single place permissions are checked. There is no super-admin shortcut and no Gate::before. */
+/** The single place permissions are checked. There is no super-admin shortcut and no global gate hook. */
 final class PermissionChecker
 {
     public function __construct(private readonly ActingContextHolder $holder)

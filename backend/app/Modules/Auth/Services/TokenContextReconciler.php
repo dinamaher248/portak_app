@@ -73,8 +73,12 @@ final class TokenContextReconciler
     /** After an organisation changed status: reconcile every user holding a token that acts in it. */
     public function reconcileOrganization(int $organizationId): void
     {
+        // Users whose token selects the organisation (a request may already have cleared the selection) plus
+        // every user holding a membership in it.
         $userIds = DB::table('personal_access_tokens')->where('acting_organization_id', $organizationId)
-            ->where('tokenable_type', (new User())->getMorphClass())->distinct()->pluck('tokenable_id');
+            ->where('tokenable_type', (new User())->getMorphClass())->pluck('tokenable_id')
+            ->merge(DB::table('organization_memberships')->where('organization_id', $organizationId)->pluck('user_id'))
+            ->unique()->values();
 
         foreach (User::query()->whereIn('id', $userIds)->get() as $user) {
             $this->reconcileUser($user);
