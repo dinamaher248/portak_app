@@ -53,10 +53,10 @@ class _SignInGateState extends State<SignInGate> {
 
   AuthDemoControls? get _demoControls {
     final repository = _repository;
-    if (repository is AuthDemoControls && repository.demoEnabled) {
-      return repository;
-    }
-    return null;
+    // The two interfaces are unrelated, so `is` does not promote; cast.
+    if (repository is! AuthDemoControls) return null;
+    final controls = repository as AuthDemoControls;
+    return controls.demoEnabled ? controls : null;
   }
 
   @override

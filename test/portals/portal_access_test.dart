@@ -147,7 +147,7 @@ void main() {
       );
       expect(find.text(l10n.placeholderTitle), findsOneWidget);
 
-      await tester.pageBack();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('portal_tile_admin')), findsOneWidget);
     });
