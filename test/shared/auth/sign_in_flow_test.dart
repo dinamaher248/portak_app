@@ -173,9 +173,12 @@ void main() {
       // Not pumpAndSettle: the countdown would run to the end first.
       await tester.enterText(find.byKey(const Key('sign_in_identifier')), '900000001');
       await tester.tap(find.byKey(const Key('sign_in_submit')));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
+      // Small steps until the code step is on screen; far below the 3 s wait.
+      for (var i = 0;
+          i < 50 && find.byKey(const Key('otp_resend_wait')).evaluate().isEmpty;
+          i++) {
+        await tester.pump(const Duration(milliseconds: 1));
+      }
       expect(find.byKey(const Key('otp_resend_wait')), findsOneWidget);
       expect(find.byKey(const Key('otp_resend')), findsNothing);
       final first = _waitSeconds(tester);
