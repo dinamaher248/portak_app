@@ -2,19 +2,34 @@ import 'package:flutter/widgets.dart';
 
 import '../../shared/auth/auth.dart';
 import 'portak_config.dart';
+import 'shipment_request/data/mock_shipment_repository.dart';
+import 'shipment_request/presentation/portak_home_page.dart';
 
-/// First screen of the portak build: mock sign-in, then the starting screen until
-/// its features are built.
-class PortakShell extends StatelessWidget {
+/// First screen of the Portak build: mock sign-in, then the shipment request
+/// home (mock data only).
+class PortakShell extends StatefulWidget {
   const PortakShell({super.key});
+
+  @override
+  State<PortakShell> createState() => _PortakShellState();
+}
+
+class _PortakShellState extends State<PortakShell> {
+  // Kept for the life of the shell so drafts survive navigation.
+  final MockShipmentRepository _shipments = MockShipmentRepository();
+  final MockDocumentPicker _picker = MockDocumentPicker();
 
   @override
   Widget build(BuildContext context) {
     return SignInGate(
       config: portakConfig,
       repositoryFactory: MockAuthRepository.new,
-      signedInBuilder: (context, session) =>
-          SignedInPlaceholder(config: portakConfig, session: session),
+      signedInBuilder: (context, session) => PortakHomePage(
+        config: portakConfig,
+        session: session,
+        repository: _shipments,
+        picker: _picker,
+      ),
     );
   }
 }

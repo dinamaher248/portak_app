@@ -141,5 +141,75 @@
   "emailHint": "name@example.com",
   "authErrInvalidEmail": "البريد الإلكتروني غير صحيح",
   "authErrCodeExpired": "انتهت صلاحية الرمز (5 دقائق). أعد إرسال رمز جديد",
-  "authErrTooManyAttempts": "تجاوزت 5 محاولات لهذا الرمز. أعد إرسال رمز جديد"
+  "authErrTooManyAttempts": "تجاوزت 5 محاولات لهذا الرمز. أعد إرسال رمز جديد",
+  "shipHomeTitle": "شحناتي",
+  "shipNew": "طلب شحنة جديدة",
+  "shipDrafts": "المسودات",
+  "shipNoDrafts": "لا توجد مسودات محفوظة",
+  "shipUntitledDraft": "مسودة بدون تفاصيل",
+  "shipDeleteDraft": "حذف المسودة",
+  "shipStepOf": "الخطوة {n} من {total}",
+  "@shipStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "shipStepDirection": "نوع الشحنة",
+  "shipStepPath": "المسار",
+  "shipStepServices": "الخدمات",
+  "shipStepDetails": "تفاصيل الشحنة",
+  "shipStepDocuments": "المستندات",
+  "shipStepReview": "المراجعة",
+  "shipImport": "استيراد",
+  "shipExport": "تصدير",
+  "shipPath1": "المسار 1",
+  "shipPath2": "المسار 2",
+  "shipPath3": "المسار 3",
+  "shipPathNotApplicable": "المسارات تخص الاستيراد فقط. تابع إلى الخطوة التالية",
+  "shipServiceCustomsClearance": "التخليص الجمركي",
+  "shipServiceInlandTransport": "النقل الداخلي",
+  "shipServiceStorage": "التخزين",
+  "shipServiceInsurance": "التأمين",
+  "shipOrigin": "جهة الشحن (من)",
+  "shipDestination": "جهة الوصول (إلى)",
+  "shipGoods": "وصف البضاعة",
+  "shipFactory": "اسم المصنع",
+  "shipInvoice": "رقم الفاتورة",
+  "shipFactoryInvoiceNote": "هذان الحقلان مطلوبان لأن خدمة مختارة في المسار 3 تحتاجهما",
+  "shipAddDocument": "إضافة مستند",
+  "shipDocumentsHint": "أضف بوليصة الشحن على الأقل. الرفع تجريبي الآن ولا يُرسل أي ملف",
+  "shipRemove": "إزالة",
+  "shipNoDocuments": "لم تتم إضافة مستندات بعد",
+  "shipNext": "التالي",
+  "shipBack": "السابق",
+  "shipSaveDraft": "حفظ كمسودة",
+  "shipSubmit": "إرسال الطلب",
+  "shipDraftSaved": "تم حفظ المسودة",
+  "shipFailed": "تعذر إكمال العملية. حاول مرة أخرى",
+  "shipSubmittedTitle": "تم إرسال الطلب",
+  "shipSubmittedBody": "الرقم المرجعي (تجريبي): {reference}",
+  "@shipSubmittedBody": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "shipSampleNote": "نسخة تجريبية: لا يُرسل الطلب إلى خادم ولا يُخصم أي مبلغ",
+  "shipBackHome": "العودة إلى شحناتي",
+  "shipNotSet": "غير محدد",
+  "shipErrNoDirection": "اختر استيراد أو تصدير",
+  "shipErrNoPath": "اختر المسار",
+  "shipErrNoServices": "اختر خدمة واحدة على الأقل",
+  "shipErrMissingOrigin": "أدخل جهة الشحن",
+  "shipErrMissingDestination": "أدخل جهة الوصول",
+  "shipErrMissingGoods": "أدخل وصف البضاعة",
+  "shipErrMissingFactory": "أدخل اسم المصنع",
+  "shipErrMissingInvoice": "أدخل رقم الفاتورة",
+  "shipErrNoDocuments": "أضف مستندًا واحدًا على الأقل"
 }
