@@ -145,7 +145,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text(l10n.placeholderTitle), findsOneWidget);
+      expect(find.text(l10n.adminOtherModules), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();

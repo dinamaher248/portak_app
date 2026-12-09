@@ -195,8 +195,11 @@ void main() {
       expect(find.byKey(const Key('otp_resend')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('otp_resend')));
-      await tester.pump();
-      await tester.pump();
+      for (var i = 0;
+          i < 50 && find.byKey(const Key('otp_resend')).evaluate().isNotEmpty;
+          i++) {
+        await tester.pump(const Duration(milliseconds: 1));
+      }
       expect(find.byKey(const Key('otp_resend')), findsNothing);
       expect(find.byKey(const Key('otp_resend_wait')), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 1));

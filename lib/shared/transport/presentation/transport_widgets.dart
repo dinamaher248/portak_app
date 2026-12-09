@@ -91,7 +91,7 @@ class TaskButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = const Size(AppSizes.minTouch, AppSizes.minTouch);
+    const size = Size(AppSizes.minTouch, AppSizes.minTouch);
     return primary
         ? ElevatedButton(
             style: ElevatedButton.styleFrom(minimumSize: size),

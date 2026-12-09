@@ -11,6 +11,9 @@ Future<void> _tap(WidgetTester tester, String key) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
+  // The mock answers after a short delay, and pumpAndSettle stops when no
+  // frame is scheduled, so move the clock past the delays explicitly.
+  await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
 }
 
