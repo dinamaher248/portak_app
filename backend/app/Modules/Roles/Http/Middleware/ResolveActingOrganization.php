@@ -7,6 +7,7 @@ namespace App\Modules\Roles\Http\Middleware;
 use App\Modules\Auth\DTO\TokenClaims;
 use App\Modules\Roles\Authorization\ActingContextHolder;
 use App\Modules\Roles\Authorization\ActingContextResolver;
+use App\Support\Database\RlsSession;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ final class ResolveActingOrganization
     public function __construct(
         private readonly ActingContextResolver $resolver,
         private readonly ActingContextHolder $holder,
+        private readonly RlsSession $rls,
     ) {
     }
 
@@ -32,7 +34,10 @@ final class ResolveActingOrganization
             throw new AuthenticationException();
         }
 
-        $this->holder->set($request, $this->resolver->resolve($user, $user->currentAccessToken(), $claims->audience));
+        $context = $this->resolver->resolve($user, $user->currentAccessToken(), $claims->audience);
+        $this->holder->set($request, $context);
+        // Push the live, validated authority to PostgreSQL (row-level security). Never from client input.
+        $this->rls->applyContext($context);
 
         return $next($request);
     }

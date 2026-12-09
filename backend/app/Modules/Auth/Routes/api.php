@@ -16,7 +16,7 @@ Route::prefix('auth')->group(function (): void {
     Route::post('second-factor/resend', [SecondFactorController::class, 'resend'])->middleware('throttle:auth-second-factor')->name('v1.auth.second_factor.resend');
 
     // Authenticated session endpoints: exact token shape required (no wildcard tokens).
-    Route::middleware(['auth:sanctum', 'token.audience', 'account.active'])->group(function (): void {
+    Route::middleware(['auth:sanctum', 'token.audience', 'account.active', 'rls.session'])->group(function (): void {
         Route::get('me', [SessionController::class, 'me'])->name('v1.auth.me');
         Route::post('logout', [SessionController::class, 'logout'])->name('v1.auth.logout');
         Route::get('devices', [SessionController::class, 'devices'])->name('v1.auth.devices');

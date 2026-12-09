@@ -9,6 +9,7 @@ use App\Modules\Roles\Console\SyncRolesCommand;
 use App\Modules\Users\Console\BootstrapSuperAdminCommand;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Audit\LogAuditRecorder;
+use App\Support\Database\RlsSession;
 use Illuminate\Support\ServiceProvider;
 
 /** Step 02B wiring: acting-context holder (one per container), audit hook, console commands. */
@@ -17,6 +18,7 @@ class AuthorizationServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ActingContextHolder::class);
+        $this->app->singleton(RlsSession::class);
         $this->app->singleton(AuditRecorder::class, LogAuditRecorder::class);
     }
 

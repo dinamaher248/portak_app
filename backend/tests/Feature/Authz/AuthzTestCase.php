@@ -23,7 +23,7 @@ use Tests\Support\TenantProbeItem;
 abstract class AuthzTestCase extends AuthTestCase
 {
     /** Real chain, in the documented order. */
-    protected const ORG_CHAIN = ['api', 'auth:sanctum', 'token.audience:transport_portal', 'account.active', 'acting.organization'];
+    protected const ORG_CHAIN = ['api', 'auth:sanctum', 'token.audience:transport_portal', 'account.active', 'rls.session', 'acting.organization'];
 
     protected function setUp(): void
     {
@@ -64,10 +64,19 @@ abstract class AuthzTestCase extends AuthTestCase
 
             return ['deleted' => true];
         });
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:driver_app', 'account.active', 'acting.organization', 'permission:probe.read'])->get('/api/_p/driver-items', fn () => ['ok' => true]);
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'acting.organization', 'permission:organizations.organization.read'])->get('/api/_p/staff-orgs', fn () => ['ok' => true]);
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'acting.organization', 'permission:probe.read'])->get('/api/_p/staff-probe', fn () => ['ok' => true]);
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:customer_app', 'account.active', 'acting.organization'])->get('/api/_p/customer', fn () => ['ok' => true]);
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:driver_app', 'account.active', 'rls.session', 'acting.organization', 'permission:probe.read'])->get('/api/_p/driver-items', fn () => ['ok' => true]);
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'rls.session', 'acting.organization', 'permission:organizations.organization.read'])->get('/api/_p/staff-orgs', fn () => ['ok' => true]);
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'rls.session', 'acting.organization', 'permission:probe.read'])->get('/api/_p/staff-probe', fn () => ['ok' => true]);
+        foreach (['customer_app' => 'customer', 'staff_dashboard' => 'staff', 'transport_portal' => 'transport'] as $audience => $name) {
+            Route::middleware(['api', 'auth:sanctum', 'token.audience:'.$audience, 'account.active', 'rls.session', 'acting.organization'])
+                ->get('/api/_p/rls-settings-'.$name, fn () => [
+                    'settings' => (array) \Illuminate\Support\Facades\DB::selectOne(
+                        "select current_setting('app.current_user', true) as current_user_id, current_setting('app.current_org', true) as current_org, current_setting('app.audience', true) as audience, current_setting('app.platform_access', true) as platform_access, current_setting('app.subject_user', true) as subject_user"
+                    ),
+                    'level' => \Illuminate\Support\Facades\DB::transactionLevel(),
+                ]);
+        }
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:customer_app', 'account.active', 'rls.session', 'acting.organization'])->get('/api/_p/customer', fn () => ['ok' => true]);
     }
 
     /** Real OTP login for an audience; returns the plain token. */

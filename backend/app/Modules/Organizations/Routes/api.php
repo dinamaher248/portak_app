@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Staff administration (audience staff_dashboard, platform context). Chain order matters:
-| token.audience -> account.active -> acting.organization -> [second_factor.verified] -> permission.
+| token.audience -> account.active -> rls.session -> acting.organization -> [second_factor.verified] -> permission.
 | Every mutation requires a VERIFIED second factor (D-06); in production this fails closed until O17 picks a method.
 */
-Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'acting.organization'])->group(function (): void {
+Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'rls.session', 'acting.organization'])->group(function (): void {
     // Organisations
     Route::get('organizations', [OrganizationController::class, 'index'])->middleware('permission:organizations.organization.read');
     Route::get('organizations/{organization}', [OrganizationController::class, 'show'])->whereNumber('organization')->middleware('permission:organizations.organization.read');
