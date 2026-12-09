@@ -1,0 +1,50 @@
+name: backend-tests
+
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-tests.yml']
+  push:
+    branches: ['feature/**']
+    paths: ['backend/**', '.github/workflows/backend-tests.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: portak_test
+          POSTGRES_USER: portak_ci
+          POSTGRES_PASSWORD: ci_only_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U portak_ci -d portak_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_DATABASE: portak_test
+      DB_USERNAME: portak_ci
+      DB_PASSWORD: ci_only_password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, mbstring, openssl, pcntl
+          coverage: none
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Run the full suite on PostgreSQL (includes concurrency tests)
+        run: php artisan test --compact
+      - name: Run the suite a second time on the SAME database (re-run safety)
+        run: php artisan test --compact

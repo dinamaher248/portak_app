@@ -1,0 +1,19 @@
+<?php
+
+/*
+| Restrictive by default: no browser origin is allowed unless it is listed in
+| CORS_ALLOWED_ORIGINS. Never use '*' in production.
+*/
+return [
+    'paths' => ['api/*'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    'allowed_origins' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''))
+    ))),
+    'allowed_origins_patterns' => [],
+    'allowed_headers' => ['Accept', 'Accept-Language', 'Authorization', 'Content-Type', 'X-Requested-With', 'X-Request-Id'],
+    'exposed_headers' => ['X-Request-Id', 'Content-Language'],
+    'max_age' => 600,
+    'supports_credentials' => false,
+];

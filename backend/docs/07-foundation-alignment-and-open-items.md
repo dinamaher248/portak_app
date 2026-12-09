@@ -1,0 +1,105 @@
+# 07 – Foundation Alignment & Open Items
+
+## 1. Does the Step 01 foundation need changes?
+
+The existing foundation is **compatible**; nothing is rewritten. Changes made in this commit are deliberately minimal and non-business:
+
+| Change | Why | Type |
+|---|---|---|
+| `config/portak.php`: add `default_country`, `default_currency`, `supported_countries` | Multi-country-ready from day one (Sudan / SDG) | Config only |
+| `.env.example`: matching `PORTAK_DEFAULT_COUNTRY`, `PORTAK_DEFAULT_CURRENCY`, `PORTAK_SUPPORTED_COUNTRIES` | Document new variables | Config only |
+| New empty module placeholders: `Organizations`, `ChinaPartners`, `Transport`, `Forms`, `Wallet`, `Audit` (`.gitkeep`) | Reserve the module boundaries decided in the addendum | Structure only |
+| `app/Modules/README.md`, `backend/README.md`: point to `docs/` and list new modules | Keep docs consistent | Docs |
+
+Foundation-level items **needed soon, not implemented now** (scheduled in the roadmap):
+
+1. **Acting-organisation context** in auth (token claim) and an `OrganizationScoped` trait + base policy – Phase 1 Step 03.
+2. **Append-only guard** helper for migrations (trigger creation) – first used by Audit/Wallet/Forms.
+3. **`Idempotency-Key` middleware** for money/approval endpoints – Phase 4 (earlier if auth needs it).
+4. **Money value object** (minor units + currency) and **Locale-aware translatable casts** (`jsonb` i18n) – Phase 2/4.
+5. **Pagination/meta conventions** in `ApiResponse` – with the first list endpoint.
+6. **Cross-tenant test base class** – Step 03.
+7. Replace the sandbox-only assumption that tests use SQLite: add a CI job running tests on **PostgreSQL** before any trigger/RLS/jsonb feature lands (SQLite cannot validate those).
+8. **Entry-path strategy contract** (`ShipmentIntake`) and **`QuoteLineSource` contract** – Phase 3, defined before any path is built.
+9. Audience-prefixed route files per portal (`customer`, `driver`, `broker`, `transport`, `partner`, `storage`, `admin` – see doc 04 §2) – module `Routes/` can already host them; the loader may need a convention update at Step 02.
+
+Import-path correction (this commit): **no foundation code change is needed.** The `Shipments`, `Quotes`, `Services`, `ChinaPartners` and `Forms` placeholders already cover the design; no new module folders were added.
+
+Not changed on purpose: the `/api/v1` prefix, response envelope, exception rendering, locale handling, CORS policy, health endpoints, tests.
+
+## 2. Legacy findings to address before cut-over (not touched)
+
+- Hardcoded JWT fallback secrets in `server/src/utils/jwt.js`.
+- `debug_otp` returned by `/send-otp` outside production.
+- Immediate wallet debit in `POST /wallet/pay-shipment` (conflicts with D2 – not to be ported).
+- `zipFile.zip` (≈25 MB) committed to the repository.
+- Flat role model and single-table `drivers` without organisation ownership.
+
+## 3. Resolved decisions
+
+| # | Decision | Resolution |
+|---|---|---|
+| R3 | Office Staff role (formerly O35) | **Approved:** `operations` is the Office Staff role (display name "Office Staff") and owns the transport reassignment queue |
+| R4 | Deduction approval re-authentication (formerly O7) | **Approved:** PIN baseline per approval, OTP step-up above a threshold or on a new device; thresholds/expiry stay OPEN (O8) |
+| R5 | PostgreSQL RLS (formerly O11) | **Approved:** application-level isolation everywhere plus RLS on high-risk tables (wallet, quotations, settlements, documents); designed in Step 03 |
+| R6 | Portak's own fleet (formerly O6) | **Confirmed by the client:** Portak has no trucks or drivers now or at launch; all transport via contracted companies or independent drivers; no Portak fleet is built, door kept open (`is_platform_operated` flag) |
+| R7 | Customs providers (formerly O5) | **Confirmed facts:** customs offices exist; one broker holds the licence; an office has 2–3 staff; the customer may choose an available office/company or Portak (own licence, source not final). **Approved model:** `customs_office` organisation with `customs_licences`, roles `customs_broker` + `customs_staff`, Portak as one provider |
+| R8 | Independent drivers (formerly O29) | **Confirmed fact:** independent drivers exist. **Approved model:** an independent driver is a one-person `transport_company` organisation that can self-assign; **no separate `independent_driver` organisation type**; same offer, trip and settlement flow |
+| R9 | Login and tokens (part of O38) | **Approved:** external users phone + OTP; internal Portak staff phone + OTP with a second-factor hook; **one** token/session system (Sanctum personal access tokens with app audience) for all apps; no password flow. The second-factor **method and production enforcement policy** stay OPEN (O17). **Proposed contract [P]:** audience-bound OTP, pending `auth_challenge` with server-side encrypted verifier state, `POST /auth/second-factor/verify`, exact two-ability tokens (no wildcard), method-independent (doc 04 §2b). Step 02 split into 02A (authentication) and 02B (acting organisation) |
+| R2 | Transport assignment model | **Stated by the project owner:** sequential targeted offers, no public bidding; **company acceptance** = the company accepted responsibility and proceeds to driver assignment (final; not driver acceptance); after it the driver-assignment deadline starts (the company's deadline to assign a registered driver); on expiry the task returns to the office/reassignment workflow. **Admin-configurable through system settings; the 30-minute default is a proposed value [P], not client-confirmed.** After assignment the driver can accept, reject or submit a counter-price offer (details OPEN, O39–O45). The offer/expiry/response data design is [P] |
+| R1 | Definition of the three Import entry paths (formerly O1) | **Confirmed by the product owner:** New Importer – Not Purchased Yet; Already Shipped – Not Arrived Yet; Already Purchased – Select Required Services. Documented in [doc 06](06-import-lifecycle.md). Only New Importer uses the China Partner |
+
+## 4. OPEN decisions
+
+| # | Topic | Options / note |
+|---|---|---|
+| O2 | Customer visibility for China Partners | Default proposal: masked (Portak is the intermediary) |
+| O3 | Are partner prices ever shown to customers? | Default proposal: no |
+| O4 | Business customers (company accounts) | **Client has not answered.** Working assumption [P, not a rule]: individual customers at launch; `customer_company` reserved; nullable organisation in the acting context. Change would be additive (Step 03) |
+| O8 | Approval expiry window and who may create requests | e.g. minutes–hours; system events only (proposal) |
+| O9 | Refund/reversal authorisation | Maker-checker on finance side (proposal); does the customer re-approve? |
+| O10 | Form publishing governance | Maker-checker for forms of services with financial impact |
+| O12 | Money storage standard | Minor-unit integers (proposal) |
+| O13 | Settlement rules | Rate cards, penalties, payout cycle, currency, disputes |
+| O14 | Proof-of-delivery standard | Mandatory elements (photo, signature, OTP, geo) per country/service |
+| O15 | Payment gateways / mobile-money providers in Sudan | Needed for deposits (Phase 4) |
+| O16 | Gate: must payment authorisation precede clearance? | Per service configuration |
+| O17 | Second-factor method and production enforcement for platform roles | Method (authenticator app, SMS/WhatsApp code, hardware key) and whether/when enforcement is mandatory in production. 02A ships only the `SecondFactorVerifier` interface and a development-stage behaviour that is limited to local/testing environments; **the production enforcement policy is OPEN** |
+| O18 | OpenAPI tooling and contract review with Flutter team | |
+| O19 | Data retention & privacy requirements (Sudan and future countries) | |
+| O20 | Meaning of "product price including delivery to the customer" (Path 1) | Delivery point/Incoterm, which segments the partner price covers, whether a breakdown is stored/visible |
+| O21 | Local costs in the customer quotation | Estimate vs binding; handling of customs duties assessed later (new charge + approval?); fee-rule scope |
+| O22 | Path 2 quotation and mandatory services | Is an upfront quotation required or only charges as they arise? Which services are default (follow-up, clearance) vs optional (inland transport)? |
+| O23 | B/L verification and tracking | Verifier and SLA, mandatory B/L fields, supporting documents, duplicate rule, B/L release types, manual vs carrier-API tracking |
+| O24 | Path 3 service catalogue and rules | Initial catalogue beyond the four examples, dependencies/exclusions between services, amendments after acceptance, auto-issued vs reviewed quotations, manual-fulfilment workflow (e.g. insurance) |
+| O25 | Path 1 after acceptance | Who pays the supplier and when, partner progress updates, who uploads the B/L, partner remuneration/settlement |
+| O26 | Quotation lifecycle | Validity, expiry, rejection reasons, renegotiation/counter-offer, re-issue |
+| O27 | One vs several China Partners per sourcing request | Default proposal: one active assignment; competing quotes only if the business wants them |
+| O36 | Customs provider selection | Pricing per provider vs Portak-set price; when the customer chooses (request vs quotation); what "available" means; handling of a provider that declines or becomes unavailable |
+| O37 | Portak as customs provider | Licence source (rented vs internal), when it becomes selectable (licence `active`), who may act under it |
+| O38 | OTP delivery channel/provider | SMS vs WhatsApp vs both in Sudan, provider, cost, fallback, delivery reliability (login method itself is resolved, R9) |
+| O39 | Approval of a driver counter-price | Who approves (transport company, Office Staff, customer, a combination); whether it is bounded by a rule |
+| O40 | Outcome when a counter-price is rejected | Driver re-responds, other driver assigned, task returns to company/Office Staff; number of allowed counters |
+| O41 | Outcome after a driver rejects | Whether the company may assign another driver immediately or Office Staff must intervene; whether the driver-assignment deadline restarts or continues |
+| O42 | Driver response deadline | Whether a driver must respond within a time limit, its length, and the effect of silence. Separate from the company's driver-assignment deadline |
+| O43 | Effect of a counter-price on money | Relationship to the quoted price, customer charge, company settlement and any approvals |
+| O44 | Lifecycle effect of driver acceptance | Whether `transport_assigned` is reached at driver assignment or only at driver acceptance |
+| O45 | Self-assigned independent drivers | Whether the driver response step is skipped (auto-accept), still required, and whether a counter-price is meaningful |
+| O46 | Vehicle assignment timing | Whether a vehicle must be assigned at the same time as the driver, or may be assigned later/optionally; `vehicle_id` + `driver_id` in one request is only a proposal |
+| O47 | Account creation for app users | Customer self-registration via OTP vs staff-created accounts; onboarding of drivers, partner and broker users (not part of 02A) |
+| O48 | Web surface structure | Four separate web portals (own audience/deployment/domain) vs sections of one shared web platform with role/organisation-based navigation; internal staff dashboard separation (recommended for security, not decided). The audience keys are API-level proposals only. Storage Partner roles and data model remain OPEN (O34) |
+| O28 | Launch order of the paths and service-availability gating | Which path launches first in Sudan; whether services are hidden until their fulfilment module exists (proposed) |
+| O30 | Offer ordering and timeouts | Who chooses the next company (operations manually vs ranked list/rules); whether a pending offer has its own response timeout; max re-offers before escalation |
+| O31 | Reassignment after driver-assignment deadline expiry | Who works the office queue; whether the failing company is penalised or excluded for that job; can the same company be re-offered; manual handling when no company remains |
+| O32 | Deadline configuration scope and clock | Admin-configurable (stated); OPEN: global vs per country/company/service; business-hours pause or wall clock; allowed range; **the 30-minute default is proposed, not client-confirmed**; effect on a deadline already running when config changes (proposal: new acceptances only) |
+| O33 | Company decline/lapse effects | Is a decline reason mandatory; do declines/lapses feed settlement or scoring; notifications to customer on delay |
+| O34 | Storage: independent partners vs Portak warehouse | Audit baseline says storage is a partner-provided service, not an inventory application, but the legacy model has `warehouse_id` on shipments and `in_warehouse` stage. Needs: is there a storage partner organisation type (own portal?), who assigns, pricing/billing, whether goods in storage need status/PoD, relation to the `warehouse_manager` role. **Not modelled yet** |
+
+## 5. Next step
+
+The blocking items are now resolved (R3–R9; O4 keeps its working assumption). The recommended next step is **Phase 1 Step 02A – Authentication** (Sanctum, phone OTP, audience-scoped tokens), then **02B – Acting-organisation context**, followed by Step 03 (Organizations/Roles/tenancy, RLS). Step 02 is **not started** and awaits explicit approval of the implementation plan.
+
+Open items that do **not** block 02A: O4, O17 (second-factor method and production enforcement), O30–O34, O36–O48.
+
+## Step 02B decisions (approved by the project owner, 2026-12-07)
+D-01 scope A (02B includes organisations, memberships, roles/permissions, acting-organisation context; roadmap updated) · D-02 acting organisation stored on the token record, live-validated per request · D-03 explicit `customer` membership · D-04 console bootstrap of the first `super_admin` + staff-created users + membership grants, no self-registration · D-05 invitations deferred (O47) · D-06 platform mutations require a verified second factor (fail closed until O17) · D-07 production audiences stay `customer_app` + `staff_dashboard` · D-08 seeded roles (all doc-03 roles except storage) and only the 02B permissions · D-09 several roles per organisation, permissions filtered by audience · D-10 auto-select when exactly one eligible organisation · D-11 clear acting organisation and delete tokens left without an eligible membership · D-12 `users.is_internal` dropped in the last 02B migration · D-13 guard rails (super_admin-only platform grants, last super_admin, no self-grant) · D-14 no `storage_partner` type/countries FK/settings yet · D-15 per-request active-account check · D-16 02A migration fix applied. Still OPEN and not decided: O4, O17, O34, O38, O47, O48.
