@@ -43,12 +43,16 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
-        for (final key in ['auth_language_toggle', 'sign_in_submit']) {
+        for (final key in [
+          'auth_language_toggle',
+          'sign_in_submit',
+          'sign_in_kind',
+        ]) {
           final size = tester.getSize(find.byKey(Key(key)));
           expect(size.height, greaterThanOrEqualTo(44), reason: key);
         }
         expect(
-          tester.getSize(find.byKey(const Key('sign_in_phone'))).height,
+          tester.getSize(find.byKey(const Key('sign_in_identifier'))).height,
           greaterThanOrEqualTo(44),
         );
       });

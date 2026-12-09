@@ -41,10 +41,10 @@ class _OtpPageState extends State<OtpPage> {
     final controls = widget.demoControls;
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
-        final phone = state.phone;
+        final identifier = state.identifier;
         // Isolate the number so it reads left to right inside Arabic text.
         final shownPhone =
-            phone == null ? '' : '⁦${phone.display}⁩';
+            identifier == null ? '' : '⁦${identifier.display}⁩';
         final waiting = state.resendSeconds > 0;
         return AuthScaffold(
           key: const Key('otp_page'),
@@ -98,7 +98,7 @@ class _OtpPageState extends State<OtpPage> {
               constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
               child: TextButton(
                 key: const Key('otp_change_number'),
-                onPressed: () => context.read<AuthCubit>().changeNumber(),
+                onPressed: () => context.read<AuthCubit>().changeIdentifier(),
                 child: Text(l10n.changeNumber),
               ),
             ),

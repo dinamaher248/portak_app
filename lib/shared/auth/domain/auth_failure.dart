@@ -1,14 +1,22 @@
-/// Why a sign-in step failed. Expiry, attempt limits and lock-outs are not
-/// listed because the rules are not decided.
+/// Why a sign-in step failed.
 enum AuthFailure {
-  /// The number is not a valid Sudan mobile number.
+  /// The text is not a valid phone number.
   invalidPhone,
 
-  /// No account for this number in this app.
+  /// The text is not a valid email address.
+  invalidEmail,
+
+  /// No account for this phone or email in this app.
   notRegistered,
 
   /// The code is empty, the wrong length or not the one sent.
   wrongCode,
+
+  /// The code is older than its lifetime.
+  codeExpired,
+
+  /// Too many wrong tries for this code; a new code is needed.
+  tooManyAttempts,
 
   /// No connection.
   offline,

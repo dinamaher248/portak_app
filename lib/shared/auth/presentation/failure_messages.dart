@@ -6,10 +6,16 @@ extension AuthFailureMessage on AuthFailure {
     switch (this) {
       case AuthFailure.invalidPhone:
         return l10n.authErrInvalidPhone;
+      case AuthFailure.invalidEmail:
+        return l10n.authErrInvalidEmail;
       case AuthFailure.notRegistered:
         return l10n.authErrNotRegistered;
       case AuthFailure.wrongCode:
         return l10n.authErrWrongCode;
+      case AuthFailure.codeExpired:
+        return l10n.authErrCodeExpired;
+      case AuthFailure.tooManyAttempts:
+        return l10n.authErrTooManyAttempts;
       case AuthFailure.offline:
         return l10n.authErrOffline;
       case AuthFailure.serverError:

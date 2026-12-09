@@ -45,7 +45,7 @@ Future<void> _pumpGate(
 }
 
 Future<void> _enterPhone(WidgetTester tester, String phone) async {
-  await tester.enterText(find.byKey(const Key('sign_in_phone')), phone);
+  await tester.enterText(find.byKey(const Key('sign_in_identifier')), phone);
   await tester.tap(find.byKey(const Key('sign_in_submit')));
   await tester.pumpAndSettle();
 }
@@ -63,6 +63,28 @@ void main() {
       await _enterPhone(tester, '123');
       expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
       expect(find.text(_l10n(tester).authErrInvalidPhone), findsOneWidget);
+    });
+
+    testWidgets('the email option signs in with an email and a code',
+        (tester) async {
+      await _pumpGate(tester, portakConfig);
+      await tester.tap(find.text(_l10n(tester).signInTabEmail));
+      await tester.pumpAndSettle();
+      await _enterPhone(tester, 'not-an-email');
+      expect(find.text(_l10n(tester).authErrInvalidEmail), findsOneWidget);
+      await _enterPhone(tester, 'customer@demo.test');
+      expect(find.byKey(const Key('otp_page')), findsOneWidget);
+      await _enterCode(tester, '123456');
+      expect(find.byKey(const Key('signed_in_as')), findsOneWidget);
+    });
+
+    testWidgets('an unregistered email shows the not-registered message',
+        (tester) async {
+      await _pumpGate(tester, portakConfig);
+      await tester.tap(find.text(_l10n(tester).signInTabEmail));
+      await tester.pumpAndSettle();
+      await _enterPhone(tester, 'nobody@demo.test');
+      expect(find.text(_l10n(tester).authErrNotRegistered), findsOneWidget);
     });
 
     testWidgets('a number of another app is not registered', (tester) async {
@@ -85,8 +107,11 @@ void main() {
       await _pumpGate(tester, driversConfig);
       expect(find.byKey(const Key('demo_panel')), findsOneWidget);
       final l10n = _l10n(tester);
-      expect(find.text(l10n.demoNumbers('900000002')), findsOneWidget);
-      expect(find.text(l10n.demoCode('1234')), findsOneWidget);
+      expect(
+        find.text(l10n.demoNumbers('+249900000002, driver@demo.test')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.demoCode('123456')), findsOneWidget);
     });
 
     testWidgets('the offline and server-error scenarios show their messages',
@@ -117,9 +142,9 @@ void main() {
       expect(find.byKey(const Key('otp_page')), findsOneWidget);
       expect(find.textContaining('900000001'), findsWidgets);
 
-      await _enterCode(tester, '12');
+      await _enterCode(tester, '12345');
       expect(find.text(_l10n(tester).authErrWrongCode), findsOneWidget);
-      await _enterCode(tester, '0000');
+      await _enterCode(tester, '000000');
       expect(find.text(_l10n(tester).authErrWrongCode), findsOneWidget);
       expect(find.byKey(const Key('otp_page')), findsOneWidget);
     });
@@ -135,7 +160,7 @@ void main() {
     testWidgets('resend is disabled for the wait, then works', (tester) async {
       await _pumpGate(tester, portakConfig, cooldown: const Duration(seconds: 3));
       // Not pumpAndSettle: the countdown would run to the end first.
-      await tester.enterText(find.byKey(const Key('sign_in_phone')), '900000001');
+      await tester.enterText(find.byKey(const Key('sign_in_identifier')), '900000001');
       await tester.tap(find.byKey(const Key('sign_in_submit')));
       await tester.pump();
       await tester.pump();
@@ -157,14 +182,14 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 1));
     });
 
-    testWidgets('the code field takes digits only and four of them',
+    testWidgets('the code field takes digits only and six of them',
         (tester) async {
       await _pumpGate(tester, portakConfig);
       await _enterPhone(tester, '900000001');
-      await tester.enterText(find.byKey(const Key('otp_code')), '12ab34567');
+      await tester.enterText(find.byKey(const Key('otp_code')), '12ab3456789');
       await tester.pump();
       final field = tester.widget<TextField>(find.byKey(const Key('otp_code')));
-      expect(field.controller!.text, '1234');
+      expect(field.controller!.text, '123456');
     });
   });
 
@@ -178,7 +203,7 @@ void main() {
         final (config, phone, name) = entry.value;
         await _pumpGate(tester, config);
         await _enterPhone(tester, phone);
-        await _enterCode(tester, '1234');
+        await _enterCode(tester, '123456');
 
         final l10n = _l10n(tester);
         expect(find.byType(PlaceholderPage), findsOneWidget);
@@ -204,6 +229,41 @@ void main() {
     });
   });
 
+  group('saved session', () {
+    testWidgets('a signed-in user is restored on the next start',
+        (tester) async {
+      await _pumpGate(tester, portakConfig);
+      await _enterPhone(tester, '900000001');
+      await _enterCode(tester, '123456');
+      expect(find.byKey(const Key('signed_in_as')), findsOneWidget);
+
+      // Start again with the same saved preferences.
+      final preferences = await SharedPreferences.getInstance();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        AppRoot(
+          config: portakConfig,
+          preferences: preferences,
+          splashDuration: Duration.zero,
+          home: SignInGate(
+            config: portakConfig,
+            repositoryFactory: () =>
+                MockAuthRepository(demo: true, latency: Duration.zero),
+            signedInBuilder: (context, session) =>
+                SignedInPlaceholder(config: portakConfig, session: session),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('signed_in_as')), findsOneWidget);
+      expect(find.byKey(const Key('sign_in_page')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('sign_out')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
+    });
+  });
+
   group('portals', () {
     Future<void> signInToPortals(WidgetTester tester, String phone) async {
       await _pumpGate(
@@ -219,7 +279,7 @@ void main() {
         ),
       );
       await _enterPhone(tester, phone);
-      await _enterCode(tester, '1234');
+      await _enterCode(tester, '123456');
     }
 
     testWidgets('a China partner sees only the China portal', (tester) async {

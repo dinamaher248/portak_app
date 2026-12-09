@@ -54,7 +54,9 @@ class _AppRootState extends State<AppRoot> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    return RepositoryProvider<SharedPreferences>.value(
+      value: widget.preferences,
+      child: BlocProvider(
       create: (_) => LocaleCubit(widget.preferences),
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) => MaterialApp.router(
@@ -72,6 +74,7 @@ class _AppRootState extends State<AppRoot> {
             child: child ?? const SizedBox.shrink(),
           ),
         ),
+      ),
       ),
     );
   }

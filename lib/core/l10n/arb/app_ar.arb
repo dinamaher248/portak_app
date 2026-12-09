@@ -74,12 +74,12 @@
   },
   "portalDemoNote": "بيانات تجريبية: صلاحيات الدخول مجرد أمثلة.",
   "signInTitle": "تسجيل الدخول",
-  "signInSubtitle": "أدخل رقم هاتفك المسجل لنرسل لك رمز التحقق",
+  "signInSubtitle": "أدخل رقم هاتفك أو بريدك الإلكتروني المسجل لنرسل لك رمز التحقق",
   "phoneLabel": "رقم الهاتف",
-  "phoneHint": "مثال: 912345678",
+  "phoneHint": "مثال: +249912345678 أو 912345678",
   "sendCode": "إرسال الرمز",
   "otpTitle": "رمز التحقق",
-  "otpSubtitle": "أدخل الرمز المرسل إلى {phone}",
+  "otpSubtitle": "أدخل الرمز المكوّن من 6 أرقام المرسل إلى {phone}",
   "@otpSubtitle": {
     "placeholders": {
       "phone": {
@@ -98,7 +98,7 @@
       }
     }
   },
-  "changeNumber": "تغيير الرقم",
+  "changeNumber": "تغيير الرقم أو البريد",
   "signOut": "تسجيل الخروج",
   "signedInAs": "تم تسجيل الدخول باسم {name}",
   "@signedInAs": {
@@ -108,14 +108,14 @@
       }
     }
   },
-  "authErrInvalidPhone": "رقم الهاتف غير صحيح. أدخل تسعة أرقام بعد +249",
-  "authErrNotRegistered": "هذا الرقم غير مسجل في هذا التطبيق",
+  "authErrInvalidPhone": "رقم الهاتف غير صحيح. اكتب الرقم بالصيغة الدولية، مثل +249912345678",
+  "authErrNotRegistered": "هذا الحساب غير مسجل في هذا التطبيق. الحسابات تُنشأ من الإدارة",
   "authErrWrongCode": "الرمز غير صحيح",
   "authErrOffline": "لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مرة أخرى",
   "authErrServer": "حدث خطأ في الخادم. حاول مرة أخرى",
   "authErrUnavailable": "تسجيل الدخول غير متصل بالخادم بعد. شغّل النسخة التجريبية لتجربة الشاشات",
   "demoPanelTitle": "لوحة التجربة",
-  "demoNumbers": "أرقام تجريبية: {numbers}",
+  "demoNumbers": "حسابات تجريبية: {numbers}",
   "@demoNumbers": {
     "placeholders": {
       "numbers": {
@@ -134,5 +134,12 @@
   "demoScenarioNormal": "عادي",
   "demoScenarioOffline": "بدون إنترنت",
   "demoScenarioServer": "خطأ في الخادم",
-  "demoSignedInNote": "دخول تجريبي، لا يوجد اتصال بالخادم"
+  "demoSignedInNote": "دخول تجريبي، لا يوجد اتصال بالخادم",
+  "signInTabPhone": "رقم الهاتف",
+  "signInTabEmail": "البريد الإلكتروني",
+  "emailLabel": "البريد الإلكتروني",
+  "emailHint": "name@example.com",
+  "authErrInvalidEmail": "البريد الإلكتروني غير صحيح",
+  "authErrCodeExpired": "انتهت صلاحية الرمز (5 دقائق). أعد إرسال رمز جديد",
+  "authErrTooManyAttempts": "تجاوزت 5 محاولات لهذا الرمز. أعد إرسال رمز جديد"
 }

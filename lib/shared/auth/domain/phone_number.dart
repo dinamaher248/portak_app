@@ -1,37 +1,54 @@
-import 'package:equatable/equatable.dart';
+import 'login_identifier.dart';
 
-/// A Sudan mobile number: country code +249 and nine digits. The rule comes
-/// from the old sign-in screen; numbers from other countries (for example
-/// partners abroad) are an open question and are not accepted yet.
-class PhoneNumber extends Equatable {
-  const PhoneNumber._(this.national);
+/// A phone number in E.164 form: "+", then 8 to 15 digits, the first not 0.
+///
+/// Numbers typed with "+" or "00" are international. A number typed without
+/// them is read as a Sudan number (country code 249, nine digits, an optional
+/// leading 0) because the first market is Sudan.
+class PhoneNumber extends LoginIdentifier {
+  const PhoneNumber._(this.e164);
 
-  static const String countryCode = '249';
-  static const int nationalLength = 9;
+  static const String defaultCountryCode = '249';
+  static const int sudanNationalLength = 9;
 
-  /// The nine digits after the country code.
-  final String national;
+  final String e164;
 
-  String get e164 => '+$countryCode$national';
+  @override
+  IdentifierKind get kind => IdentifierKind.phone;
+
+  @override
+  String get value => e164;
 
   /// For display. Always read left to right, even in Arabic.
-  String get display => '+$countryCode $national';
+  @override
+  String get display => e164;
 
-  /// Null when [input] is not a valid number. Accepts spaces, dashes,
-  /// Arabic-Indic digits, a leading 0 and a +249, 00249 or 249 prefix.
+  /// Null when [input] is not a valid number. Accepts spaces, dashes, dots,
+  /// brackets and Arabic-Indic digits.
   static PhoneNumber? tryParse(String input) {
-    var digits = _toAscii(input).replaceAll(RegExp(r'[\s\-()]'), '');
-    if (digits.startsWith('+$countryCode')) {
-      digits = digits.substring(countryCode.length + 1);
-    } else if (digits.startsWith('00$countryCode')) {
-      digits = digits.substring(countryCode.length + 2);
-    } else if (digits.startsWith(countryCode) &&
-        digits.length == countryCode.length + nationalLength) {
-      digits = digits.substring(countryCode.length);
+    final cleaned =
+        _toAscii(input).replaceAll(RegExp(r'[\s\-().]'), '');
+    if (cleaned.isEmpty) return null;
+
+    String candidate;
+    if (cleaned.startsWith('+')) {
+      candidate = cleaned;
+    } else if (cleaned.startsWith('00')) {
+      candidate = '+${cleaned.substring(2)}';
+    } else if (cleaned.startsWith(defaultCountryCode) &&
+        cleaned.length == defaultCountryCode.length + sudanNationalLength) {
+      candidate = '+$cleaned';
+    } else {
+      final national =
+          cleaned.startsWith('0') ? cleaned.substring(1) : cleaned;
+      if (!RegExp('^\\d{$sudanNationalLength}\$').hasMatch(national)) {
+        return null;
+      }
+      candidate = '+$defaultCountryCode$national';
     }
-    if (digits.startsWith('0')) digits = digits.substring(1);
-    if (!RegExp('^\\d{$nationalLength}\$').hasMatch(digits)) return null;
-    return PhoneNumber._(digits);
+
+    if (!RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(candidate)) return null;
+    return PhoneNumber._(candidate);
   }
 
   static String _toAscii(String input) {
@@ -47,7 +64,4 @@ class PhoneNumber extends Equatable {
     }
     return buffer.toString();
   }
-
-  @override
-  List<Object?> get props => [national];
 }

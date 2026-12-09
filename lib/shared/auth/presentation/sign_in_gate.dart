@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/app/app_config.dart';
 import '../../../core/app/placeholder_page.dart';
 import '../../../core/l10n/l10n.dart';
 import '../domain/auth_repository.dart';
+import '../data/preferences_session_store.dart';
 import '../domain/auth_session.dart';
 import 'auth_cubit.dart';
 import 'auth_state.dart';
@@ -17,8 +19,9 @@ typedef SignedInBuilder = Widget Function(
 );
 
 /// Shows the sign-in steps until someone signs in, then [signedInBuilder].
-/// The session lives in memory: closing the app signs out. The repository is
-/// created once and kept for the life of this widget.
+/// The session is saved in shared preferences and restored on start; it is
+/// cleared only by signing out or when it expires. The repository is created
+/// once and kept for the life of this widget.
 class SignInGate extends StatefulWidget {
   const SignInGate({
     super.key,
@@ -39,15 +42,27 @@ class SignInGate extends StatefulWidget {
 
 class _SignInGateState extends State<SignInGate> {
   late final AuthRepository _repository = widget.repositoryFactory();
-  late final AuthCubit _cubit = AuthCubit(
-    _repository,
-    app: widget.config.kind,
-    resendCooldown: widget.resendCooldown,
-  );
+  AuthCubit? _cubitOrNull;
+
+  AuthCubit get _cubit => _cubitOrNull!;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cubitOrNull != null) return;
+    // AppRoot provides the preferences above the router.
+    final preferences = context.read<SharedPreferences>();
+    _cubitOrNull = AuthCubit(
+      _repository,
+      app: widget.config.kind,
+      store: PreferencesSessionStore(preferences, widget.config.kind),
+      resendCooldown: widget.resendCooldown,
+    )..restore();
+  }
 
   @override
   void dispose() {
-    _cubit.close();
+    _cubitOrNull?.close();
     super.dispose();
   }
 
@@ -73,6 +88,10 @@ class _SignInGateState extends State<SignInGate> {
               return OtpPage(
                 config: widget.config,
                 demoControls: _demoControls,
+              );
+            case AuthStatus.restoring:
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
               );
             case AuthStatus.signedOut:
             case AuthStatus.sendingCode:

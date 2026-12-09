@@ -3,32 +3,53 @@ import '../../../core/demo/demo_mode.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_session.dart';
-import '../domain/phone_number.dart';
+import '../domain/login_identifier.dart';
 
-/// A made-up account for demo mode. Numbers and names are not real.
+/// A made-up account for demo mode. Phones and emails are not real (emails
+/// use the reserved .test domain).
 class DemoAccount {
   const DemoAccount({
-    required this.national,
+    required this.phone,
+    required this.email,
     required this.userId,
     required this.name,
     required this.app,
   });
 
-  final String national;
+  /// E.164.
+  final String phone;
+  final String email;
   final String userId;
   final String name;
   final AppKind app;
+
+  bool matches(LoginIdentifier identifier) =>
+      identifier.kind == IdentifierKind.phone
+          ? identifier.value == phone
+          : identifier.value == email;
 }
 
-/// Sign-in against made-up accounts. Outside demo mode every request fails
-/// with [AuthFailure.unavailable], so nobody signs in on a build that is not
-/// connected to a server.
+class _PendingCode {
+  _PendingCode(this.identifier, this.issuedAt);
+
+  final LoginIdentifier identifier;
+  final DateTime issuedAt;
+  int wrongAttempts = 0;
+}
+
+/// Sign-in against made-up accounts, with the code rules of the contract: six
+/// digits, valid for five minutes, five tries per code. Outside demo mode
+/// every request fails with [AuthFailure.unavailable], so nobody signs in on
+/// a build that is not connected to a server.
 class MockAuthRepository implements AuthRepository, AuthDemoControls {
   MockAuthRepository({
     bool? demo,
     this.latency = const Duration(milliseconds: 600),
-    this.demoCode = '1234',
-  }) : demoEnabled = demo ?? DemoMode.enabled;
+    this.demoCode = '123456',
+    this.sessionLifetime,
+    DateTime Function()? clock,
+  })  : demoEnabled = demo ?? DemoMode.enabled,
+        _clock = clock ?? DateTime.now;
 
   @override
   final bool demoEnabled;
@@ -38,52 +59,64 @@ class MockAuthRepository implements AuthRepository, AuthDemoControls {
 
   final Duration latency;
 
+  /// How long a new session lasts. Null: it does not expire (no rule decided).
+  final Duration? sessionLifetime;
+
+  final DateTime Function() _clock;
+
   @override
   DemoScenario scenario = DemoScenario.normal;
 
-  PhoneNumber? _codeSentTo;
+  _PendingCode? _pending;
 
   /// User IDs of portal accounts match the sample grants in the portal
-  /// access mock.
+  /// access mock. The China partner has an international number on purpose.
   static const List<DemoAccount> accounts = [
     DemoAccount(
-      national: '900000001',
+      phone: '+249900000001',
+      email: 'customer@demo.test',
       userId: 'demo-customer',
       name: 'Demo customer',
       app: AppKind.portak,
     ),
     DemoAccount(
-      national: '900000002',
+      phone: '+249900000002',
+      email: 'driver@demo.test',
       userId: 'demo-driver',
       name: 'Demo driver',
       app: AppKind.drivers,
     ),
     DemoAccount(
-      national: '900000003',
+      phone: '+249900000003',
+      email: 'broker@demo.test',
       userId: 'demo-broker',
       name: 'Demo customs broker',
       app: AppKind.broker,
     ),
     DemoAccount(
-      national: '900000005',
+      phone: '+249900000005',
+      email: 'admin@demo.test',
       userId: 'demo-admin',
       name: 'Demo administrator',
       app: AppKind.portal,
     ),
     DemoAccount(
-      national: '900000006',
+      phone: '+8610000000006',
+      email: 'china@demo.test',
       userId: 'demo-china',
       name: 'Demo China partner',
       app: AppKind.portal,
     ),
     DemoAccount(
-      national: '900000007',
+      phone: '+249900000007',
+      email: 'storage@demo.test',
       userId: 'demo-storage',
       name: 'Demo storage partner',
       app: AppKind.portal,
     ),
     DemoAccount(
-      national: '900000008',
+      phone: '+249900000008',
+      email: 'former@demo.test',
       userId: 'demo-withdrawn',
       name: 'Demo former partner',
       app: AppKind.portal,
@@ -91,9 +124,9 @@ class MockAuthRepository implements AuthRepository, AuthDemoControls {
   ];
 
   @override
-  List<String> demoNumbersFor(AppKind app) => [
+  List<String> demoIdentifiersFor(AppKind app, IdentifierKind kind) => [
         for (final a in accounts)
-          if (a.app == app) a.national,
+          if (a.app == app) kind == IdentifierKind.phone ? a.phone : a.email,
       ];
 
   Future<void> _checkAvailable() async {
@@ -109,48 +142,69 @@ class MockAuthRepository implements AuthRepository, AuthDemoControls {
     }
   }
 
-  DemoAccount? _find(PhoneNumber phone, AppKind app) {
+  DemoAccount? _find(LoginIdentifier identifier, AppKind app) {
     for (final a in accounts) {
-      if (a.national == phone.national && a.app == app) return a;
+      if (a.app == app && a.matches(identifier)) return a;
     }
     return null;
   }
 
   @override
   Future<void> requestCode({
-    required PhoneNumber phone,
+    required LoginIdentifier identifier,
     required AppKind app,
   }) async {
     await _checkAvailable();
-    if (_find(phone, app) == null) {
+    if (_find(identifier, app) == null) {
       throw const AuthException(AuthFailure.notRegistered);
     }
-    _codeSentTo = phone;
+    // A new code replaces the old one and resets the tries.
+    _pending = _PendingCode(identifier, _clock());
   }
 
   @override
   Future<AuthSession> verifyCode({
-    required PhoneNumber phone,
+    required LoginIdentifier identifier,
     required String code,
     required AppKind app,
   }) async {
     await _checkAvailable();
-    final account = _find(phone, app);
+    final account = _find(identifier, app);
     if (account == null) throw const AuthException(AuthFailure.notRegistered);
-    if (_codeSentTo != phone || code != demoCode) {
+
+    final pending = _pending;
+    if (pending == null || pending.identifier != identifier) {
       throw const AuthException(AuthFailure.wrongCode);
     }
-    _codeSentTo = null;
+    if (pending.wrongAttempts >= maxCodeAttempts) {
+      throw const AuthException(AuthFailure.tooManyAttempts);
+    }
+    final now = _clock();
+    if (now.difference(pending.issuedAt) > otpLifetime) {
+      _pending = null;
+      throw const AuthException(AuthFailure.codeExpired);
+    }
+    if (code != demoCode) {
+      pending.wrongAttempts++;
+      throw AuthException(
+        pending.wrongAttempts >= maxCodeAttempts
+            ? AuthFailure.tooManyAttempts
+            : AuthFailure.wrongCode,
+      );
+    }
+    _pending = null;
+    final lifetime = sessionLifetime;
     return AuthSession(
       userId: account.userId,
       displayName: account.name,
-      phone: phone,
+      identifier: identifier,
       app: app,
+      expiresAt: lifetime == null ? null : now.add(lifetime),
     );
   }
 
   @override
   Future<void> signOut() async {
-    _codeSentTo = null;
+    _pending = null;
   }
 }

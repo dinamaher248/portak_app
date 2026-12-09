@@ -83,7 +83,7 @@ void main() {
       final (config, shell) = entry.value;
       await _pump(tester, config, shell);
 
-      await tester.enterText(find.byKey(const Key('sign_in_phone')), '900000001');
+      await tester.enterText(find.byKey(const Key('sign_in_identifier')), '900000001');
       await tester.tap(find.byKey(const Key('sign_in_submit')));
       await tester.pumpAndSettle();
 

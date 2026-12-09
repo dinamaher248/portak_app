@@ -8,6 +8,7 @@ import '../../../core/layout/layout.dart';
 import '../../../core/theme/theme.dart';
 import '../domain/auth_failure.dart';
 import '../domain/auth_repository.dart';
+import '../domain/login_identifier.dart';
 import 'failure_messages.dart';
 
 /// Shared frame of the sign-in screens: build logo and name, a language
@@ -155,7 +156,18 @@ class _DemoPanelState extends State<DemoPanel> {
           Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
-              l10n.demoNumbers(controls.demoNumbersFor(widget.app).join(', ')),
+              l10n.demoNumbers(
+                [
+                  ...controls.demoIdentifiersFor(
+                    widget.app,
+                    IdentifierKind.phone,
+                  ),
+                  ...controls.demoIdentifiersFor(
+                    widget.app,
+                    IdentifierKind.email,
+                  ),
+                ].join(', '),
+              ),
               style: AppTextStyles.bodySmall,
             ),
           ),

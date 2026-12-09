@@ -2,21 +2,29 @@ import 'package:equatable/equatable.dart';
 
 import '../domain/auth_failure.dart';
 import '../domain/auth_session.dart';
-import '../domain/phone_number.dart';
+import '../domain/login_identifier.dart';
 
-enum AuthStatus { signedOut, sendingCode, awaitingCode, verifying, signedIn }
+enum AuthStatus {
+  /// Looking for a saved session.
+  restoring,
+  signedOut,
+  sendingCode,
+  awaitingCode,
+  verifying,
+  signedIn,
+}
 
 class AuthState extends Equatable {
   const AuthState({
     this.status = AuthStatus.signedOut,
-    this.phone,
+    this.identifier,
     this.session,
     this.failure,
     this.resendSeconds = 0,
   });
 
   final AuthStatus status;
-  final PhoneNumber? phone;
+  final LoginIdentifier? identifier;
   final AuthSession? session;
 
   /// The last step's failure, cleared when the next step starts.
@@ -26,5 +34,6 @@ class AuthState extends Equatable {
   final int resendSeconds;
 
   @override
-  List<Object?> get props => [status, phone, session, failure, resendSeconds];
+  List<Object?> get props =>
+      [status, identifier, session, failure, resendSeconds];
 }
