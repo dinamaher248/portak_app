@@ -38,7 +38,7 @@ class UserController extends Controller
     {
         $user = $this->users->create(
             (string) $request->validated('phone'), (string) $request->validated('name'),
-            $request->validated('locale'), $request->user()->getKey(),
+            $request->validated('locale'), $request->user()->getKey(), $request->validated('email'),
         );
 
         return ApiResponse::success($this->present($user, $request), __('api.authz.created'), 201);
@@ -58,8 +58,10 @@ class UserController extends Controller
     private function present(User $user, Request $request): array
     {
         return (new UserSummaryResource($user))->resolve($request) + [
+            'email' => $user->email,
             'status' => $user->status,
             'phone_verified' => $user->phone_verified_at !== null,
+            'email_verified' => $user->email_verified_at !== null,
         ];
     }
 }

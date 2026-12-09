@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Models\User;
 use App\Modules\Auth\Contracts\AuthEventRecorder;
+use App\Modules\Auth\Contracts\EmailOtpSender;
 use App\Modules\Auth\Contracts\OtpSender;
 use App\Modules\Auth\Contracts\SecondFactorVerifier;
 use App\Modules\Auth\Models\AuthChallenge;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Event;
 trait InteractsWithAuth
 {
     protected FakeOtpSender $sender;
+    protected FakeEmailOtpSender $emailSender;
 
     protected InMemoryAuthEventRecorder $events;
 
@@ -32,6 +34,8 @@ trait InteractsWithAuth
         $this->sender = new FakeOtpSender();
         $this->events = new InMemoryAuthEventRecorder();
         $this->app->instance(OtpSender::class, $this->sender);
+        $this->emailSender = new FakeEmailOtpSender();
+        $this->app->instance(EmailOtpSender::class, $this->emailSender);
         $this->app->instance(AuthEventRecorder::class, $this->events);
 
         // Throttling and cooldowns are exercised by their own tests.
@@ -101,6 +105,23 @@ trait InteractsWithAuth
     {
         return $this->postJson('/api/v1/auth/otp/verify', [
             'phone' => $phone, 'code' => $code, 'audience' => $audience, 'device_name' => $device,
+        ]);
+    }
+
+    protected function requestEmailCode(string $email, string $audience = 'customer_app'): string
+    {
+        $this->postJson('/api/v1/auth/otp/request', ['email' => $email, 'audience' => $audience])->assertOk();
+        $code = $this->emailSender->lastCode($email);
+        $this->assertNotNull($code, 'expected an email code to have been sent');
+
+        return $code;
+    }
+
+    /** @return \Illuminate\Testing\TestResponse<\Illuminate\Http\JsonResponse> */
+    protected function verifyEmailCode(string $email, string $code, string $audience = 'customer_app', string $device = 'Pixel 8')
+    {
+        return $this->postJson('/api/v1/auth/otp/verify', [
+            'email' => $email, 'code' => $code, 'audience' => $audience, 'device_name' => $device,
         ]);
     }
 

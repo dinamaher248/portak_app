@@ -27,6 +27,8 @@ return [
         'resend_cooldown_seconds' => 60,
         'sender' => env('PORTAK_OTP_SENDER', 'null'),
         'test_phones' => env('PORTAK_OTP_TEST_PHONES', ''),
+        'email_sender' => env('PORTAK_OTP_EMAIL_SENDER', 'null'),
+        'test_emails' => env('PORTAK_OTP_TEST_EMAILS', ''),
         'test_code' => env('PORTAK_OTP_TEST_CODE', ''),
     ],
 

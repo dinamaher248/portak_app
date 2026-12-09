@@ -120,6 +120,18 @@ final class AdminApiTest extends AuthzTestCase
         $this->assertSame(0, PersonalAccessToken::query()->where('tokenable_id', $member->id)->count());
     }
 
+    public function test_staff_can_create_a_user_with_an_optional_email_which_must_be_valid_and_unique(): void
+    {
+        $token = $this->adminToken('admin');
+
+        $this->sendAs($token, 'POST', '/api/v1/admin/users', ['phone' => '+249955555561', 'name' => 'E', 'email' => 'New.User@Example.com'])
+            ->assertStatus(201)->assertJsonPath('data.email', 'new.user@example.com')->assertJsonPath('data.email_verified', false);
+        $this->sendAs($token, 'POST', '/api/v1/admin/users', ['phone' => '+249955555562', 'name' => 'E', 'email' => 'NEW.user@example.com'])
+            ->assertStatus(409)->assertJsonPath('code', 'user_exists');
+        $this->sendAs($token, 'POST', '/api/v1/admin/users', ['phone' => '+249955555563', 'name' => 'E', 'email' => 'nope'])->assertStatus(422);
+        $this->sendAs($token, 'POST', '/api/v1/admin/users', ['phone' => '+249955555564', 'name' => 'No Email'])->assertStatus(201)->assertJsonPath('data.email', null);
+    }
+
     public function test_staff_created_users_cannot_log_in_until_given_a_membership(): void
     {
         $token = $this->adminToken('admin');

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  */
 final class LogAuthEventRecorder implements AuthEventRecorder
 {
-    private const ALLOWED = ['user_id', 'audience', 'assurance', 'outcome', 'phone_masked', 'challenge_id', 'device_id'];
+    private const ALLOWED = ['user_id', 'audience', 'assurance', 'outcome', 'phone_masked', 'email_masked', 'identifier_type', 'challenge_id', 'device_id'];
 
     public function record(string $event, array $context = []): void
     {

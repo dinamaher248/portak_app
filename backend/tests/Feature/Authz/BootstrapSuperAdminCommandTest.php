@@ -21,6 +21,18 @@ final class BootstrapSuperAdminCommandTest extends AuthzTestCase
         $this->assertSame(0, PersonalAccessToken::query()->count());
     }
 
+    public function test_it_can_set_an_optional_email_and_never_prints_it(): void
+    {
+        $this->artisan('portak:bootstrap-super-admin', ['phone' => '+249911000020', '--email' => 'Root@Example.com'])
+            ->doesntExpectOutputToContain('root@example.com')->assertExitCode(0);
+        $this->assertSame('root@example.com', User::query()->where('phone', '+249911000020')->value('email'));
+
+        $this->artisan('portak:bootstrap-super-admin', ['phone' => '+249911000020', '--email' => 'other@example.com', '--allow-additional' => true])->assertExitCode(1);
+        $this->artisan('portak:bootstrap-super-admin', ['phone' => '+249911000021', '--email' => 'root@example.com', '--allow-additional' => true])->assertExitCode(1);
+        $this->artisan('portak:bootstrap-super-admin', ['phone' => '+249911000022', '--email' => 'bad', '--allow-additional' => true])->assertExitCode(1);
+        $this->assertNull(User::query()->where('phone', '+249911000021')->first());
+    }
+
     public function test_the_output_masks_the_phone_number(): void
     {
         $this->artisan('portak:bootstrap-super-admin', ['phone' => '+249911000002'])->doesntExpectOutputToContain('+249911000002')->assertExitCode(0);

@@ -6,6 +6,7 @@ namespace App\Modules\Auth\Services;
 
 use App\Models\User;
 use App\Modules\Auth\Enums\Audience;
+use App\Modules\Auth\Support\LoginIdentifier;
 use App\Modules\Organizations\Services\MembershipDirectory;
 
 /**
@@ -20,13 +21,17 @@ final class AudienceEligibility
     }
 
     /** Call inside the issuing transaction: the user row is share-locked so suspensions/membership changes serialise with the login. */
-    public function userFor(string $phone, Audience $audience): ?User
+    public function userFor(LoginIdentifier $identifier, Audience $audience): ?User
     {
         if (! $audience->isIssuable()) {
             return null;
         }
 
-        $user = User::query()->where('phone', $phone)->where('status', 'active')->sharedLock()->first();
+        $query = User::query()->where('status', 'active');
+        $identifier->isEmail()
+            ? $query->whereRaw('lower(email) = ?', [$identifier->value])
+            : $query->where('phone', $identifier->value);
+        $user = $query->sharedLock()->first();
 
         return ($user !== null && $this->isEligible($user, $audience)) ? $user : null;
     }

@@ -11,6 +11,7 @@ use App\Modules\Auth\Http\Requests\VerifyOtpRequest;
 use App\Modules\Auth\Http\Resources\AuthenticatedResource;
 use App\Modules\Auth\Services\AuthenticationService;
 use App\Modules\Auth\Services\OtpService;
+use App\Modules\Auth\Support\LoginIdentifier;
 use App\Support\Api\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
@@ -27,7 +28,7 @@ class OtpController extends Controller
     {
         $data = $request->validated();
 
-        $this->otp->request($data['phone'], Audience::from($data['audience']), $request->ip());
+        $this->otp->request(LoginIdentifier::fromValidated($data), Audience::from($data['audience']), $request->ip());
 
         return ApiResponse::success(null, __('api.auth.otp_requested'));
     }
@@ -37,7 +38,7 @@ class OtpController extends Controller
         $data = $request->validated();
 
         $result = $this->auth->verifyOtp(
-            $data['phone'],
+            LoginIdentifier::fromValidated($data),
             $data['code'],
             Audience::from($data['audience']),
             $data['device_name'],

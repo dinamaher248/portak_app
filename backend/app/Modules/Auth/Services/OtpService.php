@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Services;
 
 use App\Modules\Auth\Contracts\AuthEventRecorder;
+use App\Modules\Auth\Contracts\EmailOtpSender;
 use App\Modules\Auth\Contracts\OtpSender;
 use App\Modules\Auth\Enums\Audience;
 use App\Modules\Auth\Enums\OtpResult;
 use App\Modules\Auth\Models\OtpChallenge;
-use App\Modules\Auth\Support\Phone;
+use App\Modules\Auth\Support\LoginIdentifier;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -23,6 +24,7 @@ class OtpService
         private readonly OtpCodeGenerator $generator,
         private readonly OtpHasher $hasher,
         private readonly OtpSender $sender,
+        private readonly EmailOtpSender $emailSender,
         private readonly AudienceEligibility $eligibility,
         private readonly AuthEventRecorder $events,
     ) {
@@ -30,18 +32,18 @@ class OtpService
 
     /**
      * Create and send a code. Callers return the same generic response whatever happens here, so
-     * this never reveals whether the phone is known, eligible, throttled or the audience issuable.
+     * this never reveals whether the identifier is known, eligible, throttled or the audience issuable.
      */
-    public function request(string $phone, Audience $audience, ?string $ip): void
+    public function request(LoginIdentifier $identifier, Audience $audience, ?string $ip): void
     {
-        if ($this->eligibility->userFor($phone, $audience) === null) {
+        if ($this->eligibility->userFor($identifier, $audience) === null) {
             return;
         }
 
         $code = null;
 
         try {
-            $code = DB::transaction(fn (): ?string => $this->createChallenge($phone, $audience, $ip));
+            $code = DB::transaction(fn (): ?string => $this->createChallenge($identifier, $audience, $ip));
         } catch (UniqueConstraintViolationException) {
             // A concurrent request created the active challenge first (partial unique index): no-op.
             return;
@@ -51,10 +53,10 @@ class OtpService
             return;
         }
 
-        $this->events->record('otp.requested', ['audience' => $audience->value, 'phone_masked' => Phone::mask($phone)]);
+        $this->events->record('otp.requested', ['audience' => $audience->value] + $identifier->auditContext());
 
         try {
-            $this->sender->send($phone, $code);
+            $identifier->isEmail() ? $this->emailSender->send($identifier->value, $code) : $this->sender->send($identifier->value, $code);
         } catch (Throwable $e) {
             // Delivery failures are logged by class only: never the code, phone or message.
             Log::error('OTP delivery failed', ['exception' => $e::class]);
@@ -62,10 +64,10 @@ class OtpService
     }
 
     /** Returns the plain code to send, or null when nothing was created (resend cooldown). */
-    private function createChallenge(string $phone, Audience $audience, ?string $ip): ?string
+    private function createChallenge(LoginIdentifier $identifier, Audience $audience, ?string $ip): ?string
     {
         $scope = fn () => OtpChallenge::query()
-            ->where('phone', $phone)
+            ->where($identifier->type->value, $identifier->value) // column is 'phone' or 'email'
             ->where('audience', $audience->value)
             ->where('purpose', 'login');
 
@@ -75,18 +77,19 @@ class OtpService
             return null;
         }
 
-        // Supersede only this (phone, audience, purpose): an active challenge for another audience is untouched.
+        // Supersede only this (identifier, audience, purpose): an active challenge for another audience is untouched.
         $scope()->whereNull('consumed_at')->whereNull('invalidated_at')->update(['invalidated_at' => now(), 'updated_at' => now()]);
 
         $id = (string) Str::uuid();
-        $code = $this->generator->generate($phone);
+        $code = $this->generator->generate($identifier);
 
         OtpChallenge::query()->create([
             'id' => $id,
-            'phone' => $phone,
+            'identifier_type' => $identifier->type->value,
+            $identifier->type->value => $identifier->value,
             'audience' => $audience->value,
             'purpose' => 'login',
-            'code_hash' => $this->hasher->hash($id, $phone, $audience, $code),
+            'code_hash' => $this->hasher->hash($id, $identifier, $audience, $code),
             'expires_at' => now()->addSeconds((int) config('portak_auth.otp.ttl_seconds')),
             'attempts' => 0,
             'ip' => $ip,
@@ -103,14 +106,14 @@ class OtpService
      * no longer match the active filter, so a challenge can be consumed at most once. Failed attempts,
      * expiry and invalidation are applied under the same lock and are RETURNED (not thrown) so they commit.
      */
-    public function consume(string $phone, string $code, Audience $audience): OtpResult
+    public function consume(LoginIdentifier $identifier, string $code, Audience $audience): OtpResult
     {
         if (DB::transactionLevel() < 1) {
             throw new LogicException('OtpService::consume() must run inside a database transaction.');
         }
 
         $challenge = OtpChallenge::query()
-            ->where('phone', $phone)
+            ->where($identifier->type->value, $identifier->value)
             ->where('audience', $audience->value) // exact audience binding
             ->where('purpose', 'login')
             ->whereNull('consumed_at')
@@ -136,7 +139,7 @@ class OtpService
             return OtpResult::Locked;
         }
 
-        if (! $this->hasher->matches($challenge->code_hash, $challenge->id, $phone, $audience, $code)) {
+        if (! $this->hasher->matches($challenge->code_hash, $challenge->id, $identifier, $audience, $code)) {
             $this->active($challenge->id)->update(['attempts' => DB::raw('attempts + 1'), 'updated_at' => now()]);
 
             if ($challenge->attempts + 1 >= $max) {

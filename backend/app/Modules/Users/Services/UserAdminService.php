@@ -6,6 +6,7 @@ namespace App\Modules\Users\Services;
 
 use App\Models\User;
 use App\Modules\Auth\Services\TokenContextReconciler;
+use App\Modules\Auth\Support\LoginIdentifier;
 use App\Modules\Organizations\Models\OrganizationMembership;
 use App\Modules\Roles\Models\Role;
 use App\Modules\Roles\Support\AuthzException;
@@ -22,16 +23,21 @@ final class UserAdminService
     ) {
     }
 
-    /** The phone is verified later, by the account owner's first OTP login. */
-    public function create(string $phone, string $name, ?string $locale, int $actorId): User
+    /** Phone (and the optional email) are verified later, by the owner's first OTP login on that channel. */
+    public function create(string $phone, string $name, ?string $locale, int $actorId, ?string $email = null): User
     {
         try {
-            $user = DB::transaction(function () use ($phone, $name, $locale): User {
+            $user = DB::transaction(function () use ($phone, $name, $locale, $email): User {
                 if (User::query()->where('phone', $phone)->exists()) {
                     throw new AuthzException('user_exists', 409);
                 }
 
-                return User::query()->create(['phone' => $phone, 'name' => $name, 'locale' => $locale ?? config('app.locale')])->refresh();
+                $email = $email === null ? null : LoginIdentifier::normaliseEmail($email);
+                if ($email !== null && User::query()->whereRaw('lower(email) = ?', [$email])->exists()) {
+                    throw new AuthzException('user_exists', 409);
+                }
+
+                return User::query()->create(['phone' => $phone, 'email' => $email, 'name' => $name, 'locale' => $locale ?? config('app.locale')])->refresh();
             });
         } catch (UniqueConstraintViolationException) {
             throw new AuthzException('user_exists', 409);

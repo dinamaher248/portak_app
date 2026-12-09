@@ -12,11 +12,11 @@ use App\Modules\Auth\Enums\Audience;
 use App\Modules\Auth\Enums\OtpResult;
 use App\Modules\Auth\Enums\SecondFactorRequirement;
 use App\Modules\Auth\Support\AuthException;
-use App\Modules\Auth\Support\Phone;
+use App\Modules\Auth\Support\LoginIdentifier;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Orchestrates phone-OTP login. A token is issued only here or in SecondFactorService::complete(),
+ * Orchestrates OTP login (phone by default, or email). A token is issued only here or in SecondFactorService::complete(),
  * and only through TokenIssuer, after every required factor has succeeded.
  */
 class AuthenticationService
@@ -31,7 +31,7 @@ class AuthenticationService
     ) {
     }
 
-    public function verifyOtp(string $phone, string $code, Audience $audience, string $deviceName, ?string $ip): AuthResult
+    public function verifyOtp(LoginIdentifier $identifier, string $code, Audience $audience, string $deviceName, ?string $ip): AuthResult
     {
         // TEMPORARY 02A limitation (config list), not a permanent restriction on other audiences.
         if (! $audience->isIssuable()) {
@@ -40,19 +40,21 @@ class AuthenticationService
 
         // One transaction: lock + verify + consume the OTP and create the token / pending challenge.
         // If anything after consumption fails unexpectedly, the OTP is not consumed.
-        $outcome = DB::transaction(function () use ($phone, $code, $audience, $deviceName, $ip): array {
-            $otp = $this->otp->consume($phone, $code, $audience);
+        $outcome = DB::transaction(function () use ($identifier, $code, $audience, $deviceName, $ip): array {
+            $otp = $this->otp->consume($identifier, $code, $audience);
 
             if ($otp !== OtpResult::Ok) {
                 return ['otp', $otp];
             }
 
-            $user = $this->eligibility->userFor($phone, $audience);
+            $user = $this->eligibility->userFor($identifier, $audience);
             if ($user === null) {
                 return ['suspended']; // became ineligible after the code was requested; the code stays consumed
             }
 
-            User::query()->whereKey($user->getKey())->whereNull('phone_verified_at')->update(['phone_verified_at' => now()]);
+            // Proves possession of the channel that was used, nothing else.
+            $verifiedColumn = $identifier->isEmail() ? 'email_verified_at' : 'phone_verified_at';
+            User::query()->whereKey($user->getKey())->whereNull($verifiedColumn)->update([$verifiedColumn => now()]);
 
             return match ($this->policy->requirementFor($user, $audience)) {
                 SecondFactorRequirement::Unavailable => ['unavailable'], // fail closed: nothing issued
@@ -62,13 +64,13 @@ class AuthenticationService
             };
         });
 
-        return $this->resolve($outcome, $phone, $audience);
+        return $this->resolve($outcome, $identifier, $audience);
     }
 
     /** @param array<int, mixed> $outcome */
-    private function resolve(array $outcome, string $phone, Audience $audience): AuthResult
+    private function resolve(array $outcome, LoginIdentifier $identifier, Audience $audience): AuthResult
     {
-        $context = ['audience' => $audience->value, 'phone_masked' => Phone::mask($phone)];
+        $context = ['audience' => $audience->value] + $identifier->auditContext();
 
         switch ($outcome[0]) {
             case 'otp':

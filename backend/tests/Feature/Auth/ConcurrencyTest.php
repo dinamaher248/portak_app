@@ -147,6 +147,27 @@ final class ConcurrencyTest extends TestCase
         );
     }
 
+    public function test_concurrent_email_otp_requests_leave_exactly_one_active_challenge(): void
+    {
+        $user = $this->customer(['email' => 'race@example.com']);
+        $jobs = [];
+        foreach (array_fill(0, 10, 0) as $i => $_) {
+            $jobs[] = ['method' => 'POST', 'uri' => '/api/v1/auth/otp/request', 'body' => ['email' => $i % 2 === 0 ? 'race@example.com' : 'RACE@Example.com', 'audience' => 'customer_app']];
+        }
+
+        $results = $this->runConcurrently($jobs);
+
+        $this->assertOverlapped($results);
+        $this->assertSame([200 => 10], $this->statuses($results));
+        $this->assertSame(
+            1,
+            OtpChallenge::query()->where('email', 'race@example.com')->where('audience', 'customer_app')->whereNull('consumed_at')->whereNull('invalidated_at')->count(),
+            'the partial unique email index plus row lock allow one active challenge',
+        );
+        $this->assertSame(0, OtpChallenge::query()->where('identifier_type', 'phone')->count());
+        $this->assertNotNull($user);
+    }
+
     public function test_a_new_request_racing_a_verification_never_resurrects_or_double_issues(): void
     {
         $user = $this->customer();
