@@ -90,4 +90,31 @@ trait InteractsWithRuntimeRole
 
         $this->fail($message !== '' ? $message : 'The database was expected to refuse the statement.');
     }
+
+    /**
+     * Runs $callback with the given transaction-local RLS settings inside a savepoint. Settings are cleared afterwards;
+     * if the callback throws, the savepoint rollback restores them too.
+     *
+     * @param  array<string, string>  $settings  e.g. ['app.current_org' => '3', 'app.platform_access' => 'on']
+     */
+    protected function withRls(array $settings, callable $callback): mixed
+    {
+        $all = array_fill_keys(['app.current_user', 'app.current_org', 'app.audience', 'app.platform_access', 'app.subject_user'], '') + [];
+        $all['app.platform_access'] = 'off';
+        $all = array_merge($all, $settings);
+
+        return DB::transaction(function () use ($all, $callback): mixed {
+            foreach ($all as $name => $value) {
+                DB::select('select set_config(?, ?, true)', [$name, $value]);
+            }
+
+            $result = $callback();
+
+            foreach (array_keys($all) as $name) {
+                DB::select('select set_config(?, ?, true)', [$name, '']);
+            }
+
+            return $result;
+        });
+    }
 }
