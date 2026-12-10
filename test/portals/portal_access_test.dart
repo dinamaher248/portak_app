@@ -145,7 +145,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text(l10n.adminOtherModules), findsOneWidget);
+      expect(find.byKey(const Key('admin_access_entry')), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();

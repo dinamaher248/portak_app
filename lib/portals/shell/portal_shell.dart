@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../shared/transport/data/mock_transport_repository.dart';
+import '../admin/access/access_admin.dart';
 import '../admin/admin_module_page.dart';
 import '../transport_company/transport_company_page.dart';
 import '../access/domain/portal_id.dart';
@@ -29,10 +30,16 @@ class _PortalShellState extends State<PortalShell> {
   // an offer made in one shows in the other.
   final MockTransportRepository _transport = MockTransportRepository();
 
+  final MockAccessAdminRepository _access = MockAccessAdminRepository();
+
   Widget _module(PortalId portal, String granteeId) {
     switch (portal) {
       case PortalId.admin:
-        return AdminModulePage(transport: _transport);
+        return AdminModulePage(
+          transport: _transport,
+          access: _access,
+          actor: granteeId,
+        );
       case PortalId.transportCompany:
         return TransportCompanyPage(
           companyId: granteeId,

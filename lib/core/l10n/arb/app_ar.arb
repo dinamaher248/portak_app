@@ -452,5 +452,57 @@
   "accDocType_invoice": "فاتورة",
   "accDocType_packingList": "قائمة تعبئة",
   "accDocType_other": "مستند آخر",
-  "accLoadFailed": "تعذر التحميل"
+  "accLoadFailed": "تعذر التحميل",
+  "partnerChinaTitle": "شريك الصين",
+  "partnerStorageTitle": "شريك التخزين",
+  "partnerEmpty": "لا توجد طلبات",
+  "partnerLoadFailed": "تعذر التحميل",
+  "partnerRetry": "إعادة المحاولة",
+  "partnerMoveTo": "الانتقال إلى: {stage}",
+  "@partnerMoveTo": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerDecline": "رفض",
+  "partnerDeclined": "مرفوض",
+  "partnerErr": "لا يمكن تنفيذ هذا الإجراء الآن",
+  "partnerChinaNote": "نسخة تجريبية: مسار الاستيراد الأول فقط، والمراحل أمثلة",
+  "partnerStorageNote": "نسخة تجريبية: مزودو التخزين شركاء مستقلون وليسوا مخازن بورتك، والمراحل أمثلة",
+  "chinaStage_received": "تم الاستلام",
+  "chinaStage_packed": "تم التغليف",
+  "chinaStage_readyToShip": "جاهز للشحن",
+  "storageStage_requested": "طلب جديد",
+  "storageStage_accepted": "تم القبول",
+  "storageStage_stored": "تم التخزين",
+  "storageStage_released": "تم التسليم للعميل",
+  "adminAccessEntry": "الصلاحيات والبوابات",
+  "adminAccessTitle": "الصلاحيات",
+  "accessEmpty": "لا توجد صلاحيات",
+  "accessActive": "فعّالة",
+  "accessWithdrawn": "مسحوبة",
+  "accessWithdraw": "سحب الصلاحية",
+  "accessGrantAgain": "منح الصلاحية مجددًا",
+  "accessNote": "نسخة تجريبية: إضافة أشخاص جدد تنتظر قرار طريقة تعريف الشخص",
+  "accessBy": "بواسطة {name}",
+  "@accessBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessRow": "{person} · {portal}",
+  "@accessRow": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "portal": {
+        "type": "String"
+      }
+    }
+  }
 }
