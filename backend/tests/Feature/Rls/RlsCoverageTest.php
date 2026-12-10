@@ -66,8 +66,12 @@ final class RlsCoverageTest extends TestCase
     {
         $this->requirePostgres();
         $tenantTables = $this->tenantTables();
+        $exempt = (array) config('portak_rls.exempt');
 
-        foreach ((array) config('portak_rls.exempt') as $table => $reason) {
+        // An empty list is valid (and the goal); this still counts as a real assertion.
+        $this->assertSame([], array_diff(array_keys($exempt), $tenantTables), 'Every exemption must name an existing tenant table.');
+
+        foreach ($exempt as $table => $reason) {
             $this->assertContains($table, $tenantTables, "Stale exemption: {$table} has no tenant column or does not exist.");
             $this->assertGreaterThan(10, strlen((string) $reason), "Exemption for {$table} needs a real reason.");
         }
