@@ -33,7 +33,7 @@ abstract class AuthzTestCase extends AuthTestCase
             'portak_auth.issuable_audiences' => Audience::values(),
             'portak_authorization.permissions' => (array) config('portak_authorization.permissions') + ['probe.read' => false, 'probe.write' => false],
             'portak_authorization.role_permissions' => array_merge((array) config('portak_authorization.role_permissions'), [
-                'transport_owner' => ['probe.read', 'probe.write'],
+                'transport_owner' => array_merge((array) (config('portak_authorization.role_permissions')['transport_owner'] ?? []), ['probe.read', 'probe.write']),
                 'transport_dispatcher' => ['probe.read'],
                 // The grant ceiling (hard rule 4) means an admin may only grant roles whose permissions it holds.
                 'admin' => array_merge((array) (config('portak_authorization.role_permissions')['admin'] ?? []), ['probe.read', 'probe.write']),

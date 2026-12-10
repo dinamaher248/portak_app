@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Organizations\Http\Controllers\MembershipController;
 use App\Modules\Organizations\Http\Controllers\OrganizationController;
+use App\Modules\Organizations\Http\Controllers\OrgMemberController;
 use App\Modules\Roles\Http\Controllers\RoleController;
 use App\Modules\Users\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -45,4 +46,16 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashbo
     // Roles (read-only)
     Route::get('roles', [RoleController::class, 'roles'])->middleware('permission:roles.role.read');
     Route::get('permissions', [RoleController::class, 'permissions'])->middleware('permission:roles.permission.read');
+});
+
+/*
+| Organisation-side management of EXISTING members (Step 03, D3-06). Audience is derived from the acting organisation;
+| the permission (org.member.*) is held only by the organisation owner role. No invitations here (O47/O38 open).
+*/
+Route::prefix('org')->middleware(['auth:sanctum', 'token.audience', 'account.active', 'rls.session', 'acting.organization'])->group(function (): void {
+    Route::get('members', [OrgMemberController::class, 'index'])->middleware('permission:org.member.read');
+    Route::post('members/{membership}/suspend', [OrgMemberController::class, 'suspend'])->whereNumber('membership')->middleware('permission:org.member.manage');
+    Route::post('members/{membership}/reactivate', [OrgMemberController::class, 'reactivate'])->whereNumber('membership')->middleware('permission:org.member.manage');
+    Route::delete('members/{membership}', [OrgMemberController::class, 'destroy'])->whereNumber('membership')->middleware('permission:org.member.manage');
+    Route::put('members/{membership}/role', [OrgMemberController::class, 'changeRole'])->whereNumber('membership')->middleware('permission:org.member.manage');
 });

@@ -42,7 +42,7 @@ final class MembershipService
                 $this->assertShape($role, $organization);
 
                 if ($by !== null) {
-                    $this->assertMayGrant($role, $by, $user);
+                    $this->assertMayGrant($role, $by, $user, $organization);
                 }
 
                 $exists = OrganizationMembership::query()
@@ -94,14 +94,19 @@ final class MembershipService
         return DB::transaction(function () use ($membership, $by, $to, $reason): OrganizationMembership {
             $user = User::query()->whereKey($membership->user_id)->lockForUpdate()->firstOrFail();
 
-            // A membership's role never changes, so it can be read unlocked to decide the lock order.
-            $role = Role::query()->findOrFail(
-                OrganizationMembership::query()->whereKey($membership->getKey())->firstOrFail()->role_id
-            );
+            // A membership's role and organisation never change, so it can be read unlocked to decide the lock order.
+            $pre = OrganizationMembership::query()->whereKey($membership->getKey())->firstOrFail();
+            $role = Role::query()->findOrFail($pre->role_id);
 
-            // Fixed global lock order (prevents deadlocks): user row, then ALL active super_admin rows in id
-            // order (only for that role), then the target row. Never target-first.
-            $superAdmins = $role->key === 'super_admin' ? $this->lockActiveSuperAdmins($role) : null;
+            // An organisation actor only ever sees its OWN organisation's rows: anything else does not exist for it.
+            $orgSide = $by !== null && $by->organization !== null;
+            if ($orgSide && ((int) $pre->organization_id !== (int) $by->organization->getKey() || $role->scope !== 'organization')) {
+                throw new AuthzException('membership_not_found', 404);
+            }
+
+            // Fixed global lock order (prevents deadlocks): user row, then the holders of the protected role in id order
+            // (all super_admins, or the owners of THIS organisation), then the target row. Never target-first.
+            $holders = $this->lockProtectedHolders($role, $pre->organization_id);
             $current = OrganizationMembership::query()->whereKey($membership->getKey())->lockForUpdate()->firstOrFail();
 
             if ($current->status === 'revoked') {
@@ -116,18 +121,21 @@ final class MembershipService
                 if ($by->user->getKey() === $current->user_id) {
                     throw new AuthzException('self_membership_change', 403);
                 }
-                $permission = $role->scope === 'platform' ? 'organizations.platform_membership.revoke' : 'organizations.membership.revoke';
+                $permission = $orgSide
+                    ? 'org.member.manage'
+                    : ($role->scope === 'platform' ? 'organizations.platform_membership.revoke' : 'organizations.membership.revoke');
                 if (! $by->can($permission)) {
                     throw new AuthzException('permission_denied', 403);
                 }
             }
 
-            if ($to !== 'active' && $current->status === 'active') {
-                if ($superAdmins !== null && ! $superAdmins->contains($current->getKey())) {
+            // The super_admin guard is universal (D-13); the owner guard (D3-08) binds actor-driven changes, not internal no-actor callers.
+            if ($to !== 'active' && $current->status === 'active' && $holders !== null && ($by !== null || $holders['code'] === 'last_super_admin')) {
+                if (! $holders['ids']->contains($current->getKey())) {
                     // Became active between the two locks (a concurrent reactivation): re-read under lock.
-                    $superAdmins = $this->lockActiveSuperAdmins($role);
+                    $holders = $this->lockProtectedHolders($role, $pre->organization_id);
                 }
-                $this->assertNotLastSuperAdmin($role, $current, $superAdmins);
+                $this->assertNotLastHolder($holders, $current);
             }
 
             $current->status = $to;
@@ -147,6 +155,35 @@ final class MembershipService
             ]);
 
             return $current;
+        });
+    }
+
+    /**
+     * Organisation-side role change (D3-06): an owner moves an EXISTING member of their own organisation to another
+     * role of that organisation type. One transaction: the new role is granted first (so token reconciliation still sees
+     * an eligible membership), then the old one is revoked with the same guards (last owner, self, permission ceiling).
+     */
+    public function changeRole(OrganizationMembership $membership, string $roleKey, ActingContext $by): OrganizationMembership
+    {
+        if ($by->organization === null) {
+            throw new AuthzException('organization_context_required', 403);
+        }
+
+        return DB::transaction(function () use ($membership, $roleKey, $by): OrganizationMembership {
+            $target = OrganizationMembership::query()
+                ->where('organization_id', $by->organization->getKey())->whereKey($membership->getKey())->first()
+                ?? throw new AuthzException('membership_not_found', 404);
+
+            if ($target->status !== 'active') {
+                throw new AuthzException('membership_not_active', 409);
+            }
+
+            $user = User::query()->findOrFail($target->user_id);
+
+            $new = $this->grant($user, $roleKey, $by->organization, $by);
+            $this->change($target, $by, 'revoked', 'role_changed');
+
+            return $new;
         });
     }
 
@@ -173,13 +210,21 @@ final class MembershipService
         }
     }
 
-    private function assertMayGrant(Role $role, ActingContext $by, User $target): void
+    private function assertMayGrant(Role $role, ActingContext $by, User $target, ?Organization $organization): void
     {
         if ($by->user->getKey() === $target->getKey()) {
             throw new AuthzException('self_membership_change', 403);
         }
 
-        $needed = $role->scope === 'platform' ? 'organizations.platform_membership.grant' : 'organizations.membership.grant';
+        // An organisation actor may only act inside its own organisation, with the organisation-level permission.
+        $orgSide = $by->organization !== null;
+        if ($orgSide && ($organization === null || (int) $organization->getKey() !== (int) $by->organization->getKey() || $role->scope !== 'organization')) {
+            throw new AuthzException('permission_denied', 403);
+        }
+
+        $needed = $orgSide
+            ? 'org.member.manage'
+            : ($role->scope === 'platform' ? 'organizations.platform_membership.grant' : 'organizations.membership.grant');
         if (! $by->can($needed)) {
             throw new AuthzException('permission_denied', 403);
         }
@@ -194,22 +239,33 @@ final class MembershipService
         }
     }
 
-    /** @return \Illuminate\Support\Collection<int, int> ids of active super_admin rows, locked in id order */
-    private function lockActiveSuperAdmins(Role $role): \Illuminate\Support\Collection
+    /**
+     * The active holders of a PROTECTED role, locked in id order: every super_admin (D-13), or the owners of one
+     * organisation (D3-08). Null when the role is not protected.
+     *
+     * @return array{code: string, ids: \Illuminate\Support\Collection<int, int>}|null
+     */
+    private function lockProtectedHolders(Role $role, ?int $organizationId): ?array
     {
-        return OrganizationMembership::query()->where('role_id', $role->getKey())->where('status', 'active')
-            ->orderBy('id')->lockForUpdate()->pluck('id');
-    }
+        $query = OrganizationMembership::query()->where('role_id', $role->getKey())->where('status', 'active');
 
-    /** @param \Illuminate\Support\Collection<int, int>|null $active the locked set from lockActiveSuperAdmins */
-    private function assertNotLastSuperAdmin(Role $role, OrganizationMembership $target, ?\Illuminate\Support\Collection $active): void
-    {
-        if ($role->key !== 'super_admin' || $active === null) {
-            return;
+        if ($role->key === 'super_admin') {
+            $code = 'last_super_admin';
+        } elseif ($organizationId !== null && in_array($role->key, array_values((array) config('portak_authorization.organization_owner_roles')), true)) {
+            $code = 'last_organization_owner';
+            $query->where('organization_id', $organizationId);
+        } else {
+            return null;
         }
 
-        if ($active->count() <= 1 && $active->contains($target->getKey())) {
-            throw new AuthzException('last_super_admin', 409);
+        return ['code' => $code, 'ids' => $query->orderBy('id')->lockForUpdate()->pluck('id')];
+    }
+
+    /** @param array{code: string, ids: \Illuminate\Support\Collection<int, int>} $holders */
+    private function assertNotLastHolder(array $holders, OrganizationMembership $target): void
+    {
+        if ($holders['ids']->count() <= 1 && $holders['ids']->contains($target->getKey())) {
+            throw new AuthzException($holders['code'], 409);
         }
     }
 }

@@ -62,6 +62,7 @@ final class UserAdminService
             }
 
             $this->assertNotLastSuperAdmin($user);
+            $this->assertNotLastOrganizationOwner($user);
 
             $user->status = 'suspended';
             $user->save();
@@ -101,6 +102,24 @@ final class UserAdminService
 
         if ($active->count() <= 1 && $active->contains('user_id', $user->getKey())) {
             throw new AuthzException('last_super_admin', 409);
+        }
+    }
+
+    /** D3-08: suspending the user must not leave an organisation without an active owner. Locks sets in organisation order. */
+    private function assertNotLastOrganizationOwner(User $user): void
+    {
+        $ownerRoleIds = Role::query()->whereIn('key', array_values((array) config('portak_authorization.organization_owner_roles')))->pluck('id');
+
+        $mine = OrganizationMembership::query()->whereIn('role_id', $ownerRoleIds)->where('user_id', $user->getKey())
+            ->where('status', 'active')->orderBy('organization_id')->get(['id', 'role_id', 'organization_id']);
+
+        foreach ($mine as $membership) {
+            $holders = OrganizationMembership::query()->where('role_id', $membership->role_id)->where('organization_id', $membership->organization_id)
+                ->where('status', 'active')->orderBy('id')->lockForUpdate()->pluck('id');
+
+            if ($holders->count() <= 1) {
+                throw new AuthzException('last_organization_owner', 409);
+            }
         }
     }
 }

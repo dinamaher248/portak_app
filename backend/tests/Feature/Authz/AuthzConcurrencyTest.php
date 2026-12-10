@@ -238,4 +238,20 @@ final class AuthzConcurrencyTest extends TestCase
         $this->assertSame('active', User::query()->findOrFail($only->id)->status);
         $this->assertSame(0, count(array_filter($results, fn ($r) => $r['status'] === 200)));
     }
+
+    public function test_two_owners_suspending_each_other_concurrently_leave_one_active_owner(): void
+    {
+        $org = $this->organization();
+        $one = $this->grant(User::factory()->create(), 'transport_owner', $org);
+        $two = $this->grant(User::factory()->create(), 'transport_owner', $org);
+
+        $results = $this->runConcurrently([
+            $this->service('suspend_user', ['user_id' => $two->id, 'actor_id' => $one->id]),
+            $this->service('suspend_user', ['user_id' => $one->id, 'actor_id' => $two->id]),
+        ]);
+
+        $this->assertOverlapped($results);
+        $this->assertSame(['200:-', '409:last_organization_owner'], $this->codes($results));
+        $this->assertSame(1, User::query()->whereIn('id', [$one->id, $two->id])->where('status', 'active')->count());
+    }
 }
