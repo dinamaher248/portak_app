@@ -11,6 +11,8 @@ import '../domain/shipment_repository.dart';
 import '../domain/shipment_request.dart';
 import '../../tracking/domain/tracking.dart';
 import '../../tracking/presentation/shipments_page.dart';
+import '../../account/domain/account.dart';
+import '../../account/presentation/account_pages.dart';
 import '../../wallet/domain/wallet.dart';
 import '../../wallet/presentation/wallet_page.dart';
 import 'shipment_labels.dart';
@@ -27,6 +29,7 @@ class PortakHomePage extends StatefulWidget {
     required this.picker,
     required this.tracking,
     required this.wallet,
+    required this.account,
   });
 
   final AppConfig config;
@@ -35,6 +38,7 @@ class PortakHomePage extends StatefulWidget {
   final DocumentPicker picker;
   final TrackingRepository tracking;
   final WalletRepository wallet;
+  final AccountRepository account;
 
   @override
   State<PortakHomePage> createState() => _PortakHomePageState();
@@ -129,6 +133,26 @@ class _PortakHomePageState extends State<PortakHomePage> {
                   ),
                 ),
                 child: Text(l10n.navWallet),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                key: const Key('nav_account'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSizes.button),
+                ),
+                onPressed: () {
+                  final auth = context.read<AuthCubit>();
+                  Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => AccountPage(
+                        session: widget.session,
+                        repository: widget.account,
+                        onSignOut: auth.signOut,
+                      ),
+                    ),
+                  );
+                },
+                child: Text(l10n.accNav),
               ),
               const SizedBox(height: AppSpacing.section),
               Text(l10n.shipDrafts, style: AppTextStyles.sectionTitle),

@@ -377,5 +377,80 @@
   "brkClear": "تأكيد التخليص",
   "brkClearedNote": "تم تخليص الشحنة",
   "brkErrNotAllowed": "هذه العملية غير مسموحة في حالة الطلب الحالية",
-  "brkErrFailed": "تعذر إكمال العملية. حاول مرة أخرى"
+  "brkErrFailed": "تعذر إكمال العملية. حاول مرة أخرى",
+  "tripNav": "رحلاتي",
+  "tripTitle": "رحلاتي",
+  "tripEmpty": "لا توجد رحلات",
+  "tripStepToPickup": "في الطريق إلى الاستلام",
+  "tripStepLoaded": "تم التحميل",
+  "tripStepInTransit": "في الطريق إلى الوجهة",
+  "tripStepArrived": "وصلت إلى الوجهة",
+  "tripStepDelivered": "تم التسليم",
+  "tripNextStep": "الانتقال إلى: {step}",
+  "@tripNextStep": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "tripConfirmDelivery": "تأكيد التسليم",
+  "tripProofTitle": "إثبات التسليم",
+  "tripRecipient": "اسم المستلم",
+  "tripProofNote": "ملاحظة (اختيارية)",
+  "tripAddPhoto": "إضافة صورة",
+  "tripPhotoAdded": "صورة مضافة: {name}",
+  "@tripPhotoAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripErrRecipient": "أدخل اسم المستلم",
+  "tripProofSaved": "تم حفظ إثبات التسليم للمستلم: {name}",
+  "@tripProofSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripErrNotAllowed": "لا يمكن تنفيذ هذه الخطوة الآن",
+  "tripSampleNote": "نسخة تجريبية: الرحلات أمثلة، والصورة وهمية ولا يُرسل شيء",
+  "tripStages": "مراحل الرحلة",
+  "accNav": "حسابي",
+  "accTitle": "حسابي",
+  "accProfile": "الملف الشخصي",
+  "accSettings": "الإعدادات",
+  "accSupport": "الدعم",
+  "accDocuments": "المستندات",
+  "accName": "الاسم",
+  "accContact": "وسيلة الدخول",
+  "accProfileNote": "تعديل البيانات يحتاج ربطًا بالخادم لاحقًا",
+  "accLanguage": "اللغة",
+  "accLangAr": "العربية",
+  "accLangEn": "English",
+  "accSignOut": "تسجيل الخروج",
+  "accSupportIntro": "اكتب رسالتك وسيصلك الرد لاحقًا (نسخة تجريبية: الرسائل تُحفظ محليًا فقط)",
+  "accSupportHint": "رسالتك",
+  "accSupportSend": "إرسال",
+  "accSupportEmpty": "لا توجد رسائل سابقة",
+  "accSupportErrEmpty": "اكتب رسالة أولًا",
+  "accSupportErrLong": "الرسالة أطول من {max} حرفًا",
+  "@accSupportErrLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "accSupportSent": "تم إرسال الرسالة",
+  "accSupportHistory": "رسائلك",
+  "accDocsEmpty": "لا توجد مستندات",
+  "accDocsSample": "نسخة تجريبية: المستندات أمثلة",
+  "accDocType_invoice": "فاتورة",
+  "accDocType_packingList": "قائمة تعبئة",
+  "accDocType_other": "مستند آخر",
+  "accLoadFailed": "تعذر التحميل"
 }
