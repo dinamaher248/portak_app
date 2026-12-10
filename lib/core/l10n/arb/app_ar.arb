@@ -1,0 +1,508 @@
+{
+  "@@locale": "ar",
+  "appName": "بورتك",
+  "languageToggle": "English",
+  "currencySdg": "ج.س",
+  "actionRetry": "إعادة المحاولة",
+  "actionApprove": "موافقة",
+  "actionReject": "رفض",
+  "actionReupload": "إعادة الرفع",
+  "actionUpload": "رفع الملف",
+  "actionCopy": "نسخ",
+  "copied": "تم النسخ",
+  "columnAction": "إجراء",
+  "selected": "تم الاختيار",
+  "select": "اختيار",
+  "stateLoading": "جارٍ التحميل",
+  "stateEmptyTitle": "لا توجد بيانات بعد",
+  "stateEmptyMessage": "ستظهر البيانات هنا عند توفرها",
+  "stateErrorTitle": "حدث خطأ",
+  "stateErrorMessage": "تعذر تحميل البيانات",
+  "stateOfflineTitle": "بدون إنترنت",
+  "stateOfflineMessage": "تأكد من الاتصال ثم حاول مرة أخرى",
+  "demoBadge": "وضع تجريبي",
+  "docNotUploaded": "لم يُرفع",
+  "docUploaded": "مرفوع",
+  "docUnderReview": "قيد المراجعة",
+  "docAccepted": "مقبول",
+  "docRejected": "مرفوض",
+  "docRejectionReason": "سبب الرفض: {reason}",
+  "@docRejectionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stageDone": "مكتمل",
+  "stageCurrent": "جارٍ",
+  "stageUpcoming": "قادم",
+  "deadlineRemaining": "الوقت المتبقي",
+  "deadlineExpired": "انتهت المهلة",
+  "stepOf": "الخطوة {current} من {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appNameDrivers": "Portak Drivers",
+  "appNameBroker": "Portak Broker",
+  "appNamePortal": "لوحة الإدارة وبوابات الشركاء",
+  "placeholderTitle": "الشاشات قيد البناء",
+  "placeholderBody": "هذا هيكل أولي للتطبيق. تُضاف الشاشات في المراحل التالية، وبدون أي ربط بالخادم.",
+  "portalHomeTitle": "بواباتك",
+  "portalEmptyTitle": "لا توجد بوابات بعد",
+  "portalEmptyMessage": "لم يمنحك مسؤول النظام صلاحية الدخول إلى أي بوابة. اطلب من المسؤول منحك الصلاحية.",
+  "portalNameAdmin": "لوحة الإدارة",
+  "portalNameChina": "بوابة شريك الصين",
+  "portalNameStorage": "بوابة شريك التخزين",
+  "portalGrantedBy": "منحها {name} بتاريخ {date}",
+  "@portalGrantedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "portalDemoNote": "بيانات تجريبية: صلاحيات الدخول مجرد أمثلة.",
+  "signInTitle": "تسجيل الدخول",
+  "signInSubtitle": "أدخل رقم هاتفك أو بريدك الإلكتروني المسجل لنرسل لك رمز التحقق",
+  "phoneLabel": "رقم الهاتف",
+  "phoneHint": "مثال: +249912345678 أو 912345678",
+  "sendCode": "إرسال الرمز",
+  "otpTitle": "رمز التحقق",
+  "otpSubtitle": "أدخل الرمز المكوّن من 6 أرقام المرسل إلى {phone}",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpLabel": "الرمز",
+  "verifyCode": "تأكيد",
+  "resendCode": "إعادة إرسال الرمز",
+  "resendIn": "يمكنك إعادة الإرسال بعد {seconds} ثانية",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNumber": "تغيير الرقم أو البريد",
+  "signOut": "تسجيل الخروج",
+  "signedInAs": "تم تسجيل الدخول باسم {name}",
+  "@signedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authErrInvalidPhone": "رقم الهاتف غير صحيح. اكتب الرقم بالصيغة الدولية، مثل +249912345678",
+  "authErrNotRegistered": "هذا الحساب غير مسجل في هذا التطبيق. الحسابات تُنشأ من الإدارة",
+  "authErrWrongCode": "الرمز غير صحيح",
+  "authErrOffline": "لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مرة أخرى",
+  "authErrServer": "حدث خطأ في الخادم. حاول مرة أخرى",
+  "authErrUnavailable": "تسجيل الدخول غير متصل بالخادم بعد. شغّل النسخة التجريبية لتجربة الشاشات",
+  "demoPanelTitle": "لوحة التجربة",
+  "demoNumbers": "حسابات تجريبية: {numbers}",
+  "@demoNumbers": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "demoCode": "رمز التجربة: {code}",
+  "@demoCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "demoScenarioNormal": "عادي",
+  "demoScenarioOffline": "بدون إنترنت",
+  "demoScenarioServer": "خطأ في الخادم",
+  "demoSignedInNote": "دخول تجريبي، لا يوجد اتصال بالخادم",
+  "signInTabPhone": "رقم الهاتف",
+  "signInTabEmail": "البريد الإلكتروني",
+  "emailLabel": "البريد الإلكتروني",
+  "emailHint": "name@example.com",
+  "authErrInvalidEmail": "البريد الإلكتروني غير صحيح",
+  "authErrCodeExpired": "انتهت صلاحية الرمز (5 دقائق). أعد إرسال رمز جديد",
+  "authErrTooManyAttempts": "تجاوزت 5 محاولات لهذا الرمز. أعد إرسال رمز جديد",
+  "shipHomeTitle": "شحناتي",
+  "shipNew": "طلب شحنة جديدة",
+  "shipDrafts": "المسودات",
+  "shipNoDrafts": "لا توجد مسودات محفوظة",
+  "shipUntitledDraft": "مسودة بدون تفاصيل",
+  "shipDeleteDraft": "حذف المسودة",
+  "shipStepOf": "الخطوة {n} من {total}",
+  "@shipStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "shipStepDirection": "نوع الشحنة",
+  "shipStepPath": "المسار",
+  "shipStepServices": "الخدمات",
+  "shipStepDetails": "تفاصيل الشحنة",
+  "shipStepDocuments": "المستندات",
+  "shipStepReview": "المراجعة",
+  "shipImport": "استيراد",
+  "shipExport": "تصدير",
+  "shipPath1": "المسار 1",
+  "shipPath2": "المسار 2",
+  "shipPath3": "المسار 3",
+  "shipPathNotApplicable": "المسارات تخص الاستيراد فقط. تابع إلى الخطوة التالية",
+  "shipServiceCustomsClearance": "التخليص الجمركي",
+  "shipServiceInlandTransport": "النقل الداخلي",
+  "shipServiceStorage": "التخزين",
+  "shipServiceInsurance": "التأمين",
+  "shipOrigin": "جهة الشحن (من)",
+  "shipDestination": "جهة الوصول (إلى)",
+  "shipGoods": "وصف البضاعة",
+  "shipFactory": "اسم المصنع",
+  "shipInvoice": "رقم الفاتورة",
+  "shipFactoryInvoiceNote": "هذان الحقلان مطلوبان لأن خدمة مختارة في المسار 3 تحتاجهما",
+  "shipAddDocument": "إضافة مستند",
+  "shipDocumentsHint": "أضف بوليصة الشحن على الأقل. الرفع تجريبي الآن ولا يُرسل أي ملف",
+  "shipRemove": "إزالة",
+  "shipNoDocuments": "لم تتم إضافة مستندات بعد",
+  "shipNext": "التالي",
+  "shipBack": "السابق",
+  "shipSaveDraft": "حفظ كمسودة",
+  "shipSubmit": "إرسال الطلب",
+  "shipDraftSaved": "تم حفظ المسودة",
+  "shipFailed": "تعذر إكمال العملية. حاول مرة أخرى",
+  "shipSubmittedTitle": "تم إرسال الطلب",
+  "shipSubmittedBody": "الرقم المرجعي (تجريبي): {reference}",
+  "@shipSubmittedBody": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "shipSampleNote": "نسخة تجريبية: لا يُرسل الطلب إلى خادم ولا يُخصم أي مبلغ",
+  "shipBackHome": "العودة إلى شحناتي",
+  "shipNotSet": "غير محدد",
+  "shipErrNoDirection": "اختر استيراد أو تصدير",
+  "shipErrNoPath": "اختر المسار",
+  "shipErrNoServices": "اختر خدمة واحدة على الأقل",
+  "shipErrMissingOrigin": "أدخل جهة الشحن",
+  "shipErrMissingDestination": "أدخل جهة الوصول",
+  "shipErrMissingGoods": "أدخل وصف البضاعة",
+  "shipErrMissingFactory": "أدخل اسم المصنع",
+  "shipErrMissingInvoice": "أدخل رقم الفاتورة",
+  "shipErrNoDocuments": "أضف مستندًا واحدًا على الأقل",
+  "navTracking": "تتبع الشحنات",
+  "navWallet": "المحفظة",
+  "trackTitle": "تتبع الشحنات",
+  "trackEmpty": "لا توجد شحنات بعد",
+  "trackRoute": "{origin} إلى {destination}",
+  "@trackRoute": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "trackLoadFailed": "تعذر تحميل البيانات",
+  "trackRetry": "إعادة المحاولة",
+  "trackTimeline": "مراحل الشحنة",
+  "trackStatusSubmitted": "تم استلام الطلب",
+  "trackStatusInClearance": "قيد التخليص",
+  "trackStatusInTransit": "في الطريق",
+  "trackStatusDelivered": "تم التسليم",
+  "quoteTitle": "عرض السعر",
+  "quoteServices": "الخدمات",
+  "quoteFees": "الرسوم",
+  "quoteTotal": "الإجمالي",
+  "quoteLineFreight": "الشحن",
+  "quoteLineClearance": "التخليص الجمركي",
+  "quoteLinePortFees": "رسوم الميناء",
+  "quoteLineHandling": "رسوم المناولة",
+  "quoteAccept": "قبول العرض",
+  "quoteDecline": "رفض العرض",
+  "quoteAccepted": "تم قبول العرض",
+  "quoteDeclined": "تم رفض العرض",
+  "quoteNote": "قبول العرض لا يخصم أي مبلغ. الدفع خطوة منفصلة تحتاج موافقتك على المبلغ",
+  "payFromWallet": "الدفع من المحفظة",
+  "payPaid": "تم الدفع",
+  "payDescription": "شحنة {reference}",
+  "@payDescription": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "payApprovalTitle": "تأكيد الخصم من المحفظة",
+  "payApprovalBody": "سيتم خصم {amount} من محفظتك مقابل {description}",
+  "@payApprovalBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "payBalanceBefore": "رصيدك الحالي: {balance}",
+  "@payBalanceBefore": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "payBalanceAfter": "الرصيد بعد الخصم: {balance}",
+  "@payBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "payApprove": "موافقة وخصم المبلغ",
+  "payCancel": "إلغاء، لا تخصم",
+  "payErrInsufficient": "الرصيد غير كافٍ. لم يُخصم أي مبلغ",
+  "payErrFailed": "تعذر إكمال الدفع. راجع المحفظة قبل المحاولة مرة أخرى",
+  "walletTitle": "المحفظة",
+  "walletBalance": "الرصيد الحالي",
+  "walletTransactions": "العمليات",
+  "walletNoTransactions": "لا توجد عمليات بعد",
+  "walletSampleNote": "نسخة تجريبية: الرصيد والعملة أمثلة فقط",
+  "trStatusOffered": "بانتظار الرد",
+  "trStatusCompanyAccepted": "قبلتها الشركة، بانتظار إسناد سائق",
+  "trStatusDriverAssigned": "أُسندت لسائق، بانتظار رده",
+  "trStatusCounterPending": "سعر مضاد بانتظار المكتب",
+  "trStatusAccepted": "مقبولة",
+  "trStatusQueue": "بانتظار إعادة الإسناد",
+  "trPrice": "السعر المعروض",
+  "trCounterPrice": "السعر المضاد",
+  "trCancel": "إلغاء",
+  "trEmpty": "لا توجد مهام هنا",
+  "trErrDeadlinePassed": "انتهت مهلة الإسناد وعادت المهمة إلى المكتب",
+  "trErrNotAllowed": "هذه العملية غير مسموحة في حالة المهمة الحالية",
+  "trErrFailed": "تعذر إكمال العملية. حاول مرة أخرى",
+  "trSampleNote": "نسخة تجريبية: المهام والأسعار أمثلة، ولا اتصال بخادم",
+  "drvTitle": "مهامي",
+  "drvAccept": "قبول",
+  "drvReject": "رفض",
+  "drvCounter": "سعر مضاد",
+  "drvCounterTitle": "اقتراح سعر مضاد",
+  "drvCounterPriceLabel": "السعر المقترح",
+  "drvCounterSend": "إرسال الاقتراح",
+  "drvErrInvalidPrice": "أدخل سعراً صحيحاً أكبر من صفر",
+  "coTitle": "مهام شركة النقل",
+  "coTabOffers": "عروض المكتب",
+  "coTabAssign": "إسناد سائق",
+  "coTabActive": "الجارية",
+  "coAcceptOffer": "قبول العرض (نهائي)",
+  "coRejectOffer": "رفض العرض",
+  "coAssignDriver": "اختيار سائق",
+  "coChooseDriver": "اختر سائقاً",
+  "coTimeLeft": "المتبقي للإسناد: {minutes} دقيقة",
+  "@coTimeLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "coAcceptNote": "قبول الشركة نهائي، ثم تُسند سائقاً خلال المهلة",
+  "offTitle": "إسناد النقل",
+  "offTabQueue": "إعادة الإسناد",
+  "offTabCounters": "أسعار مضادة",
+  "offTabAll": "كل المهام",
+  "offTabSettings": "الإعدادات",
+  "offOfferTo": "عرض المهمة على",
+  "offChooseParty": "اختر شركة أو سائقاً مستقلاً",
+  "offKindCompany": "شركة",
+  "offKindIndependent": "سائق مستقل",
+  "offAcceptCounter": "قبول السعر المضاد",
+  "offModifyPrice": "تعديل السعر وإعادة العرض",
+  "offDeclineCounter": "رفض وإعادة للقائمة",
+  "offNewPrice": "السعر الجديد",
+  "offSend": "إرسال",
+  "offDeadlineTitle": "مهلة إسناد السائق (بالدقائق)",
+  "offDeadlineNote": "القيمة 30 دقيقة اقتراح مبدئي لم يعتمده العميل بعد",
+  "offSave": "حفظ المهلة",
+  "offSaved": "تم حفظ المهلة",
+  "offDeadlineInvalid": "أدخل عدداً صحيحاً من الدقائق أكبر من صفر",
+  "adminTransportEntry": "إسناد النقل",
+  "adminOtherModules": "بقية وحدات الإدارة تُبنى لاحقاً في المرحلة 3.7",
+  "portalNameTransport": "شركة النقل",
+  "brkTitle": "طلبات التخليص",
+  "brkEmpty": "لا توجد طلبات تخليص",
+  "brkSampleNote": "نسخة تجريبية: الطلبات والرسوم أمثلة، ولا اتصال بخادم",
+  "brkDocuments": "المستندات",
+  "brkDutiesLabel": "الرسوم الجمركية",
+  "brkDutiesNotSet": "لم تُحدد بعد",
+  "brkStatusDocsReview": "مراجعة المستندات",
+  "brkStatusAwaitingDocs": "بانتظار مستندات من العميل",
+  "brkStatusDuties": "تم تقدير الرسوم",
+  "brkStatusCleared": "تم التخليص",
+  "brkDocPending": "بانتظار المراجعة",
+  "brkDocAccepted": "مقبول",
+  "brkDocRejected": "مرفوض",
+  "brkAcceptDoc": "قبول المستند",
+  "brkRejectDoc": "رفض المستند",
+  "brkAssess": "تحديد الرسوم الجمركية",
+  "brkAssessTitle": "تحديد الرسوم الجمركية",
+  "brkAssessSend": "حفظ الرسوم",
+  "brkNeedDocs": "قبول كل المستندات مطلوب قبل تحديد الرسوم",
+  "brkClear": "تأكيد التخليص",
+  "brkClearedNote": "تم تخليص الشحنة",
+  "brkErrNotAllowed": "هذه العملية غير مسموحة في حالة الطلب الحالية",
+  "brkErrFailed": "تعذر إكمال العملية. حاول مرة أخرى",
+  "tripNav": "رحلاتي",
+  "tripTitle": "رحلاتي",
+  "tripEmpty": "لا توجد رحلات",
+  "tripStepToPickup": "في الطريق إلى الاستلام",
+  "tripStepLoaded": "تم التحميل",
+  "tripStepInTransit": "في الطريق إلى الوجهة",
+  "tripStepArrived": "وصلت إلى الوجهة",
+  "tripStepDelivered": "تم التسليم",
+  "tripNextStep": "الانتقال إلى: {step}",
+  "@tripNextStep": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "tripConfirmDelivery": "تأكيد التسليم",
+  "tripProofTitle": "إثبات التسليم",
+  "tripRecipient": "اسم المستلم",
+  "tripProofNote": "ملاحظة (اختيارية)",
+  "tripAddPhoto": "إضافة صورة",
+  "tripPhotoAdded": "صورة مضافة: {name}",
+  "@tripPhotoAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripErrRecipient": "أدخل اسم المستلم",
+  "tripProofSaved": "تم حفظ إثبات التسليم للمستلم: {name}",
+  "@tripProofSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripErrNotAllowed": "لا يمكن تنفيذ هذه الخطوة الآن",
+  "tripSampleNote": "نسخة تجريبية: الرحلات أمثلة، والصورة وهمية ولا يُرسل شيء",
+  "tripStages": "مراحل الرحلة",
+  "accNav": "حسابي",
+  "accTitle": "حسابي",
+  "accProfile": "الملف الشخصي",
+  "accSettings": "الإعدادات",
+  "accSupport": "الدعم",
+  "accDocuments": "المستندات",
+  "accName": "الاسم",
+  "accContact": "وسيلة الدخول",
+  "accProfileNote": "تعديل البيانات يحتاج ربطًا بالخادم لاحقًا",
+  "accLanguage": "اللغة",
+  "accLangAr": "العربية",
+  "accLangEn": "English",
+  "accSignOut": "تسجيل الخروج",
+  "accSupportIntro": "اكتب رسالتك وسيصلك الرد لاحقًا (نسخة تجريبية: الرسائل تُحفظ محليًا فقط)",
+  "accSupportHint": "رسالتك",
+  "accSupportSend": "إرسال",
+  "accSupportEmpty": "لا توجد رسائل سابقة",
+  "accSupportErrEmpty": "اكتب رسالة أولًا",
+  "accSupportErrLong": "الرسالة أطول من {max} حرفًا",
+  "@accSupportErrLong": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "accSupportSent": "تم إرسال الرسالة",
+  "accSupportHistory": "رسائلك",
+  "accDocsEmpty": "لا توجد مستندات",
+  "accDocsSample": "نسخة تجريبية: المستندات أمثلة",
+  "accDocType_invoice": "فاتورة",
+  "accDocType_packingList": "قائمة تعبئة",
+  "accDocType_other": "مستند آخر",
+  "accLoadFailed": "تعذر التحميل",
+  "partnerChinaTitle": "شريك الصين",
+  "partnerStorageTitle": "شريك التخزين",
+  "partnerEmpty": "لا توجد طلبات",
+  "partnerLoadFailed": "تعذر التحميل",
+  "partnerRetry": "إعادة المحاولة",
+  "partnerMoveTo": "الانتقال إلى: {stage}",
+  "@partnerMoveTo": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerDecline": "رفض",
+  "partnerDeclined": "مرفوض",
+  "partnerErr": "لا يمكن تنفيذ هذا الإجراء الآن",
+  "partnerChinaNote": "نسخة تجريبية: مسار الاستيراد الأول فقط، والمراحل أمثلة",
+  "partnerStorageNote": "نسخة تجريبية: مزودو التخزين شركاء مستقلون وليسوا مخازن بورتك، والمراحل أمثلة",
+  "chinaStage_received": "تم الاستلام",
+  "chinaStage_packed": "تم التغليف",
+  "chinaStage_readyToShip": "جاهز للشحن",
+  "storageStage_requested": "طلب جديد",
+  "storageStage_accepted": "تم القبول",
+  "storageStage_stored": "تم التخزين",
+  "storageStage_released": "تم التسليم للعميل",
+  "adminAccessEntry": "الصلاحيات والبوابات",
+  "adminAccessTitle": "الصلاحيات",
+  "accessEmpty": "لا توجد صلاحيات",
+  "accessActive": "فعّالة",
+  "accessWithdrawn": "مسحوبة",
+  "accessWithdraw": "سحب الصلاحية",
+  "accessGrantAgain": "منح الصلاحية مجددًا",
+  "accessNote": "نسخة تجريبية: إضافة أشخاص جدد تنتظر قرار طريقة تعريف الشخص",
+  "accessBy": "بواسطة {name}",
+  "@accessBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accessRow": "{person} · {portal}",
+  "@accessRow": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "portal": {
+        "type": "String"
+      }
+    }
+  }
+}
