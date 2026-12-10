@@ -39,7 +39,7 @@ final class RlsMembershipsPolicyTest extends AuthzTestCase
         $this->useRuntimeRole();
     }
 
-    private function count(): int
+    private function countRows(): int
     {
         return (int) DB::table('organization_memberships')->count();
     }
@@ -59,7 +59,7 @@ final class RlsMembershipsPolicyTest extends AuthzTestCase
 
     public function test_without_any_setting_nothing_is_visible(): void
     {
-        $this->assertSame(0, $this->count());
+        $this->assertSame(0, $this->countRows());
     }
 
     public function test_a_user_sees_only_their_own_rows(): void
@@ -81,8 +81,8 @@ final class RlsMembershipsPolicyTest extends AuthzTestCase
 
     public function test_platform_access_sees_everything_but_only_when_on(): void
     {
-        $this->assertSame(5, $this->withRls(['app.platform_access' => 'on'], fn () => $this->count()), 'five memberships exist (plain has none)');
-        $this->assertSame(0, $this->withRls(['app.platform_access' => 'yes'], fn () => $this->count()));
+        $this->assertSame(5, $this->withRls(['app.platform_access' => 'on'], fn () => $this->countRows()), 'five memberships exist (plain has none)');
+        $this->assertSame(0, $this->withRls(['app.platform_access' => 'yes'], fn () => $this->countRows()));
     }
 
     public function test_a_subject_user_exposes_only_that_users_own_rows(): void

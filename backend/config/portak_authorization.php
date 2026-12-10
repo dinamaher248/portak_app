@@ -13,7 +13,10 @@ $all = [
     'users.user.read', 'users.user.create', 'users.user.suspend', 'roles.role.read', 'roles.permission.read',
 ];
 
+// `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
+// whose permissions the granter lacks. Without an acting organisation they do nothing for staff (the /org routes 403).
 $admin = array_values(array_diff($all, ['organizations.platform_membership.grant', 'organizations.platform_membership.revoke']));
+$admin = array_merge($admin, ['org.member.read', 'org.member.manage']);
 
 return [
     // key => [scope, organization_type]

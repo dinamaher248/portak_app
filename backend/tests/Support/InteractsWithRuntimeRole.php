@@ -46,9 +46,7 @@ trait InteractsWithRuntimeRole
             }
         }
 
-        DB::unprepared('GRANT USAGE ON SCHEMA public TO "'.$role.'"');
-        DB::unprepared('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "'.$role.'"');
-        DB::unprepared('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "'.$role.'"');
+        $this->grantRuntimeAccess($role);
 
         $this->beforeApplicationDestroyed(function (): void {
             try {
@@ -59,6 +57,48 @@ trait InteractsWithRuntimeRole
         });
 
         DB::unprepared('SET ROLE "'.$role.'"');
+    }
+
+    /**
+     * Grants only what is missing, table by table, never on the `migrations` ledger (the provisioning script withholds it
+     * from the runtime role, and a test user that is not its owner could not grant it anyway). A table the test user
+     * cannot grant on is skipped: a test that really needs it then fails with a clear permission error.
+     */
+    private function grantRuntimeAccess(string $role): void
+    {
+        try {
+            DB::transaction(fn () => DB::unprepared('GRANT USAGE ON SCHEMA public TO "'.$role.'"'));
+        } catch (Throwable) {
+            // already usable, or not ours to grant
+        }
+
+        $tables = DB::select("select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname <> 'migrations'");
+        foreach ($tables as $table) {
+            $quoted = '"'.str_replace('"', '""', (string) $table->name).'"';
+            $has = DB::selectOne("select (has_table_privilege(?, ?, 'SELECT') and has_table_privilege(?, ?, 'INSERT') and has_table_privilege(?, ?, 'UPDATE') and has_table_privilege(?, ?, 'DELETE')) as ok", [$role, 'public.'.$quoted, $role, 'public.'.$quoted, $role, 'public.'.$quoted, $role, 'public.'.$quoted]);
+            if ($has !== null && $has->ok) {
+                continue;
+            }
+            try {
+                DB::transaction(fn () => DB::unprepared('GRANT SELECT, INSERT, UPDATE, DELETE ON public.'.$quoted.' TO "'.$role.'"'));
+            } catch (Throwable) {
+                // not grantable by this user
+            }
+        }
+
+        $sequences = DB::select("select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'S'");
+        foreach ($sequences as $sequence) {
+            $quoted = '"'.str_replace('"', '""', (string) $sequence->name).'"';
+            $has = DB::selectOne("select has_sequence_privilege(?, ?, 'USAGE,SELECT') as ok", [$role, 'public.'.$quoted]);
+            if ($has !== null && $has->ok) {
+                continue;
+            }
+            try {
+                DB::transaction(fn () => DB::unprepared('GRANT USAGE, SELECT ON SEQUENCE public.'.$quoted.' TO "'.$role.'"'));
+            } catch (Throwable) {
+                // not grantable by this user
+            }
+        }
     }
 
     protected function useOwnerRole(): void

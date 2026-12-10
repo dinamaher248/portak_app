@@ -98,7 +98,10 @@ final class UserAdminService
             return;
         }
 
-        $active = OrganizationMembership::query()->where('role_id', $roleId)->where('status', 'active')->orderBy('id')->lockForUpdate()->get(['id', 'user_id']);
+        // Lock the whole set first; count in a SECOND statement (fresh snapshot) so a concurrent suspension that
+        // committed while we waited for the lock is seen. Only holders whose USER is active count.
+        $locked = OrganizationMembership::query()->where('role_id', $roleId)->where('status', 'active')->orderBy('id')->lockForUpdate()->pluck('id');
+        $active = $this->activeHolders($locked);
 
         if ($active->count() <= 1 && $active->contains('user_id', $user->getKey())) {
             throw new AuthzException('last_super_admin', 409);
@@ -114,12 +117,25 @@ final class UserAdminService
             ->where('status', 'active')->orderBy('organization_id')->get(['id', 'role_id', 'organization_id']);
 
         foreach ($mine as $membership) {
-            $holders = OrganizationMembership::query()->where('role_id', $membership->role_id)->where('organization_id', $membership->organization_id)
+            $locked = OrganizationMembership::query()->where('role_id', $membership->role_id)->where('organization_id', $membership->organization_id)
                 ->where('status', 'active')->orderBy('id')->lockForUpdate()->pluck('id');
 
-            if ($holders->count() <= 1) {
+            if ($this->activeHolders($locked)->count() <= 1) {
                 throw new AuthzException('last_organization_owner', 409);
             }
         }
+    }
+
+    /**
+     * Holders (membership id, user id) among the already-locked ids whose user account is active. A separate statement
+     * after the lock, so it sees what concurrent transactions committed while this one waited.
+     *
+     * @param  \Illuminate\Support\Collection<int, int>  $lockedIds
+     * @return \Illuminate\Support\Collection<int, OrganizationMembership>
+     */
+    private function activeHolders(\Illuminate\Support\Collection $lockedIds): \Illuminate\Support\Collection
+    {
+        return OrganizationMembership::query()->whereIn('id', $lockedIds)
+            ->whereIn('user_id', User::query()->where('status', 'active')->select('id'))->get(['id', 'user_id']);
     }
 }

@@ -264,7 +264,11 @@ final class MembershipService
     /** @param array{code: string, ids: \Illuminate\Support\Collection<int, int>} $holders */
     private function assertNotLastHolder(array $holders, OrganizationMembership $target): void
     {
-        if ($holders['ids']->count() <= 1 && $holders['ids']->contains($target->getKey())) {
+        // Counted in a statement AFTER the lock (fresh snapshot); only holders whose user account is active count.
+        $active = OrganizationMembership::query()->whereIn('id', $holders['ids'])
+            ->whereIn('user_id', User::query()->where('status', 'active')->select('id'))->pluck('id');
+
+        if ($active->count() <= 1 && $active->contains($target->getKey())) {
             throw new AuthzException($holders['code'], 409);
         }
     }

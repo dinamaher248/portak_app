@@ -51,10 +51,10 @@ final class RuntimeRoleTest extends TestCase
 
         $this->app['env'] = 'production';
 
-        $this->getJson('/api/v1/health/ready')->assertStatus(503)->assertJsonPath('checks.database_role.status', 'error');
+        $this->getJson('/api/v1/health/ready')->assertStatus(503)->assertJsonPath('data.checks.database_role.status', 'error');
 
         $this->useRuntimeRole();
-        $this->getJson('/api/v1/health/ready')->assertOk()->assertJsonPath('checks.database_role.status', 'ok');
+        $this->getJson('/api/v1/health/ready')->assertOk()->assertJsonPath('data.checks.database_role.status', 'ok');
     }
 
     public function test_readiness_does_not_check_the_role_in_local_and_testing(): void
@@ -62,7 +62,7 @@ final class RuntimeRoleTest extends TestCase
         $this->requirePostgres();
 
         $response = $this->getJson('/api/v1/health/ready')->assertOk();
-        $this->assertArrayNotHasKey('database_role', $response->json('checks'));
+        $this->assertArrayNotHasKey('database_role', $response->json('data.checks'));
     }
 
     public function test_the_check_can_be_forced_on_or_off_by_configuration(): void

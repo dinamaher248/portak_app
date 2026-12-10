@@ -82,6 +82,14 @@ abstract class AuthzTestCase extends AuthTestCase
     /** Real OTP login for an audience; returns the plain token. */
     protected function loginAs(User $user, string $audience): string
     {
+        if ($audience === 'staff_dashboard') {
+            // Staff always complete a second factor (D-06): drive the real flow with the fake verifier.
+            $this->bindFakeVerifier();
+            [$id, $proof] = $this->startStaffLogin($user);
+
+            return (string) $this->postJson('/api/v1/auth/second-factor/verify', ['auth_challenge_id' => $id, 'proof' => $proof])->assertOk()->json('data.token');
+        }
+
         $code = $this->requestCode($user->phone, $audience);
 
         return (string) $this->verifyCode($user->phone, $code, $audience)->assertOk()->json('data.token');

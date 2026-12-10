@@ -85,19 +85,21 @@ final class RlsRuntimeFlowsTest extends AuthzTestCase
         $this->getAs($token, '/api/v1/auth/context')->assertOk()->assertJsonCount(2, 'data.available_organizations');
 
         $this->sendAs($token, 'PUT', '/api/v1/auth/acting-organization', ['organization_id' => $b->id])->assertOk();
-        $this->getAs($token, '/api/_p/items')->assertStatus(403)->assertJsonPath('code', 'permission_denied'); // dispatcher reads only
+        $this->getAs($token, '/api/_p/items')->assertOk(); // a dispatcher may read...
+        $this->sendAs($token, 'POST', '/api/_p/items', ['name' => 'x'])->assertStatus(403)->assertJsonPath('code', 'permission_denied'); // ...but not write
         $this->sendAs($token, 'PUT', '/api/v1/auth/acting-organization', ['organization_id' => $a->id])->assertOk();
-        $this->getAs($token, '/api/_p/items')->assertOk();
+        $this->sendAs($token, 'POST', '/api/_p/items', ['name' => 'x'])->assertOk(); // the owner may write
     }
 
     public function test_staff_administration_works_under_the_runtime_role_and_revocation_removes_tokens(): void
     {
         $org = $this->organization();
-        $member = $this->grant(User::factory()->create(), 'transport_owner', $org);
+        $this->grant(User::factory()->create(), 'transport_owner', $org); // keeps the organisation's last-owner guard satisfied
+        $member = $this->grant(User::factory()->create(), 'transport_dispatcher', $org);
         $memberToken = $this->asOwnerLogin($member);
         $adminToken = $this->staffToken();
 
-        $this->sendAs($adminToken, 'GET', "/api/v1/admin/organizations/{$org->id}/memberships")->assertOk()->assertJsonCount(1, 'data');
+        $this->sendAs($adminToken, 'GET', "/api/v1/admin/organizations/{$org->id}/memberships")->assertOk()->assertJsonCount(2, 'data');
 
         $membershipId = DB::table('organization_memberships')->where('user_id', $member->id)->value('id');
         $this->sendAs($adminToken, 'DELETE', "/api/v1/admin/memberships/{$membershipId}")->assertOk();
