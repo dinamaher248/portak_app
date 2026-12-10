@@ -73,7 +73,7 @@ The legacy server already had customer, customs_agent, driver, warehouse_manager
   1. **Query scope** – an `OrganizationScoped` model trait applies a global scope from the authenticated *acting organisation*; no un-scoped queries inside portal controllers.
   2. **Policies** – every model policy checks organisation membership *and* permission; there is no "admin of everything" shortcut inside a company portal.
   3. **Tests** – a mandatory cross-tenant test per endpoint: company B can never read/update/list company A's data (expects 404, not 403, to avoid leaking existence).
-- **Defense in depth (OPEN):** PostgreSQL Row-Level Security on tenant tables (`SET app.current_org`) as a second barrier.
+- **Defense in depth (approved R5, built in Step 03):** PostgreSQL Row-Level Security as a second barrier behind the application scope. Context reaches the database only through transaction-local `set_config('app.*', …, true)` from the live `ActingContext`; the runtime connects as a non-owner `NOBYPASSRLS` role. See `docs/08-postgres-roles-and-rls.md`.
 - Platform staff may access organisations' data only with explicit permissions; every cross-organisation read of sensitive data is audited.
 - File storage is namespaced per organisation; signed, expiring URLs; no public buckets.
 - A China Partner sees **only** New Importer sourcing requests assigned to its organisation (no access to Already Shipped / Already Purchased requests, B/L documents or shipments) and, by default, **not the customer's identity** (Portak is the intermediary) – OPEN, see doc 07.

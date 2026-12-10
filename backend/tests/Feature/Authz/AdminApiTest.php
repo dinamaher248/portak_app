@@ -169,11 +169,18 @@ final class AdminApiTest extends AuthzTestCase
         $this->sendAs($admin, 'POST', '/api/v1/admin/memberships', ['user_id' => 999999, 'role_key' => 'customer'])->assertStatus(422);
 
         $membershipId = OrganizationMembership::query()->where('user_id', $user->id)->value('id');
+
+        // The organisation's only owner is protected (D3-08); a second owner lifts the guard.
+        $this->sendAs($admin, 'POST', "/api/v1/admin/memberships/$membershipId/suspend")->assertStatus(409)->assertJsonPath('code', 'last_organization_owner');
+        $this->sendAs($admin, 'DELETE', "/api/v1/admin/memberships/$membershipId")->assertStatus(409)->assertJsonPath('code', 'last_organization_owner');
+        $second = User::factory()->create();
+        $this->sendAs($admin, 'POST', "/api/v1/admin/organizations/{$org->id}/memberships", ['user_id' => $second->id, 'role_key' => 'transport_owner'])->assertStatus(201);
+
         $this->sendAs($admin, 'POST', "/api/v1/admin/memberships/$membershipId/suspend")->assertOk()->assertJsonPath('data.status', 'suspended');
         $this->sendAs($admin, 'POST', "/api/v1/admin/memberships/$membershipId/reactivate")->assertOk()->assertJsonPath('data.status', 'active');
         $this->sendAs($admin, 'DELETE', "/api/v1/admin/memberships/$membershipId", ['reason' => 'left'])->assertOk()->assertJsonPath('data.status', 'revoked');
         $this->sendAs($admin, 'DELETE', "/api/v1/admin/memberships/$membershipId")->assertStatus(409)->assertJsonPath('code', 'already_revoked');
-        $this->getAs($admin, "/api/v1/admin/organizations/{$org->id}/memberships")->assertOk()->assertJsonCount(1, 'data');
+        $this->getAs($admin, "/api/v1/admin/organizations/{$org->id}/memberships")->assertOk()->assertJsonCount(2, 'data');
     }
 
     public function test_only_a_super_admin_can_grant_platform_roles_and_never_to_oneself(): void

@@ -89,6 +89,25 @@ final class AuthzConcurrencyTest extends TestCase
         $this->assertSame(1, OrganizationMembership::query()->where('user_id', $user->id)->count());
     }
 
+    public function test_the_request_transaction_really_commits_and_leaves_no_rls_setting_on_the_connection(): void
+    {
+        // No wrapping test transaction here (DatabaseTruncation): COMMIT must clear every transaction-local setting.
+        \Illuminate\Support\Facades\Route::middleware(['api', 'auth:sanctum', 'token.audience:customer_app', 'account.active', 'rls.session', 'acting.organization'])
+            ->get('/api/_p/rls-level', fn () => ['level' => DB::transactionLevel(), 'user' => DB::selectOne("select current_setting('app.current_user', true) as u")->u]);
+        $token = $this->login($this->customer(), 'customer_app');
+
+        $this->app['auth']->forgetGuards();
+        $response = $this->withToken($token)->getJson('/api/_p/rls-level')->assertOk();
+
+        $this->assertSame(1, $response->json('level'), 'the request ran in ONE real transaction');
+        $this->assertGreaterThan(0, (int) $response->json('user'));
+        $this->assertSame(0, DB::transactionLevel());
+        $leftover = DB::selectOne("select current_setting('app.current_user', true) as u, current_setting('app.platform_access', true) as p")
+        ;
+        $this->assertContains($leftover->u, ['', null], 'COMMIT cleared app.current_user');
+        $this->assertContains($leftover->p, ['', null], 'COMMIT cleared app.platform_access');
+    }
+
     public function test_identical_concurrent_platform_grants_are_also_deduplicated(): void
     {
         $user = User::factory()->create();
@@ -218,5 +237,21 @@ final class AuthzConcurrencyTest extends TestCase
         $this->assertOverlapped($results);
         $this->assertSame('active', User::query()->findOrFail($only->id)->status);
         $this->assertSame(0, count(array_filter($results, fn ($r) => $r['status'] === 200)));
+    }
+
+    public function test_two_owners_suspending_each_other_concurrently_leave_one_active_owner(): void
+    {
+        $org = $this->organization();
+        $one = $this->grant(User::factory()->create(), 'transport_owner', $org);
+        $two = $this->grant(User::factory()->create(), 'transport_owner', $org);
+
+        $results = $this->runConcurrently([
+            $this->service('suspend_user', ['user_id' => $two->id, 'actor_id' => $one->id]),
+            $this->service('suspend_user', ['user_id' => $one->id, 'actor_id' => $two->id]),
+        ]);
+
+        $this->assertOverlapped($results);
+        $this->assertSame(['200:-', '409:last_organization_owner'], $this->codes($results));
+        $this->assertSame(1, User::query()->whereIn('id', [$one->id, $two->id])->where('status', 'active')->count());
     }
 }

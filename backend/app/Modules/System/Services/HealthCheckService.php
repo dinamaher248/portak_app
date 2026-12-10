@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Modules\System\Services;
 
+use App\Support\Database\DatabaseRoleInspector;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class HealthCheckService
 {
+    public function __construct(private readonly DatabaseRoleInspector $roles)
+    {
+    }
+
     /** @return array<string, mixed> */
     public function liveness(): array
     {
@@ -25,13 +30,24 @@ class HealthCheckService
     public function readiness(): array
     {
         $databaseHealthy = $this->checkDatabase();
+        $checks = ['database' => ['status' => $databaseHealthy ? 'ok' : 'error']];
+        $roleHealthy = true;
+
+        if ($databaseHealthy && $this->mustUseRestrictedRole()) {
+            // RLS only protects when the runtime role is neither superuser nor BYPASSRLS (Step 03, D3-03).
+            $roleHealthy = $this->roles->isSubjectToRls() !== false;
+            $checks['database_role'] = ['status' => $roleHealthy ? 'ok' : 'error'];
+            if (! $roleHealthy) {
+                Log::error('Health check: the database role bypasses row-level security');
+            }
+        }
 
         // array_merge(), NOT the `+` union operator: liveness() already contains 'status' => 'ok',
         // and with `+` the LEFT operand wins, so a failed check silently kept the top-level
         // status at 'ok' and the controller answered 200 instead of 503.
         return array_merge($this->liveness(), [
-            'status' => $databaseHealthy ? 'ok' : 'degraded',
-            'checks' => ['database' => ['status' => $databaseHealthy ? 'ok' : 'error']],
+            'status' => ($databaseHealthy && $roleHealthy) ? 'ok' : 'degraded',
+            'checks' => $checks,
         ]);
     }
 
@@ -50,5 +66,12 @@ class HealthCheckService
 
             return false;
         }
+    }
+
+    private function mustUseRestrictedRole(): bool
+    {
+        $configured = config('portak_database.require_restricted_role');
+
+        return $configured === null ? ! app()->environment(['local', 'testing']) : filter_var($configured, FILTER_VALIDATE_BOOLEAN);
     }
 }

@@ -23,7 +23,7 @@ use Tests\Support\TenantProbeItem;
 abstract class AuthzTestCase extends AuthTestCase
 {
     /** Real chain, in the documented order. */
-    protected const ORG_CHAIN = ['api', 'auth:sanctum', 'token.audience:transport_portal', 'account.active', 'acting.organization'];
+    protected const ORG_CHAIN = ['api', 'auth:sanctum', 'token.audience:transport_portal', 'account.active', 'rls.session', 'acting.organization'];
 
     protected function setUp(): void
     {
@@ -33,7 +33,7 @@ abstract class AuthzTestCase extends AuthTestCase
             'portak_auth.issuable_audiences' => Audience::values(),
             'portak_authorization.permissions' => (array) config('portak_authorization.permissions') + ['probe.read' => false, 'probe.write' => false],
             'portak_authorization.role_permissions' => array_merge((array) config('portak_authorization.role_permissions'), [
-                'transport_owner' => ['probe.read', 'probe.write'],
+                'transport_owner' => array_merge((array) (config('portak_authorization.role_permissions')['transport_owner'] ?? []), ['probe.read', 'probe.write']),
                 'transport_dispatcher' => ['probe.read'],
                 // The grant ceiling (hard rule 4) means an admin may only grant roles whose permissions it holds.
                 'admin' => array_merge((array) (config('portak_authorization.role_permissions')['admin'] ?? []), ['probe.read', 'probe.write']),
@@ -64,15 +64,32 @@ abstract class AuthzTestCase extends AuthTestCase
 
             return ['deleted' => true];
         });
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:driver_app', 'account.active', 'acting.organization', 'permission:probe.read'])->get('/api/_p/driver-items', fn () => ['ok' => true]);
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'acting.organization', 'permission:organizations.organization.read'])->get('/api/_p/staff-orgs', fn () => ['ok' => true]);
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'acting.organization', 'permission:probe.read'])->get('/api/_p/staff-probe', fn () => ['ok' => true]);
-        Route::middleware(['api', 'auth:sanctum', 'token.audience:customer_app', 'account.active', 'acting.organization'])->get('/api/_p/customer', fn () => ['ok' => true]);
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:driver_app', 'account.active', 'rls.session', 'acting.organization', 'permission:probe.read'])->get('/api/_p/driver-items', fn () => ['ok' => true]);
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'rls.session', 'acting.organization', 'permission:organizations.organization.read'])->get('/api/_p/staff-orgs', fn () => ['ok' => true]);
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'rls.session', 'acting.organization', 'permission:probe.read'])->get('/api/_p/staff-probe', fn () => ['ok' => true]);
+        foreach (['customer_app' => 'customer', 'staff_dashboard' => 'staff', 'transport_portal' => 'transport'] as $audience => $name) {
+            Route::middleware(['api', 'auth:sanctum', 'token.audience:'.$audience, 'account.active', 'rls.session', 'acting.organization'])
+                ->get('/api/_p/rls-settings-'.$name, fn () => [
+                    'settings' => (array) \Illuminate\Support\Facades\DB::selectOne(
+                        "select current_setting('app.current_user', true) as current_user_id, current_setting('app.current_org', true) as current_org, current_setting('app.audience', true) as audience, current_setting('app.platform_access', true) as platform_access, current_setting('app.subject_user', true) as subject_user"
+                    ),
+                    'level' => \Illuminate\Support\Facades\DB::transactionLevel(),
+                ]);
+        }
+        Route::middleware(['api', 'auth:sanctum', 'token.audience:customer_app', 'account.active', 'rls.session', 'acting.organization'])->get('/api/_p/customer', fn () => ['ok' => true]);
     }
 
     /** Real OTP login for an audience; returns the plain token. */
     protected function loginAs(User $user, string $audience): string
     {
+        if ($audience === 'staff_dashboard') {
+            // Staff always complete a second factor (D-06): drive the real flow with the fake verifier.
+            $this->bindFakeVerifier();
+            [$id, $proof] = $this->startStaffLogin($user);
+
+            return (string) $this->postJson('/api/v1/auth/second-factor/verify', ['auth_challenge_id' => $id, 'proof' => $proof])->assertOk()->json('data.token');
+        }
+
         $code = $this->requestCode($user->phone, $audience);
 
         return (string) $this->verifyCode($user->phone, $code, $audience)->assertOk()->json('data.token');

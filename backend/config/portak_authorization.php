@@ -13,7 +13,10 @@ $all = [
     'users.user.read', 'users.user.create', 'users.user.suspend', 'roles.role.read', 'roles.permission.read',
 ];
 
+// `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
+// whose permissions the granter lacks. Without an acting organisation they do nothing for staff (the /org routes 403).
 $admin = array_values(array_diff($all, ['organizations.platform_membership.grant', 'organizations.platform_membership.revoke']));
+$admin = array_merge($admin, ['org.member.read', 'org.member.manage']);
 
 return [
     // key => [scope, organization_type]
@@ -36,7 +39,8 @@ return [
     ],
 
     // Every 02B permission is protected: none may ever be attached to an organisation-scope role.
-    'permissions' => array_fill_keys($all, true),
+    // Step 03 adds the first two NON-protected permissions: organisation owners manage their OWN existing members.
+    'permissions' => array_fill_keys($all, true) + ['org.member.read' => false, 'org.member.manage' => false],
 
     'role_permissions' => [
         'super_admin' => $all,
@@ -44,6 +48,10 @@ return [
         'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read'],
         'finance' => ['organizations.organization.read', 'users.user.read'],
         'support' => ['organizations.organization.read', 'users.user.read'],
+        // Organisation owners (D3-08) manage the existing members of their own organisation.
+        'transport_owner' => ['org.member.read', 'org.member.manage'],
+        'china_partner_admin' => ['org.member.read', 'org.member.manage'],
+        'customs_broker' => ['org.member.read', 'org.member.manage'],
     ],
 
     'audience_roles' => [
@@ -54,6 +62,14 @@ return [
         'transport_portal' => ['transport_owner', 'transport_dispatcher', 'transport_accountant'],
         'china_partner_portal' => ['china_partner_admin', 'china_partner_staff'],
         'storage_partner_portal' => [], // O34: no roles defined
+    ],
+
+    // D3-08: the owner role of each organisation type. The last ACTIVE holder in an organisation can never be
+    // suspended or revoked (change role, grant another owner first, or suspend the organisation instead).
+    'organization_owner_roles' => [
+        'transport_company' => 'transport_owner',
+        'china_partner' => 'china_partner_admin',
+        'customs_office' => 'customs_broker',
     ],
 
     // Audiences whose requests act inside ONE organisation (token.acting_organization_id applies).

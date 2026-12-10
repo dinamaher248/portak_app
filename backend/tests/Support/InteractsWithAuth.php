@@ -28,6 +28,10 @@ trait InteractsWithAuth
 
     protected function setUpAuth(): void
     {
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'pgsql' && app(\App\Support\Database\DatabaseRoleInspector::class)->isSubjectToRls() === true) {
+            $this->fail('The test database user is subject to row-level security. Run the suite as a superuser or as a role with BYPASSRLS (portak_owner), never as portak_app: see docs/08-postgres-roles-and-rls.md.');
+        }
+
         // Truncation-based tests wipe the seeded catalogue; syncing is idempotent.
         app(RoleCatalogSynchronizer::class)->sync();
 
