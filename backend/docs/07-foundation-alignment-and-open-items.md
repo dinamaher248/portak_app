@@ -111,3 +111,9 @@ D3-01 A RLS mechanism + coverage guard + first real table · D3-02 A one transac
 - Implemented S0–S5 plus docs/08; nothing pushed or merged. Deviation from the plan text: deliberate refusals (4xx) COMMIT the request transaction (they may persist cleanup such as clearing an invalid acting-organization); unexpected errors and 5xx ROLL BACK.
 - The owner guard binds actor-driven changes and user suspension; internal no-actor callers (console, reconcilers) are exempt, while the `super_admin` guard stays universal.
 - Still OPEN: O4, O17, O34, O38, O47, O48.
+
+### Step 03 closure (2026-12-10)
+- Closed by the project owner after local verification on PostgreSQL 16 (`portak_backend`): 283 tests passed twice on the same database (2176 / 2177 assertions, 0 failed, 0 risky); `migrate:fresh` → `rollback` → `migrate` and `route:cache` passed; the provisioning script was re-run after migrating; merged to `main`.
+- Defects found by that run and fixed before closure: the last-owner and last-`super_admin` guards counted memberships of suspended users (two owners suspending each other concurrently could leave none; the set is now locked first and active users are counted in a second statement); `admin` now holds `org.member.*` so the grant ceiling allows granting owner roles; several test-harness corrections.
+- Carried forward: the interim `AuditRecorder` / `AuthEventRecorder` still write to the log until Step 04; queue workers have no RLS context mechanism yet (needed before any queued job touches a tenant table); invitations still wait for O47 and O38.
+- Still OPEN: O4, O17, O34, O38, O47, O48.

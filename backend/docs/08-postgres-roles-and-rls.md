@@ -1,6 +1,6 @@
 # 08 – PostgreSQL roles and row-level security (Step 03)
 
-Status: implemented on branch `feature/step-03-rls-tenancy` (decisions D3-01…D3-08, see doc 07). RLS is a **second wall**
+Status: **closed** (Step 03, 2026-12-10; decisions D3-01…D3-08, see doc 07). RLS is a **second wall**
 behind the application checks (`ActingContext`, `OrganizationScoped`, policies): if application code forgets a filter, the
 database still refuses to return or change another tenant's rows.
 
