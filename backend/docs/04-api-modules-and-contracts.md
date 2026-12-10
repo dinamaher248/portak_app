@@ -257,5 +257,8 @@ Middleware order: `auth:sanctum` → `token.audience[:key]` → `account.active`
 | `GET/POST /admin/organizations/{id}/memberships`, `POST /admin/memberships`, `POST /admin/memberships/{id}/suspend\|reactivate`, `DELETE /admin/memberships/{id}` | grant/revoke; 409 `membership_exists`, `last_super_admin`, `already_revoked`; 403 `permission_not_grantable` |
 | `GET/POST /admin/users`, `GET /admin/users/{id}`, `POST /admin/users/{id}/suspend\|reactivate` | staff-created account shells (no self-registration, O47) |
 | `GET /admin/roles`, `GET /admin/permissions` | read-only |
+| `GET /org/members` (`org.member.read`); `POST /org/members/{id}/suspend\|reactivate`, `DELETE /org/members/{id}`, `PUT /org/members/{id}/role` `{role_key}` (`org.member.manage`) | Step 03: organisation-side management of EXISTING members, scoped to the acting organisation (foreign id → 404); no invitations (O47/O38). Chain: `auth:sanctum`, `token.audience`, `account.active`, `rls.session`, `acting.organization`, `permission` |
+
+Step 03 error codes: `membership_not_found` (404), `last_organization_owner` (409), `membership_not_active` (409), `organization_context_required` (403).
 
 New error codes: `acting_organization_required`, `acting_organization_invalid`, `acting_organization_not_applicable`, `permission_denied`, `permission_not_grantable`, `membership_exists`, `last_super_admin`, `invalid_status_transition`, `already_revoked`, `account_suspended`. Console: `portak:bootstrap-super-admin {phone}`, `portak:sync-roles`.

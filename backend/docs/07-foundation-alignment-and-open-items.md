@@ -106,3 +106,8 @@ D-01 scope A (02B includes organisations, memberships, roles/permissions, acting
 
 ## Step 03 decisions (approved by the project owner, 2026-12-09)
 D3-01 A RLS mechanism + coverage guard + first real table · D3-02 A one transaction per authenticated request with transaction-local `set_config(…, true)` (session-level settings leak across requests on a reused connection) · D3-03 A separate `portak_owner` (owns objects, runs migrations/console, `BYPASSRLS`) and `portak_app` (runtime, `NOBYPASSRLS`, non-owner) + `FORCE ROW LEVEL SECURITY` · D3-04 A `platform_access` comes only from a live platform-scope membership on the `staff_dashboard` audience · D3-05 A the toolkit supports user-owned (`owner_user_id`) rows from now on · D3-06 A organisation-side management of EXISTING members only; invitations stay deferred until O47 and O38 are decided · D3-07 A first real RLS table is `organization_memberships` · D3-08 A the last active holder of an organisation's owner role cannot be suspended or revoked; owner role per type: `transport_company` → `transport_owner`, `china_partner` → `china_partner_admin`, `customs_office` → `customs_broker`. Still OPEN and not decided: O4, O17, O34, O38, O47, O48.
+
+### Step 03 implementation notes (for review)
+- Implemented S0–S5 plus docs/08; nothing pushed or merged. Deviation from the plan text: deliberate refusals (4xx) COMMIT the request transaction (they may persist cleanup such as clearing an invalid acting-organization); unexpected errors and 5xx ROLL BACK.
+- The owner guard binds actor-driven changes and user suspension; internal no-actor callers (console, reconcilers) are exempt, while the `super_admin` guard stays universal.
+- Still OPEN: O4, O17, O34, O38, O47, O48.
