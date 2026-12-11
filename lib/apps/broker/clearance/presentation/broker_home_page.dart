@@ -1,36 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/app/app_config.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/layout.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/auth/auth.dart';
-import '../domain/clearance.dart';
 import 'clearance_cubit.dart';
-import 'clearance_detail_page.dart';
 import 'clearance_labels.dart';
 
-/// Signed-in home of the broker build: the clearance requests.
+/// Home tab of the broker build: the clearance requests. The
+/// [ClearanceCubit] comes from above (the broker routes), so the list and the
+/// detail screen share it.
 class BrokerHomePage extends StatelessWidget {
   const BrokerHomePage({
     super.key,
     required this.config,
     required this.session,
-    required this.repository,
   });
 
   final AppConfig config;
   final AuthSession session;
-  final ClearanceRepository repository;
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ClearanceCubit(repository)..load(),
-      child: _BrokerView(session: session),
-    );
-  }
+  Widget build(BuildContext context) => _BrokerView(session: session);
 }
 
 class _BrokerView extends StatelessWidget {
@@ -82,14 +76,7 @@ class _BrokerView extends StatelessWidget {
                       ),
                       isThreeLine: true,
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<ClearanceCubit>(),
-                            child: ClearanceDetailPage(caseId: c.id),
-                          ),
-                        ),
-                      ),
+                      onTap: () => context.push('/clearance/${c.id}'),
                     ),
                   ),
                 const SizedBox(height: AppSpacing.sm),

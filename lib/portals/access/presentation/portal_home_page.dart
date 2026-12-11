@@ -8,6 +8,7 @@ import '../../../core/layout/layout.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/portal_access_grant.dart';
+import '../domain/portal_id.dart';
 import '../domain/portal_access_repository.dart';
 import 'portal_access_cubit.dart';
 import 'portal_module_router.dart';
@@ -25,6 +26,7 @@ class PortalHomePage extends StatelessWidget {
     this.actions = const [],
     this.showDemoNote = DemoMode.enabled,
     this.moduleBuilder,
+    this.onOpen,
   });
 
   final PortalAccessRepository repository;
@@ -41,6 +43,10 @@ class PortalHomePage extends StatelessWidget {
   /// portal shell passes one that shares its mock repositories.
   final PortalModuleBuilder? moduleBuilder;
 
+  /// Opens a portal by its address (the routed build). Without it a portal
+  /// opens with a plain push of [moduleBuilder]'s screen.
+  final ValueChanged<PortalId>? onOpen;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -51,6 +57,7 @@ class PortalHomePage extends StatelessWidget {
           actions: actions,
           showDemoNote: showDemoNote,
           moduleBuilder: moduleBuilder ?? ((portal, _) => moduleFor(portal)),
+          onOpen: onOpen,
         ),
       ),
     );
@@ -62,11 +69,13 @@ class _PortalHomeBody extends StatelessWidget {
     required this.actions,
     required this.showDemoNote,
     required this.moduleBuilder,
+    required this.onOpen,
   });
 
   final List<Widget> actions;
   final bool showDemoNote;
   final PortalModuleBuilder moduleBuilder;
+  final ValueChanged<PortalId>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +133,11 @@ class _PortalHomeBody extends StatelessWidget {
                         padding: const EdgeInsets.only(
                           bottom: AppSpacing.betweenCards,
                         ),
-                        child: _PortalTile(grant: grant, moduleBuilder: moduleBuilder),
+                        child: _PortalTile(
+                          grant: grant,
+                          moduleBuilder: moduleBuilder,
+                          onOpen: onOpen,
+                        ),
                       ),
                   ],
                 );
@@ -137,10 +150,15 @@ class _PortalHomeBody extends StatelessWidget {
 }
 
 class _PortalTile extends StatelessWidget {
-  const _PortalTile({required this.grant, required this.moduleBuilder});
+  const _PortalTile({
+    required this.grant,
+    required this.moduleBuilder,
+    required this.onOpen,
+  });
 
   final PortalAccessGrant grant;
   final PortalModuleBuilder moduleBuilder;
+  final ValueChanged<PortalId>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -150,11 +168,18 @@ class _PortalTile extends StatelessWidget {
     );
     return AppCard(
       key: Key('portal_tile_${grant.portal.name}'),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => moduleBuilder(grant.portal, grant.granteeId),
-        ),
-      ),
+      onTap: () {
+        final open = onOpen;
+        if (open != null) {
+          open(grant.portal);
+          return;
+        }
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => moduleBuilder(grant.portal, grant.granteeId),
+          ),
+        );
+      },
       child: Row(
         children: [
           const Icon(Icons.dashboard_customize_outlined),

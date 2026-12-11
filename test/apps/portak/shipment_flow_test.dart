@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portak_app/apps/portak/portak_config.dart';
-import 'package:portak_app/apps/portak/portak_shell.dart';
+import 'package:portak_app/apps/portak/portak_routes.dart';
 import 'package:portak_app/core/app/app.dart';
 import 'package:portak_app/core/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,7 +41,7 @@ void main() {
         config: portakConfig,
         preferences: preferences,
         splashDuration: Duration.zero,
-        home: const PortakShell(),
+        routes: portakRoutes(),
       ),
     );
     await tester.pumpAndSettle();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/app/app_config.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -9,17 +10,10 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../../shared/auth/auth.dart';
 import '../domain/shipment_repository.dart';
 import '../domain/shipment_request.dart';
-import '../../tracking/domain/tracking.dart';
-import '../../tracking/presentation/shipments_page.dart';
-import '../../account/domain/account.dart';
-import '../../account/presentation/account_pages.dart';
-import '../../wallet/domain/wallet.dart';
-import '../../wallet/presentation/wallet_page.dart';
 import 'shipment_labels.dart';
-import 'shipment_request_page.dart';
 
-/// Signed-in home of the Portak build for now: start a request, continue or
-/// delete a draft, sign out. Tracking and the rest come in later stages.
+/// Home tab of the Portak build: start a request, continue or delete a
+/// draft, sign out. Tracking, wallet and account are their own tabs.
 class PortakHomePage extends StatefulWidget {
   const PortakHomePage({
     super.key,
@@ -27,18 +21,12 @@ class PortakHomePage extends StatefulWidget {
     required this.session,
     required this.repository,
     required this.picker,
-    required this.tracking,
-    required this.wallet,
-    required this.account,
   });
 
   final AppConfig config;
   final AuthSession session;
   final ShipmentRepository repository;
   final DocumentPicker picker;
-  final TrackingRepository tracking;
-  final WalletRepository wallet;
-  final AccountRepository account;
 
   @override
   State<PortakHomePage> createState() => _PortakHomePageState();
@@ -59,15 +47,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
   }
 
   Future<void> _open([ShipmentRequest? draft]) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => ShipmentRequestPage(
-          repository: widget.repository,
-          picker: widget.picker,
-          draft: draft,
-        ),
-      ),
-    );
+    await context.push<void>('/request', extra: draft);
     if (mounted) await _load();
   }
 
@@ -104,55 +84,6 @@ class _PortakHomePageState extends State<PortakHomePage> {
                 key: const Key('ship_new'),
                 label: l10n.shipNew,
                 onPressed: _open,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton(
-                key: const Key('nav_tracking'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(AppSizes.button),
-                ),
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => ShipmentsPage(
-                      tracking: widget.tracking,
-                      wallet: widget.wallet,
-                    ),
-                  ),
-                ),
-                child: Text(l10n.navTracking),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton(
-                key: const Key('nav_wallet'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(AppSizes.button),
-                ),
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => WalletPage(wallet: widget.wallet),
-                  ),
-                ),
-                child: Text(l10n.navWallet),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton(
-                key: const Key('nav_account'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(AppSizes.button),
-                ),
-                onPressed: () {
-                  final auth = context.read<AuthCubit>();
-                  Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => AccountPage(
-                        session: widget.session,
-                        repository: widget.account,
-                        onSignOut: auth.signOut,
-                      ),
-                    ),
-                  );
-                },
-                child: Text(l10n.accNav),
               ),
               const SizedBox(height: AppSpacing.section),
               Text(l10n.shipDrafts, style: AppTextStyles.sectionTitle),

@@ -18,18 +18,29 @@ const bool _showGallery =
     DemoMode.enabled && bool.fromEnvironment('PORTAK_GALLERY');
 
 /// Shared MaterialApp for every build: theme, language, RTL, title, routing
-/// and the temporary splash. [home] is the only route for now.
+/// and the temporary splash.
 class AppRoot extends StatefulWidget {
   const AppRoot({
     super.key,
     required this.config,
-    required this.home,
+    this.home,
+    this.routes,
+    this.initialLocation,
     required this.preferences,
     this.splashDuration = const Duration(milliseconds: 1200),
-  });
+  }) : assert((home == null) != (routes == null),
+            'Give home or routes, not both');
 
   final AppConfig config;
-  final Widget home;
+
+  /// A single screen, for a build without routes.
+  final Widget? home;
+
+  /// The build's routes; see [createAppRouter].
+  final List<RouteBase>? routes;
+
+  /// Where to start; the default is the first screen. For tests.
+  final String? initialLocation;
   final SharedPreferences preferences;
 
   /// How long the temporary splash shows. Zero skips it.
@@ -42,9 +53,13 @@ class AppRoot extends StatefulWidget {
 class _AppRootState extends State<AppRoot> {
   // Created once: rebuilding the router on a language change would reset
   // the current page.
-  late final GoRouter _router = createAppRouter(
-    home: _showGallery ? const ComponentGallery() : widget.home,
-  );
+  late final GoRouter _router = _showGallery
+      ? createAppRouter(home: const ComponentGallery())
+      : createAppRouter(
+          home: widget.home,
+          routes: widget.routes,
+          initialLocation: widget.initialLocation,
+        );
 
   @override
   void dispose() {

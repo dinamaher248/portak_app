@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portak_app/apps/portak/portak_config.dart';
-import 'package:portak_app/apps/portak/portak_shell.dart';
+import 'package:portak_app/apps/portak/portak_routes.dart';
 import 'package:portak_app/core/app/app.dart';
 import 'package:portak_app/core/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +33,7 @@ Future<void> _pumpSignedIn(WidgetTester tester) async {
       config: portakConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const PortakShell(),
+      routes: portakRoutes(),
     ),
   );
   await tester.pumpAndSettle();
@@ -45,7 +45,7 @@ String _balanceText(WidgetTester tester) =>
 void main() {
   testWidgets('the list shows the three sample shipments', (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     for (final id in ['ship-1001', 'ship-1002', 'ship-1003']) {
       expect(find.byKey(Key('track_item_$id')), findsOneWidget);
     }
@@ -53,7 +53,7 @@ void main() {
 
   testWidgets('a shipment shows its stages and quote total', (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     await _tap(tester, 'track_item_ship-1001');
     expect(find.byKey(const Key('event_inTransit')), findsOneWidget);
     expect(find.byKey(const Key('event_delivered')), findsNothing);
@@ -62,7 +62,7 @@ void main() {
 
   testWidgets('cancelling the approval takes nothing', (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     await _tap(tester, 'track_item_ship-1001');
     await _tap(tester, 'pay_from_wallet');
     expect(find.byKey(const Key('pay_dialog')), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
   testWidgets('approving pays once and the wallet shows the deduction',
       (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     await _tap(tester, 'track_item_ship-1001');
     await _tap(tester, 'pay_from_wallet');
     expect(
@@ -87,11 +87,7 @@ void main() {
     expect(find.byKey(const Key('pay_paid')), findsOneWidget);
     expect(find.byKey(const Key('pay_from_wallet')), findsNothing);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    await _tap(tester, 'nav_wallet');
+    await _tap(tester, 'tab_wallet');
     expect(_balanceText(tester), '180.00 USD');
     expect(find.byKey(const Key('wallet_txn_txn-1')), findsOneWidget);
   });
@@ -99,7 +95,7 @@ void main() {
   testWidgets('accept a quote, then too little balance deducts nothing',
       (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     await _tap(tester, 'track_item_ship-1002');
     expect(find.byKey(const Key('pay_from_wallet')), findsNothing);
     await _tap(tester, 'quote_accept');
@@ -109,18 +105,14 @@ void main() {
     expect(find.text(_l10n(tester).payErrInsufficient), findsOneWidget);
     expect(find.byKey(const Key('pay_paid')), findsNothing);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    await _tap(tester, 'nav_wallet');
+    await _tap(tester, 'tab_wallet');
     expect(_balanceText(tester), '500.00 USD');
     expect(find.byKey(const Key('wallet_empty')), findsOneWidget);
   });
 
   testWidgets('a declined quote cannot be paid', (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     await _tap(tester, 'track_item_ship-1002');
     await _tap(tester, 'quote_decline');
     expect(find.text(_l10n(tester).quoteDeclined), findsOneWidget);
@@ -129,7 +121,7 @@ void main() {
 
   testWidgets('a paid shipment shows paid and no pay button', (tester) async {
     await _pumpSignedIn(tester);
-    await _tap(tester, 'nav_tracking');
+    await _tap(tester, 'tab_tracking');
     await _tap(tester, 'track_item_ship-1003');
     expect(find.byKey(const Key('pay_paid')), findsOneWidget);
     expect(find.byKey(const Key('pay_from_wallet')), findsNothing);

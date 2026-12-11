@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/l10n/locale_cubit.dart';
@@ -38,26 +39,16 @@ Widget _page(String key, String title, List<Widget> children) {
 
 /// Menu: profile, settings, support, documents.
 class AccountPage extends StatelessWidget {
-  const AccountPage({
-    super.key,
-    required this.session,
-    required this.repository,
-    required this.onSignOut,
-  });
+  const AccountPage({super.key});
 
-  final AuthSession session;
-  final AccountRepository repository;
-  final VoidCallback onSignOut;
-
-  Widget _tile(BuildContext context, String key, String label, Widget page) {
+  Widget _tile(BuildContext context, String key, String label, String path) {
     return Card(
       child: ListTile(
         key: Key(key),
         minTileHeight: AppSizes.input,
         title: Text(label),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context)
-            .push<void>(MaterialPageRoute(builder: (_) => page)),
+        onTap: () => context.push(path),
       ),
     );
   }
@@ -66,14 +57,10 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _page('account_page', l10n.accTitle, [
-      _tile(context, 'acc_profile', l10n.accProfile,
-          ProfilePage(session: session)),
-      _tile(context, 'acc_settings', l10n.accSettings,
-          SettingsPage(onSignOut: onSignOut)),
-      _tile(context, 'acc_support', l10n.accSupport,
-          SupportPage(repository: repository)),
-      _tile(context, 'acc_documents', l10n.accDocuments,
-          DocumentsPage(repository: repository)),
+      _tile(context, 'acc_profile', l10n.accProfile, '/account/profile'),
+      _tile(context, 'acc_settings', l10n.accSettings, '/account/settings'),
+      _tile(context, 'acc_support', l10n.accSupport, '/account/support'),
+      _tile(context, 'acc_documents', l10n.accDocuments, '/account/documents'),
     ]);
   }
 }
@@ -147,7 +134,8 @@ class SettingsPage extends StatelessWidget {
           minimumSize: const Size.fromHeight(AppSizes.button),
         ),
         onPressed: () {
-          Navigator.of(context).popUntil((r) => r.isFirst);
+          // Back to the first screen, so the next sign-in starts fresh.
+          context.go('/');
           onSignOut();
         },
         child: Text(l10n.accSignOut),
