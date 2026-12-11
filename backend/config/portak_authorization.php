@@ -11,6 +11,8 @@ $all = [
     'organizations.organization.suspend', 'organizations.membership.read', 'organizations.membership.grant',
     'organizations.membership.revoke', 'organizations.platform_membership.grant', 'organizations.platform_membership.revoke',
     'users.user.read', 'users.user.create', 'users.user.suspend', 'roles.role.read', 'roles.permission.read',
+    // Step 04, D4-03: the audit trail is readable by platform staff holding this permission only.
+    'audit.read',
 ];
 
 // `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
