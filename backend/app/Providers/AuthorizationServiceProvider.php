@@ -8,7 +8,7 @@ use App\Modules\Roles\Authorization\ActingContextHolder;
 use App\Modules\Roles\Console\SyncRolesCommand;
 use App\Modules\Users\Console\BootstrapSuperAdminCommand;
 use App\Support\Audit\AuditRecorder;
-use App\Support\Audit\LogAuditRecorder;
+use App\Support\Audit\DbAuditRecorder;
 use App\Support\Database\RlsSession;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,7 +19,7 @@ class AuthorizationServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ActingContextHolder::class);
         $this->app->singleton(RlsSession::class);
-        $this->app->singleton(AuditRecorder::class, LogAuditRecorder::class);
+        $this->app->singleton(AuditRecorder::class, DbAuditRecorder::class);
     }
 
     public function boot(): void

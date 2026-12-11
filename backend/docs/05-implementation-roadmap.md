@@ -13,7 +13,7 @@ Scope anchor (CONFIRMED): three Import entry paths – **New Importer** (needs t
 | 02 | Authentication (phone + OTP, Sanctum tokens, staff second-factor hook – method OPEN), acting-organisation context, rate limits; split 02A / 02B | **Not started** – after approval |
 | 02B | Organizations, memberships, roles/permissions, acting-organisation context, authorization framework, tenant-isolation harness, staff administration (**approved D-01: moved here from Step 03**) | **Closed** (PostgreSQL: 220 tests / 1766 assertions twice on the same DB; migration round trip; `route:cache`). Includes email + OTP as an alternative login identifier |
 | 03 | PostgreSQL RLS (R5): DB roles (`portak_owner` / `portak_app`), per-request transaction + `set_config(…, true)` context bridge, `TenantRls` policy toolkit + coverage guard, RLS on `organization_memberships`, organisation-side management of existing members + last-owner guard. **Invitations deferred (O47, O38)** | **Closed** by the project owner on 2026-12-10 (PostgreSQL 283 tests, run twice; migration round trip and `route:cache` OK; merged to `main`; see docs 07/08) |
-| 04 | Audit (append-only), Storage (private, signed URLs), Notifications skeleton, Countries/Currencies seed (Sudan/SDG) | **Plan under review** (decisions D4-01…D4-10 pending); no code until approved |
+| 04 | Audit (append-only), Storage (private, signed URLs), Notifications skeleton, Countries/Currencies seed (Sudan/SDG) | In progress (branch `feature/step-04-audit-files-notifications`; decisions D4-01…D4-10 approved 2026-12-11; patches 0030+) |
 
 ## Phase 2 – Dynamic Form Engine & service catalogue
 1. `services` with `kind` (request types and fulfilment services), country availability and `service_entry_paths`.

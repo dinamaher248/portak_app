@@ -8,7 +8,7 @@ use App\Modules\Auth\Contracts\AuthEventRecorder;
 use App\Modules\Auth\Contracts\EmailOtpSender;
 use App\Modules\Auth\Contracts\OtpSender;
 use App\Modules\Auth\Services\NullEmailOtpSender;
-use App\Modules\Auth\Services\LogAuthEventRecorder;
+use App\Modules\Auth\Services\DbAuthEventRecorder;
 use App\Modules\Auth\Services\NullOtpSender;
 use App\Modules\Auth\Services\OtpCodeGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -38,7 +38,7 @@ class AuthServiceProvider extends ServiceProvider
             default => throw new InvalidArgumentException('Unsupported email OTP sender. No mail provider has been chosen yet.'),
         });
 
-        $this->app->bind(AuthEventRecorder::class, LogAuthEventRecorder::class);
+        $this->app->bind(AuthEventRecorder::class, DbAuthEventRecorder::class);
     }
 
     public function boot(): void

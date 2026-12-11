@@ -72,6 +72,19 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO portak_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE portak_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO portak_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE portak_owner IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO portak_app;
 
+-- Append-only and reference tables: the runtime role keeps only what it needs (re-applied after the blanket grant above).
+DO $$ BEGIN
+  IF to_regclass('public.audit_logs') IS NOT NULL THEN
+    EXECUTE 'REVOKE UPDATE, DELETE, TRUNCATE ON public.audit_logs FROM portak_app';
+  END IF;
+  IF to_regclass('public.countries') IS NOT NULL THEN
+    EXECUTE 'REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.countries FROM portak_app';
+  END IF;
+  IF to_regclass('public.currencies') IS NOT NULL THEN
+    EXECUTE 'REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.currencies FROM portak_app';
+  END IF;
+END $$;
+
 -- The runtime never needs the migration ledger.
 DO $$ BEGIN
   IF to_regclass('public.migrations') IS NOT NULL THEN

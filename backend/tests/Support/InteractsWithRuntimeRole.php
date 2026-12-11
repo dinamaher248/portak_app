@@ -73,14 +73,27 @@ trait InteractsWithRuntimeRole
         }
 
         $tables = DB::select("select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname <> 'migrations'");
+        // Append-only and reference tables: the runtime role gets only what production gives it.
+        $restricted = ['audit_logs' => ['SELECT', 'INSERT'], 'countries' => ['SELECT'], 'currencies' => ['SELECT']];
+
         foreach ($tables as $table) {
             $quoted = '"'.str_replace('"', '""', (string) $table->name).'"';
-            $has = DB::selectOne("select (has_table_privilege(?, ?, 'SELECT') and has_table_privilege(?, ?, 'INSERT') and has_table_privilege(?, ?, 'UPDATE') and has_table_privilege(?, ?, 'DELETE')) as ok", [$role, 'public.'.$quoted, $role, 'public.'.$quoted, $role, 'public.'.$quoted, $role, 'public.'.$quoted]);
-            if ($has !== null && $has->ok) {
+            $privileges = $restricted[(string) $table->name] ?? ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+
+            $missing = false;
+            foreach ($privileges as $privilege) {
+                $has = DB::selectOne('select has_table_privilege(?, ?, ?) as ok', [$role, 'public.'.$quoted, $privilege]);
+                if ($has === null || ! $has->ok) {
+                    $missing = true;
+                    break;
+                }
+            }
+            if (! $missing) {
                 continue;
             }
+
             try {
-                DB::transaction(fn () => DB::unprepared('GRANT SELECT, INSERT, UPDATE, DELETE ON public.'.$quoted.' TO "'.$role.'"'));
+                DB::transaction(fn () => DB::unprepared('GRANT '.implode(', ', $privileges).' ON public.'.$quoted.' TO "'.$role.'"'));
             } catch (Throwable) {
                 // not grantable by this user
             }
