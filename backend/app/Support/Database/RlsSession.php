@@ -78,14 +78,53 @@ final class RlsSession
             return;
         }
 
-        $platform = $context->audience === Audience::StaffDashboard
-            && $context->memberships->contains(fn ($m): bool => $m->scope === 'platform');
+        $platform = self::hasPlatformAccess($context);
 
         $this->set([
             'app.current_org' => $context->organization === null ? '' : (string) $context->organization->getKey(),
             'app.audience' => $context->audience->value,
             'app.platform_access' => $platform ? 'on' : 'off',
         ]);
+    }
+
+    /** Live platform authority: a platform-scope membership on the staff_dashboard audience. */
+    public static function hasPlatformAccess(ActingContext $context): bool
+    {
+        return $context->audience === Audience::StaffDashboard
+            && $context->memberships->contains(fn ($m): bool => $m->scope === 'platform');
+    }
+
+    /**
+     * Runs $callback in its own transaction with an explicit context. ONLY for the few endpoints that are authorised by a
+     * server-signed capability instead of a bearer token (signed file downloads): the values come from a URL whose
+     * signature the server just verified, never from unsigned input. Skipped on non-PostgreSQL drivers.
+     */
+    public function withContext(int $userId, ?int $organizationId, bool $platform, callable $callback): mixed
+    {
+        if (! $this->enabled() || $this->isOpen()) {
+            return $callback();
+        }
+
+        $outermost = DB::transactionLevel() === 0;
+
+        return DB::transaction(function () use ($userId, $organizationId, $platform, $callback, $outermost): mixed {
+            $this->set([
+                'app.current_user' => (string) $userId,
+                'app.current_org' => $organizationId === null ? '' : (string) $organizationId,
+                'app.audience' => '',
+                'app.platform_access' => $platform ? 'on' : 'off',
+                'app.subject_user' => '',
+            ]);
+
+            try {
+                return $callback();
+            } finally {
+                // Inside an outer transaction (tests, nested use) COMMIT does not clear the settings: clear them here.
+                if (! $outermost) {
+                    $this->set(['app.current_user' => '', 'app.current_org' => '', 'app.audience' => '', 'app.platform_access' => 'off', 'app.subject_user' => '']);
+                }
+            }
+        });
     }
 
     /**

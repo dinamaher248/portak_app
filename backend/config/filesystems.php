@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // Step 04 (D4-05): private file storage. Never served, never linked. Switch to an S3-compatible disk by
+        // pointing PORTAK_FILES_DISK at another disk once the provider is decided (O49).
+        'portak_files' => [
+            'driver' => 'local',
+            'root' => storage_path('app/portak-files'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

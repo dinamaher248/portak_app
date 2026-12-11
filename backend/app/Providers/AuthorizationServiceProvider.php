@@ -20,6 +20,7 @@ class AuthorizationServiceProvider extends ServiceProvider
         $this->app->singleton(ActingContextHolder::class);
         $this->app->singleton(RlsSession::class);
         $this->app->singleton(AuditRecorder::class, DbAuditRecorder::class);
+        $this->app->bind(\App\Modules\Storage\Contracts\FileScanner::class, \App\Modules\Storage\Services\NullFileScanner::class);
     }
 
     public function boot(): void
