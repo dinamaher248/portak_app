@@ -83,6 +83,8 @@ void main() {
       expect(find.byKey(const Key('driver_dialog')), findsOneWidget);
       // Only this company's own drivers are listed.
       expect(find.byKey(const Key('driver_demo-driver')), findsNothing);
+      // Fails here, not later, if the dialog opened with no options.
+      expect(find.byType(SimpleDialogOption), findsWidgets);
       await _tap(tester, 'driver_demo-company-driver');
       expect(find.byKey(const Key('task_task-4')), findsNothing);
       await _tap(tester, 'company_tab_active');
@@ -103,6 +105,7 @@ void main() {
       expect(find.byKey(const Key('task_task-1')), findsOneWidget);
       await _tap(tester, 'offer_task-1');
       expect(find.byKey(const Key('party_demo-company-driver')), findsNothing);
+      expect(find.byType(SimpleDialogOption), findsWidgets);
       await _tap(tester, 'party_demo-transport');
       expect(find.byKey(const Key('task_task-1')), findsNothing);
       await _tap(tester, 'office_tab_all');
