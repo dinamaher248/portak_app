@@ -65,6 +65,25 @@ so `ios/` is untouched. Values to use when it is done on a Mac:
 Run with `flutter run --flavor <scheme> -t <entry point>`. Each scheme needs
 its own AppIcon set built from `design/app_icons/`.
 
+## Before a release: checklist
+
+Nothing below has been run by Claude, whose workspace has no Flutter SDK. Run
+each line on a machine that has the SDK and tick it.
+
+- [ ] `flutter pub get`, `flutter gen-l10n`, `flutter analyze` (0 issues), `flutter test`
+- [ ] `flutter build apk --release --flavor portak  -t lib/main_portak.dart`
+- [ ] `flutter build apk --release --flavor drivers -t lib/main_drivers.dart`
+- [ ] `flutter build apk --release --flavor broker  -t lib/main_broker.dart`
+- [ ] `tool/build_web.sh portak`, `drivers`, `broker`, `portal` (Windows: `tool\build_web.ps1`)
+- [ ] Open each web output, load a deep link (for example `/tracking`) and refresh: the page stays
+- [ ] Each Android flavor shows its own name and icon; the app opens on its sign-in screen
+- [ ] A release build, started without `PORTAK_DEMO`, shows no demo accounts or demo note
+- [ ] iOS: do the schemes below on a Mac, then `flutter build ios --flavor <scheme> -t <entry point>`
+
+There is no `lib/main.dart`. Any build or run without `-t` fails, including
+running the iOS app from Xcode, whose scheme still points at the default
+target. The Xcode fix is part of the iOS scheme work below.
+
 ## Not covered here
 
 Native launch (splash) images per app, release keystores, store listings and
