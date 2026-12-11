@@ -30,16 +30,10 @@ android {
 
     // One flavor per build. Run with, for example:
     //   flutter run --flavor drivers -t lib/main_drivers.dart
-    // `legacy` keeps the old application ID and lib/main.dart so existing
-    // installs and the old screens still build. The other IDs are working
-    // values, to be confirmed before publishing (docs/build_targets.md).
+    // The IDs are working values, to be confirmed before publishing
+    // (docs/build_targets.md).
     flavorDimensions += "app"
     productFlavors {
-        create("legacy") {
-            dimension = "app"
-            applicationId = "com.example.portak_app"
-            resValue("string", "app_name", "portak")
-        }
         create("portak") {
             dimension = "app"
             applicationId = "com.portak.app"

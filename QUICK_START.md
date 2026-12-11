@@ -220,7 +220,7 @@ flutter run -d chrome
 ## 🎓 خطوات التطوير (Development Steps):
 
 ### **1. استكشاف الكود:**
-- افتح `lib/main.dart` لفهم نقطة الدخول
+- افتح `lib/main_portak.dart` (وبقية ملفات `lib/main_*.dart`) لفهم نقطة الدخول
 - اقرأ `lib/config/theme.dart` لفهم الألوان
 - استكشف `lib/screens/` لرؤية الشاشات
 
