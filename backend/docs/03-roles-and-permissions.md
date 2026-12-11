@@ -77,6 +77,8 @@ Legend: **C**reate, **R**ead, **U**pdate, **D**elete/deactivate, **A**pprove/dec
 
 **Step 03 addition (D3-06, D3-08):** two NON-protected permissions, `org.member.read` and `org.member.manage`, are held only by each organisation type's owner role (`transport_owner`, `china_partner_admin`, `customs_broker`). They let an owner manage the EXISTING members of their own organisation (suspend, reactivate, revoke, change role within the organisation scope), never themselves, and never remove the last active owner. Granting still obeys the permission ceiling (rule 4).
 
+**Step 04 addition (D4-03):** the protected permission `audit.read` (held by `super_admin` and `admin`) allows reading the audit trail through `GET /admin/audit-logs`. Organisation roles can never hold it.
+
 ## 4. Permission key naming (PROPOSED)
 
 `<module>.<resource>.<action>` – e.g. `forms.version.publish`, `wallet.deduction.approve` (customer-only, non-assignable), `transport.trip.assign`, `sourcing.quotation.submit`, `finance.settlement.approve`, `shipments.request.submit`, `quotes.quote.accept`, `quotes.quote.issue`, `shipments.bl.upload`, `shipments.bl.verify`, `shipments.tracking.record`. Policies check permission **and** organisation/ownership; tests assert denial for each role/resource pair in the matrix.

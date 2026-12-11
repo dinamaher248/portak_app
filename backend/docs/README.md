@@ -13,6 +13,7 @@ Branch: `feature/laravel-backend-foundation`.
 | 06 | [Import lifecycle](06-import-lifecycle.md) | The three confirmed Import entry paths (New Importer, Already Shipped, Already Purchased), B/L, service selection, and how they converge into one shipment lifecycle |
 | 07 | [Foundation alignment & open items](07-foundation-alignment-and-open-items.md) | Foundation changes needed now, and decisions still OPEN |
 | 08 | [PostgreSQL roles & RLS](08-postgres-roles-and-rls.md) | Runtime/owner roles, provisioning, request-scoped RLS context, tenant policy toolkit, org-side member management |
+| 09 | [Audit, files, notifications, reference data](09-audit-files-notifications.md) | Append-only audit trail, private files with signed URLs, in-app notifications, countries/currencies |
 
 ## Conventions used in these documents
 

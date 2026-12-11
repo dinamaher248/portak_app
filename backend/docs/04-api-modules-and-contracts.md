@@ -262,3 +262,15 @@ Middleware order: `auth:sanctum` → `token.audience[:key]` → `account.active`
 Step 03 error codes: `membership_not_found` (404), `last_organization_owner` (409), `membership_not_active` (409), `organization_context_required` (403).
 
 New error codes: `acting_organization_required`, `acting_organization_invalid`, `acting_organization_not_applicable`, `permission_denied`, `permission_not_grantable`, `membership_exists`, `last_super_admin`, `invalid_status_transition`, `already_revoked`, `account_suspended`. Console: `portak:bootstrap-super-admin {phone}`, `portak:sync-roles`.
+
+
+## Step 04 endpoints
+| Endpoint | Notes |
+|---|---|
+| `GET /admin/audit-logs` (`audit.read`) | read-only, keyset paging (`before_id`), filters event/event_prefix/actor/subject/organization/from/to |
+| `POST /files`, `GET /files/{id}`, `DELETE /files/{id}`, `GET /files/{id}/download-url` | authenticated; purposes are registered in `config/portak_files.php` |
+| `GET /files/{id}/download` | signed URL only, 120 seconds, no bearer token (D4-04) |
+| `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | the caller's own inbox |
+| `GET /reference/countries`, `GET /reference/currencies` | public, cacheable |
+
+Error codes: `file_not_found` (404), `file_purpose_unknown` (422), `file_purpose_not_allowed` (403), `file_upload_failed` (422), `file_too_large` (422), `file_type_not_allowed` (422), `file_infected` (422), `file_forbidden` (403), `notification_not_found` (404).
