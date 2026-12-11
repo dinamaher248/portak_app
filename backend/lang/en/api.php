@@ -62,6 +62,7 @@ return [
         'file_type_not_allowed' => 'This file type is not allowed.',
         'file_infected' => 'The file was rejected by the security scan.',
         'file_forbidden' => 'Only the uploader can do this.',
+        'notification_not_found' => 'Notification not found.',
         'role_not_found' => 'The role does not exist.',
         'role_organization_mismatch' => 'This role cannot be used with this organisation.',
         'organization_unavailable' => 'The organisation is not available for this change.',

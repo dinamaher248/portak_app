@@ -1,0 +1,15 @@
+<?php
+
+/*
+| Notification TYPE registry (Step 04). Shipped empty of business types: each business module registers its own.
+| Stored as type + parameters; text is rendered at read time from lang/<locale>/notifications.php
+| (`types.<type>.title` / `types.<type>.body`, placeholders :name), so Arabic and English clients both work.
+|
+|   'shipment_quote_ready' => ['channels' => ['in_app']]   // keys: lowercase letters, digits, underscores
+|
+| Only the in-app channel exists in Step 04 (D4-07). SMS / WhatsApp / e-mail channels implement
+| App\Modules\Notifications\Contracts\NotificationChannel once O38 and the queue-context mechanism are decided.
+*/
+return [
+    'types' => [],
+];

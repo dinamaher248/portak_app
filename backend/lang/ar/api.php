@@ -62,6 +62,7 @@ return [
         'file_type_not_allowed' => 'نوع الملف غير مسموح.',
         'file_infected' => 'رُفض الملف بواسطة الفحص الأمني.',
         'file_forbidden' => 'يمكن للرافع فقط تنفيذ هذا الإجراء.',
+        'notification_not_found' => 'الإشعار غير موجود.',
         'role_not_found' => 'الدور غير موجود.',
         'role_organization_mismatch' => 'لا يمكن استخدام هذا الدور مع هذه المؤسسة.',
         'organization_unavailable' => 'المؤسسة غير متاحة لهذا التغيير.',
