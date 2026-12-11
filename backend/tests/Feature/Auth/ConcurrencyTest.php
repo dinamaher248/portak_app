@@ -24,6 +24,9 @@ use Tests\TestCase;
 final class ConcurrencyTest extends TestCase
 {
     use DatabaseTruncation;
+
+    /** Reference data is seeded by migrations (Step 04), so truncation must leave it alone. */
+    protected array $exceptTables = ['countries', 'currencies'];
     use InteractsWithAuth;
     use RunsConcurrentRequests;
 
