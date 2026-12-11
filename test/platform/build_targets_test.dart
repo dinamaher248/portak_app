@@ -13,7 +13,6 @@ import 'package:portak_app/portals/shell/portal_config.dart';
 /// These are file checks only: they do not build Android, iOS or web.
 
 const _flavors = {
-  'legacy': ('com.example.portak_app', 'portak'),
   'portak': ('com.portak.app', 'Portak'),
   'drivers': ('com.portak.drivers', 'Portak Drivers'),
   'broker': ('com.portak.broker', 'Portak Broker'),
@@ -75,8 +74,8 @@ void main() {
       }
     });
 
-    test('the legacy entry point and its icons are untouched', () {
-      expect(File('lib/main.dart').existsSync(), isTrue);
+    test('the old entry point is gone and the default icons remain', () {
+      expect(File('lib/main.dart').existsSync(), isFalse);
       expect(
         File('android/app/src/main/res/mipmap-hdpi/ic_launcher.png')
             .existsSync(),

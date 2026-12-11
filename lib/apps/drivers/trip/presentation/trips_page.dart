@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../shared/transport/presentation/transport_widgets.dart';
 import '../domain/trip.dart';
 import 'trip_labels.dart';
 import 'trips_cubit.dart';
