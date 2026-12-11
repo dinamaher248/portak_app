@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portak_app/apps/drivers/drivers_config.dart';
-import 'package:portak_app/apps/drivers/drivers_shell.dart';
+import 'package:portak_app/apps/drivers/drivers_routes.dart';
 import 'package:portak_app/apps/drivers/trip/data/mock_trip_repository.dart';
 import 'package:portak_app/apps/drivers/trip/domain/trip.dart';
 import 'package:portak_app/core/app/app.dart';
@@ -44,7 +44,7 @@ Future<void> _pumpAs(WidgetTester tester, String userId) async {
       config: driversConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const DriversShell(),
+      routes: driversRoutes(),
     ),
   );
   await tester.pumpAndSettle();
@@ -102,7 +102,7 @@ void main() {
   group('trip screens', () {
     testWidgets('step by step, then delivery needs a recipient', (tester) async {
       await _pumpAs(tester, 'demo-driver');
-      await _tap(tester, 'nav_trips');
+      await _tap(tester, 'tab_trips');
       expect(find.byKey(const Key('trip_trip-3')), findsNothing);
       await _tap(tester, 'trip_trip-2');
       expect(
@@ -122,7 +122,7 @@ void main() {
 
     testWidgets('cancelling the proof changes nothing', (tester) async {
       await _pumpAs(tester, 'demo-driver');
-      await _tap(tester, 'nav_trips');
+      await _tap(tester, 'tab_trips');
       await _tap(tester, 'trip_trip-2');
       await _tap(tester, 'trip_next');
       await _tap(tester, 'proof_cancel');
@@ -132,7 +132,7 @@ void main() {
 
     testWidgets('moving to the next step updates the stages', (tester) async {
       await _pumpAs(tester, 'demo-driver');
-      await _tap(tester, 'nav_trips');
+      await _tap(tester, 'tab_trips');
       await _tap(tester, 'trip_trip-1');
       await _tap(tester, 'trip_next');
       final loaded = tester.widget<ListTile>(find.byKey(const Key('step_loaded')));

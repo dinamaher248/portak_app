@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portak_app/apps/drivers/drivers_config.dart';
-import 'package:portak_app/apps/drivers/drivers_shell.dart';
+import 'package:portak_app/apps/drivers/drivers_routes.dart';
 import 'package:portak_app/core/app/app.dart';
 import 'package:portak_app/core/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,7 +35,7 @@ Future<void> _pumpAs(WidgetTester tester, String userId, String name) async {
       config: driversConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const DriversShell(),
+      routes: driversRoutes(),
     ),
   );
   await tester.pumpAndSettle();

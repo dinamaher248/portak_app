@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../wallet/domain/wallet.dart';
 import '../domain/tracking.dart';
-import 'shipment_detail_page.dart';
 import 'tracking_labels.dart';
 
 /// The customer's shipments with their current status.
@@ -83,15 +83,7 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
                 isThreeLine: true,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
-                  await Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => ShipmentDetailPage(
-                        shipmentId: s.id,
-                        tracking: widget.tracking,
-                        wallet: widget.wallet,
-                      ),
-                    ),
-                  );
+                  await context.push<void>('/tracking/${s.id}');
                   if (mounted) await _load();
                 },
               ),

@@ -9,8 +9,6 @@ import '../../../shared/auth/auth.dart';
 import '../../../shared/transport/domain/transport_repository.dart';
 import '../../../shared/transport/presentation/tasks_cubit.dart';
 import '../../../shared/transport/presentation/transport_widgets.dart';
-import '../trip/domain/trip.dart';
-import '../trip/presentation/trips_page.dart';
 
 /// Signed-in home of the drivers build: tasks the office or the company
 /// addressed to this driver. A driver sees only their own tasks; there is no
@@ -21,28 +19,25 @@ class DriversHomePage extends StatelessWidget {
     required this.config,
     required this.session,
     required this.repository,
-    required this.trips,
   });
 
   final AppConfig config;
   final AuthSession session;
   final TransportRepository repository;
-  final TripRepository trips;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => TasksCubit(repository)..load(),
-      child: _DriverTasksView(session: session, trips: trips),
+      child: _DriverTasksView(session: session),
     );
   }
 }
 
 class _DriverTasksView extends StatelessWidget {
-  const _DriverTasksView({required this.session, required this.trips});
+  const _DriverTasksView({required this.session});
 
   final AuthSession session;
-  final TripRepository trips;
 
   Future<void> _counter(BuildContext context, String taskId) async {
     final l10n = context.l10n;
@@ -86,22 +81,6 @@ class _DriverTasksView extends StatelessWidget {
                     l10n.signedInAs(session.displayName),
                     key: const Key('signed_in_as'),
                     style: AppTextStyles.bodySecondary,
-                  ),
-                  const SizedBox(height: AppSpacing.betweenCards),
-                  OutlinedButton(
-                    key: const Key('nav_trips'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(AppSizes.button),
-                    ),
-                    onPressed: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => TripsPage(
-                          repository: trips,
-                          driverId: session.userId,
-                        ),
-                      ),
-                    ),
-                    child: Text(l10n.tripNav),
                   ),
                   TransportErrorBanner(state),
                   const SizedBox(height: AppSpacing.betweenCards),

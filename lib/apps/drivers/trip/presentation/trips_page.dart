@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
@@ -7,24 +8,14 @@ import '../domain/trip.dart';
 import 'trip_labels.dart';
 import 'trips_cubit.dart';
 
-/// The driver's trips and, for each, the stages and the next step.
+/// The driver's trips and, for each, the stages and the next step. The
+/// [TripsCubit] comes from above (the drivers routes), so the list and the
+/// detail screen share it.
 class TripsPage extends StatelessWidget {
-  const TripsPage({
-    super.key,
-    required this.repository,
-    required this.driverId,
-  });
-
-  final TripRepository repository;
-  final String driverId;
+  const TripsPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => TripsCubit(repository, driverId)..load(),
-      child: const _TripsView(),
-    );
-  }
+  Widget build(BuildContext context) => const _TripsView();
 }
 
 class _TripsView extends StatelessWidget {
@@ -70,14 +61,7 @@ class _TripsView extends StatelessWidget {
                         ),
                         isThreeLine: true,
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => BlocProvider.value(
-                              value: context.read<TripsCubit>(),
-                              child: TripDetailPage(tripId: t.id),
-                            ),
-                          ),
-                        ),
+                        onTap: () => context.push('/trips/${t.id}'),
                       ),
                     ),
                   const SizedBox(height: AppSpacing.sm),

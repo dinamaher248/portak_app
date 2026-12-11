@@ -4,15 +4,41 @@ import 'package:go_router/go_router.dart';
 /// Path of the first screen of every build.
 const String homePath = '/';
 
-/// Router for one build. For now it has the single route [homePath] showing
-/// [home]; feature routes are added when features migrate (Stage 3). Unknown
-/// paths show [home] too, so a stale web link never lands on an error page.
-GoRouter createAppRouter({required Widget home, String? initialLocation}) {
+/// Router for one build. Give either a single [home] screen or the build's
+/// [routes]. An unknown path goes to [homePath], so a stale web link never
+/// lands on an error page.
+GoRouter createAppRouter({
+  Widget? home,
+  List<RouteBase>? routes,
+  String? initialLocation,
+}) {
+  assert((home == null) != (routes == null), 'Give home or routes, not both');
   return GoRouter(
     initialLocation: initialLocation ?? homePath,
-    routes: [
-      GoRoute(path: homePath, builder: (context, state) => home),
-    ],
-    errorBuilder: (context, state) => home,
+    routes: routes ??
+        [GoRoute(path: homePath, builder: (context, state) => home!)],
+    errorBuilder: (context, state) =>
+        home ?? const _GoHome(),
   );
+}
+
+/// Sends an unknown location back to [homePath].
+class _GoHome extends StatefulWidget {
+  const _GoHome();
+
+  @override
+  State<_GoHome> createState() => _GoHomeState();
+}
+
+class _GoHomeState extends State<_GoHome> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(homePath);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

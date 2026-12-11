@@ -504,5 +504,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navHome": "الرئيسية",
+  "navTasks": "المهام",
+  "navClearance": "التخليص",
+  "navTrips": "الرحلات",
+  "portalNotAllowed": "لا تملك صلاحية فتح هذه البوابة"
 }

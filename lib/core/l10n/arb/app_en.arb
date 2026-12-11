@@ -325,5 +325,10 @@
   "accessGrantAgain": "Grant access again",
   "accessNote": "Demo version: adding new people waits for the decision on how a person is identified",
   "accessBy": "By {name}",
-  "accessRow": "{person} · {portal}"
+  "accessRow": "{person} · {portal}",
+  "navHome": "Home",
+  "navTasks": "Tasks",
+  "navClearance": "Clearance",
+  "navTrips": "Trips",
+  "portalNotAllowed": "You do not have access to this portal"
 }

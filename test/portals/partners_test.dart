@@ -11,7 +11,7 @@ import 'package:portak_app/portals/partners/domain/china_rules.dart';
 import 'package:portak_app/portals/partners/domain/partner_jobs.dart';
 import 'package:portak_app/portals/partners/domain/storage_rules.dart';
 import 'package:portak_app/portals/shell/portal_config.dart';
-import 'package:portak_app/portals/shell/portal_shell.dart';
+import 'package:portak_app/portals/shell/portal_routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -41,12 +41,10 @@ Future<void> _pumpAs(WidgetTester tester, String userId) async {
       config: portalConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: PortalShell(
-        accessRepository: MockPortalAccessRepository(
+      routes: portalRoutes(accessRepository: MockPortalAccessRepository(
           demo: true,
           latency: Duration.zero,
-        ),
-      ),
+        )),
     ),
   );
   await tester.pumpAndSettle();

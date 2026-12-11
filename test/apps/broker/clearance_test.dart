@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portak_app/apps/broker/broker_config.dart';
-import 'package:portak_app/apps/broker/broker_shell.dart';
+import 'package:portak_app/apps/broker/broker_routes.dart';
 import 'package:portak_app/apps/broker/clearance/data/mock_clearance_repository.dart';
 import 'package:portak_app/apps/broker/clearance/domain/clearance.dart';
 import 'package:portak_app/apps/broker/clearance/domain/clearance_rules.dart';
@@ -50,7 +50,7 @@ Future<void> _pumpSignedIn(WidgetTester tester) async {
       config: brokerConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const BrokerShell(),
+      routes: brokerRoutes(),
     ),
   );
   await tester.pumpAndSettle();
