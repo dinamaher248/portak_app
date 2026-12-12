@@ -146,3 +146,8 @@ D5-01 Step 05 = roadmap Phase 2 only (catalogue + forms); no shipments, quotes o
 | O54 | Ports and other master data | Ports are free text for now; a `port` field type needs the master data. |
 | O55 | Edit-after-submit rules and cleanup of unlinked uploads | When may a submitted form change, who approves, how long unlinked uploads live. Decided with Step 06. |
 
+### Step 05 closure (2026-12-12)
+- Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (406 tests; 3214 / 3213 assertions; 0 failed, 0 skipped); `migrate:fresh` → `rollback` → `migrate`, `postgres-roles.sql` and `route:cache` / `route:clear` passed. Patches 0038–0041, merged to `main` as 2bb5629.
+- Decisions D5-01…D5-16 stand as written above; open items O52–O55 are carried forward (O55 is settled together with Step 06 where it concerns shipment requests, see the Step 06 decisions).
+- Step 06 follows the owner's instruction of the same day (start without waiting for plan approval).
+
