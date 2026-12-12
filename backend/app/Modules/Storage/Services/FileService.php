@@ -98,6 +98,11 @@ final class FileService
             throw new AuthzException('file_forbidden', 403);
         }
 
+        // A file attached to a form submission is part of that record (D5-13): it cannot be deleted from under it.
+        if (\Illuminate\Support\Facades\DB::table('form_submission_files')->where('file_id', $file->id)->exists()) {
+            throw new AuthzException('file_in_use', 409);
+        }
+
         $file->forceFill(['status' => 'deleted'])->save();
         $file->delete();
 

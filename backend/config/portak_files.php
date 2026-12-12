@@ -17,5 +17,8 @@ return [
     // Signed download links are valid for this many seconds (D4-04: 2 minutes).
     'signed_url_ttl' => (int) env('PORTAK_FILES_URL_TTL', 120),
 
-    'purposes' => [],
+    'purposes' => [
+        // Step 05 (D5-13): attachments of dynamic-form `file` fields. Each field narrows type/size/count further.
+        'form_attachment' => ['max_kb' => 10240, 'mimes' => ['application/pdf', 'image/png', 'image/jpeg'], 'audiences' => []],
+    ],
 ];
