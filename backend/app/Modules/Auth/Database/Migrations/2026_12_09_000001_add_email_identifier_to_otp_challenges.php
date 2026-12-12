@@ -16,6 +16,14 @@ return new class extends Migration
             $table->index(['email', 'audience', 'purpose', 'created_at']);
         });
 
+        if (DB::getDriverName() === 'sqlite') {
+            // ->change() rebuilds the table on SQLite and re-creates indexes WITHOUT their WHERE clause,
+            // which turns the "one active challenge" index into a full unique index. Restore it as partial.
+            DB::statement('DROP INDEX IF EXISTS otp_challenges_one_active');
+            DB::statement('CREATE UNIQUE INDEX otp_challenges_one_active ON otp_challenges (phone, audience, purpose) WHERE phone IS NOT NULL AND consumed_at IS NULL AND invalidated_at IS NULL');
+            DB::statement('CREATE UNIQUE INDEX otp_challenges_one_active_email ON otp_challenges (email, audience, purpose) WHERE email IS NOT NULL AND consumed_at IS NULL AND invalidated_at IS NULL');
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             // Exactly one identifier, matching its declared type.
             DB::statement(

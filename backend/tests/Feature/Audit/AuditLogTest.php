@@ -6,6 +6,7 @@ namespace Tests\Feature\Audit;
 
 use App\Models\User;
 use App\Modules\Auth\Contracts\AuthEventRecorder;
+use App\Modules\Auth\Services\DbAuthEventRecorder;
 use App\Support\Audit\AuditRecorder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -17,6 +18,14 @@ use Throwable;
 final class AuditLogTest extends AuthzTestCase
 {
     use InteractsWithRuntimeRole;
+
+    /** InteractsWithAuth swaps in an in-memory recorder; these tests need the real database-backed one. */
+    private function useRealAuthEvents(): void
+    {
+        $this->app->forgetInstance(AuthEventRecorder::class);
+        $this->app->instance(AuthEventRecorder::class, $this->app->make(DbAuthEventRecorder::class));
+        $this->app->forgetInstance(\App\Modules\Auth\Services\OtpService::class);
+    }
 
     private function rows(string $event)
     {
@@ -34,7 +43,8 @@ final class AuditLogTest extends AuthzTestCase
         $row = $this->rows('probe.mapped')->first();
         $this->assertSame([5, 6, 7], [$row->actor_user_id, $row->subject_user_id, $row->organization_id]);
         $this->assertSame('staff_dashboard', $row->audience);
-        $this->assertSame(['role' => 'transport_owner', 'membership_id' => 9], json_decode((string) $row->context, true));
+        // jsonb (PostgreSQL) does not keep key order, so compare as a map.
+        $this->assertEquals(['role' => 'transport_owner', 'membership_id' => 9], json_decode((string) $row->context, true));
         $this->assertStringNotContainsString('123456', json_encode($row));
         $this->assertStringNotContainsString('plain-token', json_encode($row));
         $this->assertStringNotContainsString('249912345678', json_encode($row));
@@ -65,6 +75,7 @@ final class AuditLogTest extends AuthzTestCase
 
     public function test_an_otp_request_is_audited_with_a_masked_identifier_only(): void
     {
+        $this->useRealAuthEvents();
         $user = $this->customer();
         $this->postJson('/api/v1/auth/otp/request', ['phone' => $user->phone, 'audience' => 'customer_app'], ['X-Request-Id' => 'audit-req-0001'])->assertOk();
 
@@ -77,6 +88,7 @@ final class AuditLogTest extends AuthzTestCase
 
     public function test_a_critical_event_that_cannot_be_written_fails_the_action_but_an_informational_one_does_not(): void
     {
+        $this->useRealAuthEvents();
         Schema::drop('audit_logs');
 
         // Informational first: it runs in a savepoint, so the surrounding transaction stays usable.

@@ -18,7 +18,9 @@ final class ReferenceDataTest extends TestCase
     public function test_sudan_and_the_sudanese_pound_are_seeded_and_public(): void
     {
         $countries = $this->getJson('/api/v1/reference/countries')->assertOk();
-        $this->assertSame('public, max-age=3600', $countries->headers->get('Cache-Control'));
+        $cache = (string) $countries->headers->get('Cache-Control'); // Symfony orders the directives itself
+        $this->assertStringContainsString('public', $cache);
+        $this->assertStringContainsString('max-age=3600', $cache);
         $this->assertContains('SD', collect($countries->json('data'))->pluck('code')->all());
         $sd = collect($countries->json('data'))->firstWhere('code', 'SD');
         $this->assertSame(['Sudan', 'السودان', '+249'], [$sd['name_en'], $sd['name_ar'], $sd['calling_code']]);

@@ -50,6 +50,8 @@ final class AuditApiTest extends AuthzTestCase
         $owner = $this->grant(User::factory()->create(), 'transport_owner', $org);
         $this->getAs($this->loginAs($owner, 'transport_portal'), '/api/v1/admin/audit-logs')->assertStatus(403);
 
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders(); // drop the bearer token left by the previous request
         $this->getJson('/api/v1/admin/audit-logs')->assertStatus(401);
     }
 

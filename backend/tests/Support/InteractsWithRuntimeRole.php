@@ -116,12 +116,14 @@ trait InteractsWithRuntimeRole
 
     protected function useOwnerRole(): void
     {
+        $this->requirePostgres();
         DB::unprepared('RESET ROLE');
     }
 
     /** Runs $callback as the (RLS-bypassing) test user, then returns to the runtime role. */
     protected function asOwner(callable $callback): mixed
     {
+        $this->requirePostgres();
         DB::unprepared('RESET ROLE');
         try {
             return $callback();

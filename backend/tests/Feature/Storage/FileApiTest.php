@@ -34,8 +34,22 @@ final class FileApiTest extends AuthzTestCase
         return UploadedFile::fake()->createWithContent($name, $content);
     }
 
+    /**
+     * A genuine upload. UploadedFile::fake() derives getMimeType() from the file NAME, which would defeat a test
+     * about content sniffing, so these go through a real temp file.
+     */
+    private function realFile(string $name, string $content): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'portak');
+        file_put_contents($path, $content);
+
+        return new UploadedFile($path, $name, null, null, true);
+    }
+
     private function upload(string $token, ?UploadedFile $file = null, string $purpose = 'probe_doc')
     {
+        $this->app['auth']->forgetGuards(); // the Sanctum guard caches the previous request's user within one test
+
         return $this->post('/api/v1/files', ['purpose' => $purpose, 'file' => $file ?? $this->text()], ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json']);
     }
 
@@ -65,9 +79,9 @@ final class FileApiTest extends AuthzTestCase
     {
         $token = $this->customerToken();
 
-        $this->upload($token, UploadedFile::fake()->createWithContent('photo.png', '<?php echo 1;'))->assertStatus(422)->assertJsonPath('code', 'file_type_not_allowed');
+        $this->upload($token, $this->realFile('photo.png', "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n"))->assertStatus(422)->assertJsonPath('code', 'file_type_not_allowed');
 
-        $png = $this->upload($token, UploadedFile::fake()->createWithContent('image.txt', base64_decode(self::PNG)))->assertStatus(201);
+        $png = $this->upload($token, $this->realFile('image.txt', base64_decode(self::PNG)))->assertStatus(201);
         $this->assertSame('image/png', $png->json('data.mime'));
     }
 
@@ -79,6 +93,7 @@ final class FileApiTest extends AuthzTestCase
         $this->upload($token, $this->text('big.txt', str_repeat('a', 11 * 1024)))->assertStatus(422)->assertJsonPath('code', 'file_too_large');
         $this->upload($token, null, 'staff_only_doc')->assertStatus(403)->assertJsonPath('code', 'file_purpose_not_allowed');
         $this->upload($this->loginAs($this->staff([], 'admin'), 'staff_dashboard'), null, 'staff_only_doc')->assertStatus(201);
+        $this->app['auth']->forgetGuards();
         $this->post('/api/v1/files', ['purpose' => 'probe_doc'], ['Accept' => 'application/json'])->assertStatus(401);
     }
 

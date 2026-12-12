@@ -29,12 +29,13 @@ class AuthServiceProvider extends ServiceProvider
         }
 
         $this->app->bind(OtpSender::class, fn (): OtpSender => match ((string) config('portak_auth.otp.sender', 'null')) {
-            'null' => new NullOtpSender(),
+            // env('X') turns the literal string "null" into PHP null, so an unset/"null" value arrives as ''.
+            'null', '' => new NullOtpSender(),
             default => throw new InvalidArgumentException('Unsupported OTP sender. No delivery provider has been chosen yet (O38).'),
         });
 
         $this->app->bind(EmailOtpSender::class, fn (): EmailOtpSender => match ((string) config('portak_auth.otp.email_sender', 'null')) {
-            'null' => new NullEmailOtpSender(),
+            'null', '' => new NullEmailOtpSender(),
             default => throw new InvalidArgumentException('Unsupported email OTP sender. No mail provider has been chosen yet.'),
         });
 
