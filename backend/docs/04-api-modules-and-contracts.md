@@ -274,3 +274,7 @@ New error codes: `acting_organization_required`, `acting_organization_invalid`, 
 | `GET /reference/countries`, `GET /reference/currencies` | public, cacheable |
 
 Error codes: `file_not_found` (404), `file_purpose_unknown` (422), `file_purpose_not_allowed` (403), `file_upload_failed` (422), `file_too_large` (422), `file_type_not_allowed` (422), `file_infected` (422), `file_forbidden` (403), `notification_not_found` (404).
+
+## Step 05 endpoints
+Full list, error codes and the mapping to the Flutter readiness report: [doc 10](10-services-and-forms.md). Customer: `GET /customer/services`, `GET /customer/import-paths`, `GET /customer/services/{key}/form`, `POST /customer/services/{key}/submissions`, `GET /customer/submissions[/{id}]`, `PUT|DELETE /customer/submissions/{id}`, `POST /customer/submissions/{id}/submit`. Staff: `/admin/services…`, `/admin/forms…`, `/admin/form-versions/{id}[/publish|archive|preview]`, `GET /admin/form-submissions/{id}`.
+
