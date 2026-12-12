@@ -13,6 +13,9 @@ $all = [
     'users.user.read', 'users.user.create', 'users.user.suspend', 'roles.role.read', 'roles.permission.read',
     // Step 04, D4-03: the audit trail is readable by platform staff holding this permission only.
     'audit.read',
+    // Step 05: the service catalogue and the dynamic form engine. Publishing is its own permission (D5-11).
+    'services.service.read', 'services.service.manage', 'forms.definition.read', 'forms.definition.manage',
+    'forms.version.publish', 'forms.submission.read',
 ];
 
 // `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
@@ -47,7 +50,7 @@ return [
     'role_permissions' => [
         'super_admin' => $all,
         'admin' => $admin,
-        'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read'],
+        'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read', 'services.service.read', 'forms.definition.read', 'forms.submission.read'],
         'finance' => ['organizations.organization.read', 'users.user.read'],
         'support' => ['organizations.organization.read', 'users.user.read'],
         // Organisation owners (D3-08) manage the existing members of their own organisation.

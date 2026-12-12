@@ -26,7 +26,8 @@ final class ConcurrencyTest extends TestCase
     use DatabaseTruncation;
 
     /** Reference data is seeded by migrations (Step 04), so truncation must leave it alone. */
-    protected array $exceptTables = ['countries', 'currencies'];
+    /** Seeded catalogue/reference data survives truncation (the migrations seed it once). */
+    protected array $exceptTables = ['countries', 'currencies', 'services', 'service_entry_paths', 'form_definitions', 'form_versions', 'form_sections', 'form_fields', 'form_field_options', 'form_conditions', 'form_file_requirements', 'service_form_bindings'];
     use InteractsWithAuth;
     use RunsConcurrentRequests;
 

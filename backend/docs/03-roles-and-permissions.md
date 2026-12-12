@@ -111,3 +111,5 @@ Step 02B permissions (only for resources that exist in 02B; business modules reg
 | roles.role.read, roles.permission.read | ✔ | ✔ | | | |
 
 Guard rails (approved D-13): a grantor cannot grant a role holding a permission they do not hold; platform-role grants need `organizations.platform_membership.grant` (super_admin only); the last active `super_admin` cannot be revoked or suspended; no self-grant/self-revoke. There is **no** `Gate::before` or role bypass.
+
+**Step 05 addition (D5-11):** protected permissions `services.service.read`, `services.service.manage`, `forms.definition.read`, `forms.definition.manage`, `forms.version.publish`, `forms.submission.read`. `super_admin` and `admin` hold all of them; `operations` holds the three `read` permissions; mutations additionally require a verified second factor. Customers need no permission: they act only on their own submissions (RLS + ownership checks).

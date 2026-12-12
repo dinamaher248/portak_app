@@ -23,7 +23,7 @@ final class AuditLogWriter
     public const CONTEXT_KEYS = [
         'membership_id', 'role', 'status', 'from', 'to', 'token_id', 'reason_code', 'count',
         'assurance', 'phone_masked', 'email_masked', 'identifier_type', 'challenge_id', 'device_id',
-        'file_id', 'purpose', 'type',
+        'file_id', 'purpose', 'type', 'definition_id', 'version_id', 'version_no', 'service_id', 'submission_id', 'entry_path', 'mode',
     ];
 
     /** @param array<string, mixed> $context */

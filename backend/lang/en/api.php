@@ -62,6 +62,7 @@ return [
         'file_type_not_allowed' => 'This file type is not allowed.',
         'file_infected' => 'The file was rejected by the security scan.',
         'file_forbidden' => 'Only the uploader can do this.',
+        'file_in_use' => 'This file is attached to a record and cannot be deleted.',
         'notification_not_found' => 'Notification not found.',
         'role_not_found' => 'The role does not exist.',
         'role_organization_mismatch' => 'This role cannot be used with this organisation.',
@@ -70,6 +71,21 @@ return [
         'user_exists' => 'A user with this phone number already exists.',
         'created' => 'Created.',
         'updated' => 'Updated.',
+    ],
+
+    'forms' => [
+        'form_definition_exists' => 'A form with this key already exists.',
+        'form_not_found' => 'The form was not found.',
+        'form_draft_exists' => 'This form already has a draft version.',
+        'form_version_immutable' => 'This form version can no longer be changed.',
+        'form_not_available' => 'This form is not available.',
+        'form_version_outdated' => 'A newer version of this form is available. Reload the form and try again.',
+        'submission_not_found' => 'The submission was not found.',
+        'submission_not_editable' => 'This submission can no longer be edited.',
+        'service_not_found' => 'The service was not found.',
+        'service_exists' => 'A service with this key already exists for this country.',
+        'service_not_ready' => 'The service cannot be activated: it needs a bound form with a published version.',
+        'service_active' => 'Retire the service before changing its form.',
     ],
 
 ];
