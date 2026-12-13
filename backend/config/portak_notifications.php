@@ -11,5 +11,10 @@
 | App\Modules\Notifications\Contracts\NotificationChannel once O38 and the queue-context mechanism are decided.
 */
 return [
-    'types' => [],
+    'types' => [
+        // Step 06: a quotation is ready; the status of a shipment changed; staff need more information.
+        'quote_issued' => ['channels' => ['in_app']],
+        'shipment_status_changed' => ['channels' => ['in_app']],
+        'request_info_needed' => ['channels' => ['in_app']],
+    ],
 ];

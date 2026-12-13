@@ -278,3 +278,6 @@ Error codes: `file_not_found` (404), `file_purpose_unknown` (422), `file_purpose
 ## Step 05 endpoints
 Full list, error codes and the mapping to the Flutter readiness report: [doc 10](10-services-and-forms.md). Customer: `GET /customer/services`, `GET /customer/import-paths`, `GET /customer/services/{key}/form`, `POST /customer/services/{key}/submissions`, `GET /customer/submissions[/{id}]`, `PUT|DELETE /customer/submissions/{id}`, `POST /customer/submissions/{id}/submit`. Staff: `/admin/services…`, `/admin/forms…`, `/admin/form-versions/{id}[/publish|archive|preview]`, `GET /admin/form-submissions/{id}`.
 
+
+## Step 06 endpoints
+Shipment requests, quotations, fee rules and shipments: full list, error codes and the mapping to the Flutter readiness report in [doc 11](11-shipments-and-quotes.md). Customer: `/customer/shipment-requests` (create, services, forms, submit, cancel, quotes), `/customer/quotes/{id}` (+ `accept`, `reject`), `/customer/shipments`. Staff: `/admin/shipment-requests`, `/admin/quotes`, `/admin/fee-rules`, `/admin/shipments` (+ `advance`, `cancel`).
