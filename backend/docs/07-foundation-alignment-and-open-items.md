@@ -168,3 +168,8 @@ D6-01 Step 06 = roadmap Phase 3 items 1–4 (requests, quotation engine, converg
 | O63 | Multi-currency per customer or per service | One currency per country today. |
 
 (O24, O26, O21 are partly answered by proposals D6-08, D6-10 but stay OPEN until the client confirms.)
+
+### Step 06 closure (2026-12-13)
+- Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (434 tests, 4117 assertions; 0 failed, 0 skipped); `php artisan migrate`, `php artisan portak:sync-roles` and `postgres-roles.sql` passed. Patches 0043–0046 (after 0042), merged to `main` as 93eb281.
+- Decisions D6-01…D6-21 stand as written above; open items O56–O63 are carried forward. O55 is settled for shipment requests (D6-04); its remainder is O62.
+- Step 07 (Transport & Drivers + Customs Clearance) follows the owner's instruction of the same day (start without waiting for plan approval); it lifts the gate of `transport_assigned`, `inland_in_transit`, `delivered` and the clearance stages as designed in D6-16.
