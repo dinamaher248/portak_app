@@ -69,3 +69,5 @@ Error codes: `form_not_available` (404), `form_not_found` (404), `form_definitio
 * Retention/cleanup of uploaded files that never get linked.
 * `FileService::delete` reads `form_submission_files` directly; a generic attachment registry is the clean fix once a second consumer exists.
 * Seeded field sets are proposals; the client's real rules replace them through new versions (never by editing a published one).
+
+Step 06 note: submissions attached to a shipment request are locked by the request (`submission_locked`) outside `draft` / `awaiting_customer`; see [doc 11](11-shipments-and-quotes.md) §3.1 (settles O55 for requests).
