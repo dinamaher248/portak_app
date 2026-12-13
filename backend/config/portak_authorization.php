@@ -16,6 +16,10 @@ $all = [
     // Step 05: the service catalogue and the dynamic form engine. Publishing is its own permission (D5-11).
     'services.service.read', 'services.service.manage', 'forms.definition.read', 'forms.definition.manage',
     'forms.version.publish', 'forms.submission.read',
+    // Step 06: shipment requests, quotations, fee rules and shipments (D6-23). Issuing a quote and cancelling a shipment
+    // are their own permissions; only admin/super_admin hold the fee-rule and cancel ones.
+    'shipments.request.read', 'shipments.request.review', 'quotes.quote.manage', 'quotes.quote.issue',
+    'quotes.fee_rule.read', 'quotes.fee_rule.manage', 'shipments.shipment.read', 'shipments.shipment.advance', 'shipments.shipment.cancel',
 ];
 
 // `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
@@ -50,8 +54,9 @@ return [
     'role_permissions' => [
         'super_admin' => $all,
         'admin' => $admin,
-        'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read', 'services.service.read', 'forms.definition.read', 'forms.submission.read'],
-        'finance' => ['organizations.organization.read', 'users.user.read'],
+        'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read', 'services.service.read', 'forms.definition.read', 'forms.submission.read',
+            'shipments.request.read', 'shipments.request.review', 'quotes.quote.manage', 'quotes.quote.issue', 'quotes.fee_rule.read', 'shipments.shipment.read', 'shipments.shipment.advance'],
+        'finance' => ['organizations.organization.read', 'users.user.read', 'shipments.request.read', 'quotes.fee_rule.read', 'shipments.shipment.read'],
         'support' => ['organizations.organization.read', 'users.user.read'],
         // Organisation owners (D3-08) manage the existing members of their own organisation.
         'transport_owner' => ['org.member.read', 'org.member.manage'],

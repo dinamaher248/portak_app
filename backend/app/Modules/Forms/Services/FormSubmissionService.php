@@ -71,6 +71,7 @@ final class FormSubmissionService
         return DB::transaction(function () use ($context, $id, $body): array {
             $row = $this->mine($id, $context, true);
             $this->assertDraft($row);
+            $this->assertUnlocked($row);
             $version = $this->versionFor($row, $body['form_version'] ?? null);
 
             [$answers, $linked] = $this->validated($context, FormSchema::load((int) $version->id), $body, false, $id);
@@ -91,6 +92,7 @@ final class FormSubmissionService
         return DB::transaction(function () use ($context, $id, $body): array {
             $row = $this->mine($id, $context, true);
             $this->assertDraft($row);
+            $this->assertUnlocked($row);
             $version = $this->versionFor($row, $body['form_version'] ?? $this->versionNo((int) $row->form_version_id));
             $schema = FormSchema::load((int) $version->id);
 
@@ -121,6 +123,8 @@ final class FormSubmissionService
         DB::transaction(function () use ($context, $id): void {
             $row = $this->mine($id, $context, true);
             $this->assertDraft($row);
+            $this->assertUnlocked($row);
+            DB::table('shipment_request_forms')->where('submission_id', $id)->delete(); // a draft attached to an editable request is detached first (Step 06)
             DB::table('form_submissions')->where('id', $id)->delete(); // link rows cascade; the files stay with their owner
         });
     }
@@ -306,6 +310,17 @@ final class FormSubmissionService
     {
         return (int) $row->submitted_by === (int) $context->user->getKey()
             || ($row->organization_id !== null && $context->organization !== null && (int) $row->organization_id === (int) $context->organization->getKey());
+    }
+
+    /** Step 06 (O55): a form attached to a shipment request is editable only while that request is draft or awaiting_customer. */
+    private function assertUnlocked(object $row): void
+    {
+        if ($row->subject_type === 'shipment_request') {
+            $status = DB::table('shipment_requests')->where('id', $row->subject_id)->value('status');
+            if (! in_array($status, ['draft', 'awaiting_customer'], true)) {
+                throw new ApiDomainException('submission_locked', 409, __('api.shipments.submission_locked'));
+            }
+        }
     }
 
     private function assertDraft(object $row): void
