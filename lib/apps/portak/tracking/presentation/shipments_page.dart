@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/formatters.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
+import '../../home/presentation/portak_home_view.dart' show shipmentProgress;
 import '../../wallet/domain/wallet.dart';
 import '../domain/tracking.dart';
 import 'shipment_detail_page.dart';
 import 'tracking_labels.dart';
 
-/// The customer's shipments with their current status.
+/// The customer's shipments, laid out to match the Portak Figma reference:
+/// a header with the create and filter buttons, a status chip row, and one
+/// card per shipment.
 class ShipmentsPage extends StatefulWidget {
   const ShipmentsPage({
     super.key,
@@ -26,6 +30,10 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
   List<TrackedShipment>? _items;
   bool _failed = false;
 
+  /// Presentation-only selection: the chips narrow the list already loaded
+  /// from the repository. No filtering request is sent anywhere.
+  TrackingStatus? _filter;
+
   @override
   void initState() {
     super.initState();
@@ -42,72 +50,512 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
     }
   }
 
+  Future<void> _open(TrackedShipment s) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ShipmentDetailPage(
+          shipmentId: s.id,
+          tracking: widget.tracking,
+          wallet: widget.wallet,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = _items;
+    final shown = items == null
+        ? const <TrackedShipment>[]
+        : _filter == null
+            ? items
+            : items.where((s) => s.status == _filter).toList();
+
     Widget body;
     if (_failed) {
-      body = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(l10n.trackLoadFailed),
-          TextButton(
-            key: const Key('track_retry'),
-            onPressed: _load,
-            child: Text(l10n.trackRetry),
-          ),
-        ],
+      body = Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.trackLoadFailed),
+            TextButton(
+              key: const Key('track_retry'),
+              onPressed: _load,
+              child: Text(l10n.trackRetry),
+            ),
+          ],
+        ),
       );
     } else if (items == null) {
-      body = const CircularProgressIndicator();
-    } else if (items.isEmpty) {
-      body = Text(l10n.trackEmpty, key: const Key('track_empty'));
+      body = const Center(child: CircularProgressIndicator());
+    } else if (shown.isEmpty) {
+      body = Center(child: Text(l10n.trackEmpty, key: const Key('track_empty')));
     } else {
       body = ListView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          for (final s in items)
-            Card(
-              child: ListTile(
-                key: Key('track_item_${s.id}'),
-                minTileHeight: AppSizes.input,
-                title: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(s.reference, textAlign: TextAlign.start),
-                ),
-                subtitle: Text(
-                  '${l10n.trackRoute(s.origin, s.destination)}\n'
-                  '${l10n.statusLabel(s.status)}',
-                ),
-                isThreeLine: true,
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  await Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => ShipmentDetailPage(
-                        shipmentId: s.id,
-                        tracking: widget.tracking,
-                        wallet: widget.wallet,
-                      ),
-                    ),
-                  );
-                  if (mounted) await _load();
-                },
-              ),
+          for (final s in shown) ...[
+            _ShipmentCard(
+              key: Key('track_item_${s.id}'),
+              shipment: s,
+              onTap: () => _open(s),
             ),
+            const SizedBox(height: 12),
+          ],
         ],
       );
     }
+
     return Scaffold(
       key: const Key('shipments_page'),
-      appBar: AppBar(title: Text(l10n.trackTitle)),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: body,
+      backgroundColor: AppColors.pageBackground,
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(
+              children: [
+                _Header(
+                  title: l10n.shipHomeTitle,
+                  onCreate: () => Navigator.of(context).maybePop(),
+                ),
+                _FilterRow(
+                  selected: _filter,
+                  onSelect: (value) => setState(() => _filter = value),
+                ),
+                const SizedBox(height: 8),
+                Expanded(child: body),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.title, required this.onCreate});
+
+  final String title;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        children: [
+          if (Navigator.of(context).canPop()) ...[
+            const BackButton(color: AppColors.navy),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              height: 1.4,
+              color: AppColors.navy,
+            ),
+          ),
+          const Spacer(),
+          // The reference puts these two round buttons next to each other.
+          // Creation is wired to the screen that opened this one; the filter
+          // button is decorative until Dina decides what it should open.
+          _RoundIcon(
+            key: const Key('track_create'),
+            icon: Icons.add_rounded,
+            filled: true,
+            onTap: onCreate,
+          ),
+          const SizedBox(width: 8),
+          const _RoundIcon(
+            key: Key('track_filter'),
+            icon: Icons.filter_alt_outlined,
+            filled: false,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({
+    super.key,
+    required this.icon,
+    required this.filled,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final bool filled;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: filled ? AppColors.navy : const Color(0xFFF1F5F9),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(
+            icon,
+            size: 18,
+            color: filled ? AppColors.surface : AppColors.navy,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterRow extends StatelessWidget {
+  const _FilterRow({required this.selected, required this.onSelect});
+
+  final TrackingStatus? selected;
+  final ValueChanged<TrackingStatus?> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final options = <(TrackingStatus?, String)>[
+      (null, l10n.trackFilterAll),
+      (TrackingStatus.inTransit, l10n.trackFilterInTransit),
+      (TrackingStatus.inClearance, l10n.trackFilterClearance),
+      (TrackingStatus.delivered, l10n.trackFilterDelivered),
+      (TrackingStatus.submitted, l10n.trackFilterWaiting),
+    ];
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            for (final (status, label) in options) ...[
+              _Chip(
+                label: label,
+                active: selected == status,
+                onTap: () => onSelect(status),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.active, required this.onTap});
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: active ? AppColors.navy : const Color(0xFFF1F5F9),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 11,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              height: 1.4,
+              color: active ? AppColors.surface : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShipmentCard extends StatelessWidget {
+  const _ShipmentCard({super.key, required this.shipment, required this.onTap});
+
+  final TrackedShipment shipment;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final weight = shipment.weightTons;
+    final cargo = shipment.cargoTypeId;
+    final price = shipment.quote?.total;
+    final progress = shipmentProgress(shipment.status) / 100;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      shipment.reference,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.mono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                        color: AppColors.tealText,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  _StatusChip(status: shipment.status),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                shipment.customerName ?? l10n.trackRoute(
+                  shipment.origin,
+                  shipment.destination,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: AppFonts.primary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  height: 1.5,
+                  color: AppColors.navy,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.place_outlined,
+                    size: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      l10n.trackRoute(shipment.origin, shipment.destination),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        height: 1.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _SegmentBar(fraction: progress),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  if (cargo != null) _CargoChip(label: _cargoLabel(l10n, cargo)),
+                  if (cargo != null && (weight != null || price != null))
+                    const SizedBox(width: 8),
+                  if (weight != null)
+                    Text(
+                      l10n.trackWeightTons(AppFormatters.number(weight)),
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  const Spacer(),
+                  if (price != null)
+                    _MoneyText(
+                      price,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        height: 1.5,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _cargoLabel(AppLocalizations l10n, String id) {
+  switch (id) {
+    case 'general':
+      return l10n.trackCargoGeneral;
+    case 'food':
+      return l10n.trackCargoFood;
+    case 'building':
+      return l10n.trackCargoBuilding;
+  }
+  return l10n.trackCargoOther;
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.status});
+
+  final TrackingStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (bg, fg) = switch (status) {
+      TrackingStatus.submitted => (
+          AppColors.warningTint,
+          AppColors.warningText,
+        ),
+      TrackingStatus.inClearance => (
+          AppColors.tealTint,
+          AppColors.tealText,
+        ),
+      TrackingStatus.inTransit => (
+          const Color(0x146366F1),
+          AppColors.inTransit,
+        ),
+      TrackingStatus.delivered => (
+          AppColors.successTint,
+          AppColors.successText,
+        ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            l10n.statusLabel(status),
+            style: TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CargoChip extends StatelessWidget {
+  const _CargoChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.tealTint,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontFamily: AppFonts.primary,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          height: 1.4,
+          color: AppColors.tealText,
+        ),
+      ),
+    );
+  }
+}
+
+/// The reference shows progress as a row of short segments rather than one
+/// bar. The filled part follows the same status mapping as the home card.
+class _SegmentBar extends StatelessWidget {
+  const _SegmentBar({required this.fraction});
+
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) {
+    const segments = 10;
+    final filled = (fraction * segments).round().clamp(0, segments);
+    return Row(
+      children: [
+        for (var i = 0; i < segments; i++) ...[
+          if (i > 0) const SizedBox(width: 3),
+          Expanded(
+            child: Container(
+              height: 4,
+              decoration: BoxDecoration(
+                color: i < filled ? AppColors.teal : const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _MoneyText extends StatelessWidget {
+  const _MoneyText(this.money, {this.style});
+
+  final Money money;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: Text(money.display, style: style),
+      );
 }

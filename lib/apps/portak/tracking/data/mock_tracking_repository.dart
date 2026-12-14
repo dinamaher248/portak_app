@@ -22,6 +22,8 @@ class MockTrackingRepository implements TrackingRepository {
       gpsActive: true,
       eta: DateTime(2026, 12, 28, 16, 30),
       distanceKm: 824,
+      weightTons: 12.5,
+      cargoTypeId: 'general',
       events: [
         _event(TrackingStatus.submitted, 0),
         _event(TrackingStatus.inClearance, 2),
@@ -42,6 +44,8 @@ class MockTrackingRepository implements TrackingRepository {
       origin: 'Dubai',
       destination: 'Port Sudan',
       customerName: 'مجموعة دلتا للاستيراد',
+      weightTons: 8.2,
+      cargoTypeId: 'food',
       events: [_event(TrackingStatus.submitted, 5)],
       quote: const Quote(
         lines: [
@@ -56,6 +60,8 @@ class MockTrackingRepository implements TrackingRepository {
       origin: 'Istanbul',
       destination: 'Khartoum',
       customerName: 'الوطنية للبناء',
+      weightTons: 25,
+      cargoTypeId: 'building',
       paid: true,
       events: [
         _event(TrackingStatus.submitted, -20),

@@ -380,5 +380,34 @@
         "type": "int"
       }
     }
+  },
+  "trackFilterAll": "All",
+  "trackFilterInTransit": "In transit",
+  "trackFilterClearance": "Customs",
+  "trackFilterDelivered": "Delivered",
+  "trackFilterWaiting": "Waiting",
+  "trackCargoGeneral": "General cargo",
+  "trackCargoFood": "Foodstuff",
+  "trackCargoBuilding": "Building materials",
+  "trackCargoOther": "Shipment",
+  "trackWeightTons": "{tons} t",
+  "trackExpectedDelivery": "Expected delivery",
+  "trackGpsActive": "GPS active",
+  "trackDetailTitle": "Track shipment",
+  "trackMapPreview": "Map preview (illustration)",
+  "trackExpectedOn": "Expected {date}",
+  "@trackWeightTons": {
+    "placeholders": {
+      "tons": {
+        "type": "String"
+      }
+    }
+  },
+  "@trackExpectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

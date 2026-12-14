@@ -559,5 +559,34 @@
         "type": "int"
       }
     }
+  },
+  "trackFilterAll": "الكل",
+  "trackFilterInTransit": "في الطريق",
+  "trackFilterClearance": "جمارك",
+  "trackFilterDelivered": "تسليم",
+  "trackFilterWaiting": "انتظار",
+  "trackCargoGeneral": "بضائع عامة",
+  "trackCargoFood": "مواد غذائية",
+  "trackCargoBuilding": "مواد بناء",
+  "trackCargoOther": "شحنة",
+  "trackWeightTons": "{tons} طن",
+  "trackExpectedDelivery": "التسليم المتوقع",
+  "trackGpsActive": "GPS نشط",
+  "trackDetailTitle": "تتبع الشحنة",
+  "trackMapPreview": "معاينة الخريطة (رسم توضيحي)",
+  "trackExpectedOn": "متوقع {date}",
+  "@trackWeightTons": {
+    "placeholders": {
+      "tons": {
+        "type": "String"
+      }
+    }
+  },
+  "@trackExpectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

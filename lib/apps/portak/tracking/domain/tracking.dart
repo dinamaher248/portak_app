@@ -64,6 +64,8 @@ class TrackedShipment extends Equatable {
     this.gpsActive = false,
     this.eta,
     this.distanceKm,
+    this.weightTons,
+    this.cargoTypeId,
   });
 
   final String id;
@@ -83,6 +85,11 @@ class TrackedShipment extends Equatable {
   final DateTime? eta;
   final double? distanceKm;
 
+  /// Cargo details the reference list card shows. Optional for the same
+  /// reason as the fields above: absent means the row is left out.
+  final double? weightTons;
+  final String? cargoTypeId;
+
   TrackingStatus get status => events.last.status;
 
   /// OPEN rule (SAMPLE): the quote must be accepted, and not paid yet.
@@ -100,6 +107,8 @@ class TrackedShipment extends Equatable {
         gpsActive: gpsActive,
         eta: eta,
         distanceKm: distanceKm,
+        weightTons: weightTons,
+        cargoTypeId: cargoTypeId,
       );
 
   @override
@@ -115,6 +124,8 @@ class TrackedShipment extends Equatable {
         gpsActive,
         eta,
         distanceKm,
+        weightTons,
+        cargoTypeId,
       ];
 }
 
