@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../core/icons/lucide_icons.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_onboarding.dart';
 import '../broker_config.dart';
 import '../broker_theme.dart';
 
-/// The broker onboarding, drawn to the reference: three slides on the app's
-/// gradient, then the caller's screen.
+/// The broker onboarding, drawn to the reference: three slides on the shared
+/// navy gradient, then the caller's screen.
 class BrokerOnboardingPage extends StatelessWidget {
   const BrokerOnboardingPage({super.key, required this.onDone});
 
@@ -17,7 +18,7 @@ class BrokerOnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AppOnboardingPage(
-      gradient: BrokerColors.headerGradient,
+      gradient: AppColors.headerGradient,
       eyebrow: l10n.onbEyebrow,
       logoAsset: brokerConfig.branding.logoAsset,
       skipLabel: l10n.onbSkip,

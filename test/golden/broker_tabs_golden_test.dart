@@ -23,6 +23,16 @@ Future<void> _loadFonts() async {
   await mono.load();
 }
 
+Future<void> _precacheIcon(WidgetTester tester, String asset) async {
+  await tester.runAsync(() async {
+    await precacheImage(
+      AssetImage(asset),
+      tester.element(find.byType(MaterialApp)),
+    );
+  });
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('broker onboarding and tabs', (tester) async {
     await _loadFonts();
@@ -45,6 +55,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _precacheIcon(tester, brokerConfig.branding.logoAsset);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('brk_onboarding.png'),

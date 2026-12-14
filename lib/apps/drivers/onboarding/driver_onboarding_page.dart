@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/icons/lucide_icons.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_onboarding.dart';
 import '../drivers_config.dart';
 import '../drivers_theme.dart';
@@ -17,7 +18,7 @@ class DriverOnboardingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AppOnboardingPage(
-      gradient: DriversColors.headerGradient,
+      gradient: AppColors.headerGradient,
       eyebrow: l10n.onbEyebrow,
       logoAsset: driversConfig.branding.logoAsset,
       skipLabel: l10n.onbSkip,
