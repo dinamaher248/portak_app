@@ -188,6 +188,7 @@ void main() {
 
     testWidgets('sign out returns to sign-in', (tester) async {
       await _pumpSignedIn(tester);
+      await _tap(tester, 'nav_account');
       await _tap(tester, 'sign_out');
       expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
     });
