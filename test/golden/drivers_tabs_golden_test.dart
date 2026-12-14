@@ -101,6 +101,25 @@ void main() {
       matchesGoldenFile('drv_proof_dialog.png'),
     );
 
+  });
+
+  testWidgets('driver sign-in shows the role chip', (tester) async {
+    await _loadFonts();
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      AppRoot(
+        config: driversConfig,
+        preferences: preferences,
+        splashDuration: Duration.zero,
+        home: const DriversShell(startWithOnboarding: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _precacheIcon(tester, driversConfig.branding.logoAsset);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('drv_sign_in.png'),
