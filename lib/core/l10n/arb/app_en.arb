@@ -325,5 +325,32 @@
   "accessGrantAgain": "Grant access again",
   "accessNote": "Demo version: adding new people waits for the decision on how a person is identified",
   "accessBy": "By {name}",
-  "accessRow": "{person} · {portal}"
+  "accessRow": "{person} · {portal}",
+  "homeGreeting": "Welcome back",
+  "homeKpiTotal": "Total shipments",
+  "homeKpiActive": "Active now",
+  "homeKpiDelivered": "Delivered",
+  "homeNewShipment": "New shipment",
+  "homeNewShipmentHint": "Import or export in clear steps",
+  "homeActiveShipment": "Active shipment",
+  "homeLiveTracking": "Live tracking",
+  "homeRecent": "Recent shipments",
+  "homeSeeAll": "See all",
+  "homeProgress": "Progress",
+  "homeTabHome": "Home",
+  "homeTabShipments": "Shipments",
+  "homeTabTrack": "Track",
+  "homeTabWallet": "Wallet",
+  "homeTabAccount": "Account",
+  "homeQuickTrack": "Track",
+  "homeQuickDocs": "Documents",
+  "homeQuickWallet": "Wallet",
+  "homeLastUpdate": "Last update: {date}",
+  "@homeLastUpdate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

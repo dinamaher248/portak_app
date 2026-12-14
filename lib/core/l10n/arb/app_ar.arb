@@ -504,5 +504,32 @@
         "type": "String"
       }
     }
+  },
+  "homeGreeting": "مرحباً",
+  "homeKpiTotal": "شحنة إجمالي",
+  "homeKpiActive": "نشطة الآن",
+  "homeKpiDelivered": "مُسلَّمة",
+  "homeNewShipment": "إضافة شحنة جديدة",
+  "homeNewShipmentHint": "استيراد أو تصدير بخطوات واضحة",
+  "homeActiveShipment": "الشحنة النشطة",
+  "homeLiveTracking": "تتبع مباشر",
+  "homeRecent": "آخر الشحنات",
+  "homeSeeAll": "عرض الكل",
+  "homeProgress": "التقدم",
+  "homeTabHome": "الرئيسية",
+  "homeTabShipments": "شحناتي",
+  "homeTabTrack": "تتبع",
+  "homeTabWallet": "محفظتي",
+  "homeTabAccount": "حسابي",
+  "homeQuickTrack": "تتبع",
+  "homeQuickDocs": "مستندات",
+  "homeQuickWallet": "محفظتي",
+  "homeLastUpdate": "آخر تحديث: {date}",
+  "@homeLastUpdate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

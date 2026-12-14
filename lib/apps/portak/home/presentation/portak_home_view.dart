@@ -1,0 +1,928 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/theme.dart';
+import '../../tracking/domain/tracking.dart';
+import '../../tracking/presentation/tracking_labels.dart';
+
+/// The signed-in home of the Portak build, laid out to match the Portak
+/// Figma reference (client app home). Presentation only: every number and
+/// row comes from the repositories that are already wired to the shell.
+class PortakHomeHeader extends StatelessWidget {
+  const PortakHomeHeader({
+    super.key,
+    required this.displayName,
+    required this.onMenu,
+    required this.onNotifications,
+  });
+
+  final String displayName;
+  final VoidCallback onMenu;
+  final VoidCallback onNotifications;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final initial = displayName.trim().isEmpty
+        ? '?'
+        : displayName.trim().substring(0, 1);
+    return Container(
+      color: AppColors.navy,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
+      child: Row(
+        children: [
+          _RoundButton(
+            key: const Key('home_menu'),
+            size: 40,
+            radius: 16,
+            icon: Icons.menu_rounded,
+            onTap: onMenu,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.homeGreeting,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.primary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                    color: Color(0x80FFFFFF),
+                  ),
+                ),
+                Text(
+                  displayName,
+                  key: const Key('signed_in_as'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    height: 1.4,
+                    color: AppColors.surface,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _RoundButton(
+            key: const Key('home_notifications'),
+            size: 36,
+            radius: 999,
+            icon: Icons.notifications_none_rounded,
+            onTap: onNotifications,
+            badge: true,
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.teal,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              initial,
+              style: const TextStyle(
+                fontFamily: AppFonts.primary,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+                color: AppColors.navy,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    super.key,
+    required this.size,
+    required this.radius,
+    required this.icon,
+    required this.onTap,
+    this.badge = false,
+  });
+
+  final double size;
+  final double radius;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: const Color(0x1AFFFFFF),
+            borderRadius: BorderRadius.circular(radius),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(radius),
+              onTap: onTap,
+              child: Center(
+                child: Icon(icon, size: 18, color: AppColors.surface),
+              ),
+            ),
+          ),
+          if (badge)
+            PositionedDirectional(
+              top: 2,
+              end: 2,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.navy, width: 1),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class PortakKpiRow extends StatelessWidget {
+  const PortakKpiRow({
+    super.key,
+    required this.total,
+    required this.active,
+    required this.delivered,
+  });
+
+  final int total;
+  final int active;
+  final int delivered;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: _KpiTile(value: total, label: l10n.homeKpiTotal),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _KpiTile(value: active, label: l10n.homeKpiActive),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _KpiTile(value: delivered, label: l10n.homeKpiDelivered),
+        ),
+      ],
+    );
+  }
+}
+
+class _KpiTile extends StatelessWidget {
+  const _KpiTile({required this.value, required this.label});
+
+  final int value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 68,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '$value',
+            style: const TextStyle(
+              fontFamily: AppFonts.mono,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+              color: AppColors.surface,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 9,
+              fontWeight: FontWeight.w500,
+              height: 1.4,
+              color: Color(0x73FFFFFF),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The wide "new shipment" card of the reference home.
+class NewShipmentCard extends StatelessWidget {
+  const NewShipmentCard({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      clipBehavior: Clip.antiAlias,
+      color: Colors.transparent,
+      child: Ink(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.navy, AppColors.navyGradientEnd],
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.homeNewShipment,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.primary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          height: 1.4,
+                          color: AppColors.surface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.homeNewShipmentHint,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.primary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
+                          color: Color(0x80FFFFFF),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.teal,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  child: const Icon(
+                    Icons.local_shipping_outlined,
+                    size: 22,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class QuickActionCard extends StatelessWidget {
+  const QuickActionCard({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.tint,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color tint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.094),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                child: Icon(icon, size: 18, color: tint),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: AppFonts.primary,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                  color: AppColors.navy,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({
+    super.key,
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = actionLabel;
+    return Row(
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontFamily: AppFonts.primary,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            height: 1.4,
+            color: AppColors.navy,
+          ),
+        ),
+        const Spacer(),
+        if (label != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.minTouch),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.primary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    color: AppColors.tealText,
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_left_rounded,
+                  size: 16,
+                  color: AppColors.tealText,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Progress of a shipment on the reference's four stages.
+int shipmentProgress(TrackingStatus status) => switch (status) {
+      TrackingStatus.submitted => 25,
+      TrackingStatus.inClearance => 50,
+      TrackingStatus.inTransit => 75,
+      TrackingStatus.delivered => 100,
+    };
+
+class ActiveShipmentCard extends StatelessWidget {
+  const ActiveShipmentCard({
+    super.key,
+    required this.shipment,
+    required this.onTap,
+  });
+
+  final TrackedShipment shipment;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final progress = shipmentProgress(shipment.status);
+    final last = shipment.events.last.at;
+    return Container(
+      padding: const EdgeInsets.all(1),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x6619B8DB), Color(0x14071A33)],
+        ),
+      ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(15),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ShipmentStatusChip(status: shipment.status),
+                    const Spacer(),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          shipment.reference,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.mono,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            height: 1.3,
+                            color: AppColors.teal,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.trackRoute(shipment.origin, shipment.destination),
+                          style: const TextStyle(
+                            fontFamily: AppFonts.primary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            height: 1.4,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _RouteBar(
+                  origin: shipment.origin,
+                  destination: shipment.destination,
+                  progress: progress,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text(
+                      l10n.homeProgress,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w400,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '$progress%',
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        height: 1.4,
+                        color: AppColors.teal,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: SizedBox(
+                    height: 6,
+                    child: Stack(
+                      children: [
+                        Container(color: const Color(0xFFEAF0F4)),
+                        FractionallySizedBox(
+                          widthFactor: progress / 100,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [AppColors.teal, Color(0xFF0E8FB4)],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.success,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        l10n.homeLastUpdate('${last.day}/${last.month}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.primary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShipmentStatusChip extends StatelessWidget {
+  const _ShipmentStatusChip({required this.status});
+
+  final TrackingStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (background, foreground, dot) = switch (status) {
+      TrackingStatus.submitted => (
+          const Color(0xFFF1F5F9),
+          const Color(0xFF475569),
+          const Color(0xFF94A3B8)
+        ),
+      TrackingStatus.inClearance => (
+          const Color(0xFFFFF7ED),
+          const Color(0xFF92400E),
+          const Color(0xFFF59E0B)
+        ),
+      TrackingStatus.inTransit => (
+          const Color(0xFFEEF2FF),
+          const Color(0xFF3730A3),
+          const Color(0xFF6366F1)
+        ),
+      TrackingStatus.delivered => (
+          const Color(0xFFECFDF5),
+          const Color(0xFF065F46),
+          const Color(0xFF4CAF50)
+        ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            l10n.statusLabel(status),
+            style: TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+              color: foreground,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RouteBar extends StatelessWidget {
+  const _RouteBar({
+    required this.origin,
+    required this.destination,
+    required this.progress,
+  });
+
+  final String origin;
+  final String destination;
+  final int progress;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontFamily: AppFonts.primary,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      height: 1.4,
+      color: AppColors.navy,
+    );
+    final done = (progress / 25).round().clamp(0, 4);
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: const BoxDecoration(
+            color: AppColors.success,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            origin,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+        const SizedBox(width: 6),
+        for (var i = 0; i < 4; i++) ...[
+          Container(
+            width: 14,
+            height: 2,
+            color: i < done ? AppColors.teal : const Color(0xFFE2E8F0),
+          ),
+          const SizedBox(width: 3),
+        ],
+        Container(
+          width: 8,
+          height: 8,
+          decoration: const BoxDecoration(
+            color: Color(0xFFE2E8F0),
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            destination,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class RecentShipmentRow extends StatelessWidget {
+  const RecentShipmentRow({
+    super.key,
+    required this.shipment,
+    required this.onTap,
+  });
+
+  final TrackedShipment shipment;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      shipment.reference,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.mono,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        height: 1.3,
+                        color: AppColors.teal,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.trackRoute(shipment.origin, shipment.destination),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _ShipmentStatusChip(status: shipment.status),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PortakBottomNav extends StatelessWidget {
+  const PortakBottomNav({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+    this.badgeCount,
+    this.itemKeys,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final int? badgeCount;
+  final List<Key>? itemKeys;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = <({IconData icon, String label})>[
+      (icon: Icons.home_rounded, label: l10n.homeTabHome),
+      (icon: Icons.inventory_2_outlined, label: l10n.homeTabShipments),
+      (icon: Icons.route_outlined, label: l10n.homeTabTrack),
+      (icon: Icons.account_balance_wallet_outlined, label: l10n.homeTabWallet),
+      (icon: Icons.person_outline_rounded, label: l10n.homeTabAccount),
+    ];
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xF2FFFFFF),
+        border: Border(top: BorderSide(color: Color(0x14071A33))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: InkWell(
+                    key: itemKeys?[i] ?? Key('home_tab_$i'),
+                    onTap: () => onTap(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 24,
+                          height: 2,
+                          margin: const EdgeInsets.only(bottom: 4),
+                          color: i == currentIndex
+                              ? AppColors.teal
+                              : Colors.transparent,
+                        ),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Icon(
+                              items[i].icon,
+                              size: 20,
+                              color: i == currentIndex
+                                  ? AppColors.teal
+                                  : const Color(0xFF94A3B8),
+                            ),
+                            if (i == 3 && (badgeCount ?? 0) > 0)
+                              PositionedDirectional(
+                                top: -6,
+                                end: -8,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 16,
+                                    minHeight: 16,
+                                  ),
+                                  alignment: Alignment.center,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFEF4444),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(
+                                    '${badgeCount!}',
+                                    style: const TextStyle(
+                                      fontFamily: AppFonts.primary,
+                                      fontSize: 8,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.2,
+                                      color: AppColors.surface,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          items[i].label,
+                          style: TextStyle(
+                            fontFamily: AppFonts.primary,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w600,
+                            height: 1.4,
+                            color: i == currentIndex
+                                ? AppColors.teal
+                                : const Color(0xFF94A3B8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
