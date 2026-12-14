@@ -696,5 +696,58 @@
   "drvAccNotifications": "الإشعارات",
   "drvAccSecurity": "الأمان والخصوصية",
   "drvAccPayments": "طرق الدفع",
-  "drvAccSupport": "مركز الدعم"
+  "drvAccSupport": "مركز الدعم",
+  "onbEyebrow": "PORTAK LOGISTICS OS",
+  "onbSkip": "تخطي",
+  "onbNext": "التالي",
+  "onbStart": "ابدأ الآن",
+  "brkOnbTitle1": "مهام التخليص في مكان واحد",
+  "brkOnbBody1": "أدر مهام التخليص والمستندات والتحديثات من مكان واحد",
+  "brkOnbTitle2": "المستندات جاهزة قبل الوصول",
+  "brkOnbBody2": "ارفع المستندات وراجعها وأبلغ العميل بحالة الشحنة",
+  "brkOnbTitle3": "شبكة موثوقة حولك",
+  "brkOnbBody3": "فريق بورتك وشركاء معتمدون لخدمة أسرع وأكثر أماناً",
+  "brkNavHome": "الرئيسية",
+  "brkNavTasks": "المهام",
+  "brkNavDocs": "المستندات",
+  "brkNavAccount": "حسابي",
+  "brkHomeRole": "مخلص جمركي",
+  "brkHomeStatReview": "قيد المراجعة",
+  "brkHomeStatDone": "مكتملة",
+  "brkHomeUrgent": "{count} مهام بحاجة إلى مراجعة",
+  "@brkHomeUrgent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brkHomeUrgentSub": "راجع المستندات قبل نهاية يوم العمل",
+  "brkHomeRecent": "آخر المهام",
+  "brkHomeSeeAll": "عرض الكل",
+  "brkTasksTitle": "مهام التخليص",
+  "brkTasksCount": "{count} مهام",
+  "@brkTasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brkReview": "مراجعة",
+  "brkUpdateStatus": "تحديث الحالة",
+  "brkDocsCount": "{count} مستندات",
+  "@brkDocsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brkDocsUpload": "رفع مستند جديد",
+  "brkDocsHint": "PDF, JPG, PNG - حتى 10MB",
+  "brkDocsFromDevice": "من الجهاز",
+  "brkDocsCamera": "التقاط صورة",
+  "brkDocsCurrent": "المستندات الحالية",
+  "brkAccRole": "مخلص جمركي"
 }

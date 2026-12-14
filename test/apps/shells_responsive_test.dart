@@ -15,7 +15,7 @@ void main() {
   final builds = <String, (AppConfig, Widget)>{
     'portak': (portakConfig, const PortakShell()),
     'drivers': (driversConfig, const DriversShell()),
-    'broker': (brokerConfig, const BrokerShell()),
+    'broker': (brokerConfig, const BrokerShell(startWithOnboarding: false)),
     'portal': (portalConfig, const PortalShell()),
   };
   const widths = {'phone': 360.0, 'tablet': 768.0, 'wide web': 1280.0};

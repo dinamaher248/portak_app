@@ -35,7 +35,7 @@ void main() {
   final builds = <String, (AppConfig, Widget)>{
     'portak': (portakConfig, const PortakShell()),
     'drivers': (driversConfig, const DriversShell()),
-    'broker': (brokerConfig, const BrokerShell()),
+    'broker': (brokerConfig, const BrokerShell(startWithOnboarding: false)),
     'portal': (portalConfig, const PortalShell()),
   };
 

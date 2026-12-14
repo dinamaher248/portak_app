@@ -50,7 +50,7 @@ Future<void> _pumpSignedIn(WidgetTester tester) async {
       config: brokerConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const BrokerShell(),
+      home: const BrokerShell(startWithOnboarding: false),
     ),
   );
   await tester.pumpAndSettle();

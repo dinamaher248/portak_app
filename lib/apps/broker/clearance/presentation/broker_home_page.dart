@@ -2,16 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/app/app_config.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/layout/layout.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_kit.dart';
 import '../../../../shared/auth/auth.dart';
+import '../../account/presentation/broker_account_tab.dart';
+import '../../home/presentation/broker_home_tab.dart';
 import '../domain/clearance.dart';
+import 'broker_documents_tab.dart';
+import 'broker_tasks_tab.dart';
 import 'clearance_cubit.dart';
-import 'clearance_detail_page.dart';
-import 'clearance_labels.dart';
 
-/// Signed-in home of the broker build: the clearance requests.
+/// Signed-in shell of the broker app: four tabs drawn to the reference
+/// (home, tasks, documents, account). Presentation only; the clearance
+/// repository stays the source of data.
 class BrokerHomePage extends StatelessWidget {
   const BrokerHomePage({
     super.key,
@@ -28,89 +33,82 @@ class BrokerHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ClearanceCubit(repository)..load(),
-      child: _BrokerView(session: session),
+      child: _BrokerShellView(session: session),
     );
   }
 }
 
-class _BrokerView extends StatelessWidget {
-  const _BrokerView({required this.session});
+class _BrokerShellView extends StatefulWidget {
+  const _BrokerShellView({required this.session});
 
   final AuthSession session;
 
   @override
+  State<_BrokerShellView> createState() => _BrokerShellViewState();
+}
+
+class _BrokerShellViewState extends State<_BrokerShellView> {
+  int _tab = 0;
+
+  void _select(int index) {
+    if (_tab == index) return;
+    setState(() => _tab = index);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AdaptiveShell(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: BlocBuilder<ClearanceCubit, ClearanceState>(
-            builder: (context, state) => ListView(
-              key: const Key('broker_home'),
-              padding: const EdgeInsets.all(AppSpacing.section),
-              children: [
-                Text(l10n.brkTitle, style: AppTextStyles.heading2),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.signedInAs(session.displayName),
-                  key: const Key('signed_in_as'),
-                  style: AppTextStyles.bodySecondary,
-                ),
-                const SizedBox(height: AppSpacing.betweenCards),
-                if (state.loading)
-                  const Center(child: CircularProgressIndicator())
-                else if (state.loadFailed)
-                  TextButton(
-                    key: const Key('broker_retry'),
-                    onPressed: context.read<ClearanceCubit>().load,
-                    child: Text(l10n.trackRetry),
-                  )
-                else if (state.cases.isEmpty)
-                  Text(l10n.brkEmpty, key: const Key('broker_empty')),
-                for (final c in state.cases)
-                  Card(
-                    child: ListTile(
-                      key: Key('case_${c.id}'),
-                      minTileHeight: AppSizes.input,
-                      title: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(c.reference, textAlign: TextAlign.start),
-                      ),
-                      subtitle: Text(
-                        '${c.goods}\n${l10n.clearanceStatusLabel(c.status)}',
-                      ),
-                      isThreeLine: true,
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<ClearanceCubit>(),
-                            child: ClearanceDetailPage(caseId: c.id),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l10n.brkSampleNote, style: AppTextStyles.bodySmall),
-                const SizedBox(height: AppSpacing.section),
-                Center(
-                  child: ConstrainedBox(
-                    constraints:
-                        const BoxConstraints(minHeight: AppSizes.minTouch),
-                    child: TextButton(
-                      key: const Key('sign_out'),
-                      onPressed: () => context.read<AuthCubit>().signOut(),
-                      child: Text(l10n.signOut),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    return BlocBuilder<ClearanceCubit, ClearanceState>(
+      builder: (context, state) {
+        final open =
+            state.cases.where((c) => c.status != ClearanceStatus.cleared).length;
+        final cleared = state.cases
+            .where((c) => c.status == ClearanceStatus.cleared)
+            .length;
+        return Scaffold(
+          backgroundColor: AppColors.pageBackground,
+          body: IndexedStack(
+            index: _tab,
+            children: [
+              BrokerHomeTab(
+                session: widget.session,
+                cases: state.cases,
+                onOpenCase: (c) => openCase(context, c),
+                onShowAll: () => _select(1),
+                onNotifications: () => showNotBuilt(context),
+              ),
+              BrokerTasksTab(state: state),
+              BrokerDocumentsTab(cases: state.cases),
+              BrokerAccountTab(
+                session: widget.session,
+                caseCount: state.cases.length,
+                clearedCount: cleared,
+                onSignOut: () => context.read<AuthCubit>().signOut(),
+              ),
+            ],
           ),
-        ),
-      ),
+          bottomNavigationBar: AppKitNav(
+            currentIndex: _tab,
+            onTap: _select,
+            itemKeys: const [
+              Key('brk_tab_0'),
+              Key('brk_tab_1'),
+              Key('brk_tab_2'),
+              Key('nav_account'),
+            ],
+            items: [
+              AppNavItemData(icon: LucideIcons.house, label: l10n.brkNavHome),
+              AppNavItemData(
+                icon: LucideIcons.fileCheck,
+                label: l10n.brkNavTasks,
+                badge: open,
+              ),
+              AppNavItemData(icon: LucideIcons.upload, label: l10n.brkNavDocs),
+              AppNavItemData(icon: LucideIcons.user, label: l10n.brkNavAccount),
+            ],
+          ),
+        );
+      },
     );
   }
 }
