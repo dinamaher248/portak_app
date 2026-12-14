@@ -7,6 +7,13 @@ class AppFormatters {
 
   static String number(num value) => NumberFormat('#,##0.##', 'en').format(value);
 
+  /// An amount with the currency's own decimals: `2,845.00` for the dollar,
+  /// `2,845` for the pound.
+  static String money(num value, {int decimals = 2}) => NumberFormat(
+        decimals == 0 ? '#,##0' : '#,##0.${'0' * decimals}',
+        'en',
+      ).format(value);
+
   /// The currency label always follows the amount: `2,850 ج.س`.
   static String amount(num value, String currencyLabel) =>
       '${number(value)} $currencyLabel';

@@ -49,6 +49,13 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('bank_transfer_$lang.png'),
       );
+
+      await tester.tap(find.byKey(const Key('bank_transfer_currency_sdg')));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('bank_transfer_sdg_$lang.png'),
+      );
     });
   }
 }

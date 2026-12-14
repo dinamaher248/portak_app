@@ -3,6 +3,7 @@
   "appName": "Portak",
   "languageToggle": "العربية",
   "currencySdg": "SDG",
+  "currencyUsd": "USD",
   "actionRetry": "Try again",
   "actionApprove": "Approve",
   "actionReject": "Reject",

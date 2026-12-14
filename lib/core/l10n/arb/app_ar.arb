@@ -3,6 +3,7 @@
   "appName": "بورتك",
   "languageToggle": "English",
   "currencySdg": "ج.س",
+  "currencyUsd": "دولار",
   "actionRetry": "إعادة المحاولة",
   "actionApprove": "موافقة",
   "actionReject": "رفض",

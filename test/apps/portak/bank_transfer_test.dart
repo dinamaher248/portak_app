@@ -36,10 +36,29 @@ void main() {
     expect(find.text('بنك الخرطوم'), findsOneWidget);
     expect(find.text('20184570012'), findsOneWidget);
     expect(find.text('حماية من الدفع المكرر'), findsOneWidget);
-    expect(
-      find.text(BankTransferPage.sampleAmount.display.split(' ').first),
-      findsOneWidget,
-    );
+    expect(find.text('2,845.00'), findsOneWidget);
+    expect(find.text('دولار · QT-2027-0184'), findsOneWidget);
+  });
+
+  testWidgets('the amount switches between the dollar and the pound', (
+    tester,
+  ) async {
+    await _pumpWallet(tester);
+
+    await tester.tap(find.byKey(const Key('wallet_transfer')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('bank_transfer_currency_sdg')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2,845'), findsOneWidget);
+    expect(find.text('ج.س · QT-2027-0184'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bank_transfer_currency_usd')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2,845.00'), findsOneWidget);
+    expect(find.text('دولار · QT-2027-0184'), findsOneWidget);
   });
 
   testWidgets('the receipt upload shows the picked file', (tester) async {

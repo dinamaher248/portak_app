@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/icons/lucide_icon.dart';
 import '../../../../core/icons/lucide_icons.dart';
+import '../../../../core/l10n/formatters.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../shipment_request/domain/shipment_repository.dart';
@@ -23,6 +24,11 @@ class BankTransferPage extends StatefulWidget {
     this.reference = sampleReference,
   });
 
+  /// The currencies the transfer accepts, the dollar first: it is the default
+  /// until the pricing decides otherwise.
+  static const List<String> currencies = <String>['USD', 'SDG'];
+  static const String defaultCurrency = 'USD';
+
   /// The design's own figure, kept as the sample until a quote supplies it.
   static const Money sampleAmount = Money(284500);
   static const String sampleReference = 'QT-2027-0184';
@@ -42,6 +48,7 @@ class BankTransferPage extends StatefulWidget {
 
 class _BankTransferPageState extends State<BankTransferPage> {
   String? _receipt;
+  String _currency = BankTransferPage.defaultCurrency;
 
   Future<void> _pickReceipt() async {
     final name = await widget.picker.pick();
@@ -71,6 +78,9 @@ class _BankTransferPageState extends State<BankTransferPage> {
                     _AmountCard(
                       amount: widget.amount,
                       reference: widget.reference,
+                      currency: _currency,
+                      onCurrencyChanged: (code) =>
+                          setState(() => _currency = code),
                     ),
                     const SizedBox(height: 12),
                     _UploadCard(receipt: _receipt, onTap: _pickReceipt),
@@ -152,14 +162,23 @@ class _Header extends StatelessWidget {
 }
 
 class _AmountCard extends StatelessWidget {
-  const _AmountCard({required this.amount, required this.reference});
+  const _AmountCard({
+    required this.amount,
+    required this.reference,
+    required this.currency,
+    required this.onCurrencyChanged,
+  });
 
   final Money amount;
   final String reference;
+  final String currency;
+  final ValueChanged<String> onCurrencyChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isPound = currency == 'SDG';
+    final currencyLabel = isPound ? l10n.currencySdg : l10n.currencyUsd;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -169,18 +188,30 @@ class _AmountCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.bankTransferAmount,
-            style: const TextStyle(
-              fontFamily: AppFonts.primary,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-              color: Color(0x73FFFFFF),
-            ),
+          Row(
+            children: [
+              Text(
+                l10n.bankTransferAmount,
+                style: const TextStyle(
+                  fontFamily: AppFonts.primary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
+                  color: Color(0x73FFFFFF),
+                ),
+              ),
+              const Spacer(),
+              _CurrencyToggle(
+                currency: currency,
+                onChanged: onCurrencyChanged,
+              ),
+            ],
           ),
           Text(
-            amount.display.split(' ').first,
+            AppFormatters.money(
+              amount.minor / 100,
+              decimals: isPound ? 0 : 2,
+            ),
             key: const Key('bank_transfer_amount'),
             textDirection: TextDirection.ltr,
             style: const TextStyle(
@@ -192,7 +223,7 @@ class _AmountCard extends StatelessWidget {
             ),
           ),
           Text(
-            '${amount.currency} · $reference',
+            '$currencyLabel · $reference',
             key: const Key('bank_transfer_reference'),
             style: const TextStyle(
               fontFamily: AppFonts.primary,
@@ -214,6 +245,69 @@ class _AmountCard extends StatelessWidget {
             label: l10n.bankTransferAccountNumber,
             value: BankTransferPage.accountNumber,
             monospace: true,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The currency the customer transfers in: the dollar or the pound. The
+/// amount is one figure; each currency writes it its own way, with no rate
+/// applied, because the pricing model is not part of this pass.
+class _CurrencyToggle extends StatelessWidget {
+  const _CurrencyToggle({required this.currency, required this.onChanged});
+
+  final String currency;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    Widget option(String code, String label, Key key) {
+      final selected = code == currency;
+      return GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(code),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              height: 1.2,
+              color: selected ? AppColors.navy : const Color(0xB3FFFFFF),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0x1AFFFFFF),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          option(
+            'USD',
+            l10n.currencyUsd,
+            const Key('bank_transfer_currency_usd'),
+          ),
+          option(
+            'SDG',
+            l10n.currencySdg,
+            const Key('bank_transfer_currency_sdg'),
           ),
         ],
       ),
