@@ -518,5 +518,11 @@
   "brkDocsFromDevice": "From the device",
   "brkDocsCamera": "Take a photo",
   "brkDocsCurrent": "Current documents",
-  "brkAccRole": "Customs broker"
+  "brkAccRole": "Customs broker",
+  "drvOnbTitle1": "All your work in one place",
+  "drvOnbBody1": "Find the right trips and manage your offers and routes easily.",
+  "drvOnbTitle2": "Live tracking and transparency",
+  "drvOnbBody2": "Clear updates, recorded states and live tracking for every step of the logistics process.",
+  "drvOnbTitle3": "A trusted network around you",
+  "drvOnbBody3": "The Portak team and approved partners for faster, safer service on every trip."
 }

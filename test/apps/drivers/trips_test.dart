@@ -44,7 +44,7 @@ Future<void> _pumpAs(WidgetTester tester, String userId) async {
       config: driversConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const DriversShell(),
+      home: const DriversShell(startWithOnboarding: false),
     ),
   );
   await tester.pumpAndSettle();

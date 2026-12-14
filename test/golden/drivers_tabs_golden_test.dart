@@ -41,9 +41,15 @@ void main() {
         config: driversConfig,
         preferences: preferences,
         splashDuration: Duration.zero,
-        home: const DriversShell(),
+        home: const DriversShell(startWithOnboarding: false),
       ),
     );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('drv_onboarding.png'),
+    );
+    await tester.tap(find.byKey(const Key('onboarding_skip')));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),
