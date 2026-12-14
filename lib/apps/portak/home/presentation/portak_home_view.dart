@@ -53,23 +53,28 @@ class PortakHomeHeader extends StatelessWidget {
                     color: Color(0x80FFFFFF),
                   ),
                 ),
-                Text(
-                  displayName,
-                  key: const Key('signed_in_as'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textDirection: _directionOf(displayName),
-                  strutStyle: const StrutStyle(
-                    fontSize: 16,
-                    height: 1.3,
-                    forceStrutHeight: true,
+                SizedBox(
+                  height: 26,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Directionality(
+                      textDirection: _directionOf(displayName),
+                      child: Text(
+                    displayName,
+                    key: const Key('signed_in_as'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    // Arabic needs a taller line box than Latin at this size;
+                    // anything less clips the top of the glyphs.
+                    style: const TextStyle(
+                      fontFamily: AppFonts.primary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      height: 1.75,
+                      color: AppColors.surface,
+                    ),
+                    ),
                   ),
-                  style: const TextStyle(
-                    fontFamily: AppFonts.primary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    height: 1.3,
-                    color: AppColors.surface,
                   ),
                 ),
               ],
@@ -516,10 +521,24 @@ class ActiveShipmentCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          _RouteLine(
-                            origin: shipment.origin,
-                            destination: shipment.destination,
-                          ),
+                          if (shipment.customerName != null)
+                            Text(
+                              shipment.customerName!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: AppFonts.primary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                height: 1.4,
+                                color: AppColors.navy,
+                              ),
+                            )
+                          else
+                            _RouteLine(
+                              origin: shipment.origin,
+                              destination: shipment.destination,
+                            ),
                         ],
                       ),
                     ),
@@ -595,7 +614,7 @@ class ActiveShipmentCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        l10n.homeLastUpdate('${last.day}/${last.month}'),
+                        _liveLine(l10n, shipment, last),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -717,6 +736,19 @@ class _ArrowPainter extends CustomPainter {
 TextDirection _directionOf(String text) {
   final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
   return arabic ? TextDirection.rtl : TextDirection.ltr;
+}
+
+/// "GPS active · ETA ... · ... km" when the shipment carries those fields,
+/// otherwise the date of the last tracking event. Never a made-up value.
+String _liveLine(AppLocalizations l10n, TrackedShipment s, DateTime last) {
+  final eta = s.eta;
+  final km = s.distanceKm;
+  if (s.gpsActive && eta != null && km != null) {
+    final hh = eta.hour.toString().padLeft(2, '0');
+    final mm = eta.minute.toString().padLeft(2, '0');
+    return l10n.homeGpsLine('${eta.day}/${eta.month} $hh:$mm', km.round());
+  }
+  return l10n.homeLastUpdate('${last.day}/${last.month}');
 }
 
 class _ShipmentStatusChip extends StatelessWidget {

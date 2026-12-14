@@ -39,8 +39,15 @@ Future<void> _pumpSignedIn(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-String _balanceText(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('wallet_balance'))).data!;
+/// The balance as the screen shows it: the amount and its currency are two
+/// texts in the reference layout, so read them together.
+String _balanceText(WidgetTester tester) {
+  final amount =
+      tester.widget<Text>(find.byKey(const Key('wallet_balance'))).data!;
+  final currency =
+      tester.widget<Text>(find.byKey(const Key('wallet_currency'))).data!;
+  return '$amount $currency';
+}
 
 void main() {
   testWidgets('the list shows the three sample shipments', (tester) async {

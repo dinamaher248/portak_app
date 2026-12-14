@@ -60,6 +60,10 @@ class TrackedShipment extends Equatable {
     required this.events,
     this.quote,
     this.paid = false,
+    this.customerName,
+    this.gpsActive = false,
+    this.eta,
+    this.distanceKm,
   });
 
   final String id;
@@ -71,6 +75,13 @@ class TrackedShipment extends Equatable {
   final List<TrackingEvent> events;
   final Quote? quote;
   final bool paid;
+
+  /// Display fields the reference card shows. They are optional: when a
+  /// shipment has none, the card falls back instead of inventing a value.
+  final String? customerName;
+  final bool gpsActive;
+  final DateTime? eta;
+  final double? distanceKm;
 
   TrackingStatus get status => events.last.status;
 
@@ -85,11 +96,26 @@ class TrackedShipment extends Equatable {
         events: events,
         quote: quote ?? this.quote,
         paid: paid ?? this.paid,
+        customerName: customerName,
+        gpsActive: gpsActive,
+        eta: eta,
+        distanceKm: distanceKm,
       );
 
   @override
-  List<Object?> get props =>
-      [id, reference, origin, destination, events, quote, paid];
+  List<Object?> get props => [
+        id,
+        reference,
+        origin,
+        destination,
+        events,
+        quote,
+        paid,
+        customerName,
+        gpsActive,
+        eta,
+        distanceKm,
+      ];
 }
 
 abstract interface class TrackingRepository {

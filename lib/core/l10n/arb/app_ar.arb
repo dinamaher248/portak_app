@@ -531,5 +531,33 @@
         "type": "String"
       }
     }
+  },
+  "walletTransfer": "تحويل بنكي",
+  "walletInvoices": "الفواتير",
+  "walletReceipts": "الإيصالات",
+  "walletApprovalNotice": "يضاف الرصيد فقط بعد رفع إيصال التحويل واعتماده من فريق الحسابات. لا توجد إيداعات فورية أو خصومات مكررة.",
+  "walletSpentThisMonth": "صادر هذا الشهر",
+  "walletPendingInvoices": "فواتير معلّقة",
+  "walletRecent": "آخر المعاملات",
+  "walletSeeAll": "عرض الكل",
+  "walletComingSoon": "الشاشة دي لسه بتتبني",
+  "walletInvoiceCount": "{n} فواتير",
+  "@walletInvoiceCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpsLine": "GPS نشط · وصول متوقع: {eta} · {km} كم",
+  "@homeGpsLine": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
   }
 }

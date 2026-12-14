@@ -352,5 +352,33 @@
         "type": "String"
       }
     }
+  },
+  "walletTransfer": "Bank transfer",
+  "walletInvoices": "Invoices",
+  "walletReceipts": "Receipts",
+  "walletApprovalNotice": "Balance is added only after a transfer receipt is uploaded and approved by the accounts team. No instant deposits and no repeated deductions.",
+  "walletSpentThisMonth": "Out this month",
+  "walletPendingInvoices": "Pending invoices",
+  "walletRecent": "Recent transactions",
+  "walletSeeAll": "See all",
+  "walletComingSoon": "This screen is still being built",
+  "walletInvoiceCount": "{n} invoices",
+  "@walletInvoiceCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGpsLine": "GPS active · ETA {eta} · {km} km",
+  "@homeGpsLine": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
   }
 }

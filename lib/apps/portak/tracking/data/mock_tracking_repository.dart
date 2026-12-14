@@ -18,6 +18,10 @@ class MockTrackingRepository implements TrackingRepository {
       reference: 'SAMPLE-1001',
       origin: 'Shanghai',
       destination: 'Port Sudan',
+      customerName: 'شركة النيل للتجارة',
+      gpsActive: true,
+      eta: DateTime(2026, 12, 28, 16, 30),
+      distanceKm: 824,
       events: [
         _event(TrackingStatus.submitted, 0),
         _event(TrackingStatus.inClearance, 2),
@@ -37,6 +41,7 @@ class MockTrackingRepository implements TrackingRepository {
       reference: 'SAMPLE-1002',
       origin: 'Dubai',
       destination: 'Port Sudan',
+      customerName: 'مجموعة دلتا للاستيراد',
       events: [_event(TrackingStatus.submitted, 5)],
       quote: const Quote(
         lines: [
@@ -50,6 +55,7 @@ class MockTrackingRepository implements TrackingRepository {
       reference: 'SAMPLE-1003',
       origin: 'Istanbul',
       destination: 'Khartoum',
+      customerName: 'الوطنية للبناء',
       paid: true,
       events: [
         _event(TrackingStatus.submitted, -20),
