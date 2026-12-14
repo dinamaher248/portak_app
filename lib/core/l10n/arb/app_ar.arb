@@ -764,5 +764,21 @@
   "drvSignInRole": "سائق شاحنة",
   "signInWelcome": "مرحباً بك في بورتك",
   "drvDelivered": "تم التسليم",
-  "drvProofStrip": "تم توثيق التسليم بالصورة والتوقيع"
+  "drvProofStrip": "تم توثيق التسليم بالصورة والتوقيع",
+  "portakOnbTitle1": "كل عملياتك في مكان واحد",
+  "portakOnbBody1": "أنشئ طلباتك وتابع الشحنات من الميناء حتى بابك.",
+  "portakOnbTitle2": "متابعة لحظية وشفافة",
+  "portakOnbBody2": "تنبيهات واضحة، حالات موثّقة، وتتبع مباشر لكل خطوة في العملية اللوجستية.",
+  "portakOnbTitle3": "شبكة موثوقة حولك",
+  "portakOnbBody3": "فريق بورتك وشركاء معتمدون لخدمة أسرع وأكثر أماناً في كل رحلة.",
+  "bankTransferEyebrow": "الخطوة الأخيرة قبل التنفيذ",
+  "bankTransferTitle": "التحويل البنكي",
+  "bankTransferAmount": "المبلغ المطلوب",
+  "bankTransferBank": "البنك",
+  "bankTransferAccountName": "اسم الحساب",
+  "bankTransferAccountNumber": "رقم الحساب",
+  "bankTransferUpload": "ارفع إيصال التحويل",
+  "bankTransferUploadHint": "PDF أو صورة واضحة · حتى 10MB",
+  "bankTransferNoticeTitle": "حماية من الدفع المكرر",
+  "bankTransferNoticeBody": "يرتبط كل إيصال بعرض سعر واحد ولا يمكن استخدامه مرتين."
 }

@@ -198,6 +198,13 @@ class LucideIcons {
     ],
   );
 
+  /// The onboarding's second slide icon in the design (a paper plane).
+  static const LucideIconData navigation = LucideIconData(
+    <LucideShape>[
+      LucidePathShape('m3 11 19-9-9 19-2-8-8-2z'),
+    ],
+  );
+
   static const LucideIconData package = LucideIconData(
     <LucideShape>[
       LucidePathShape('M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'),
@@ -305,6 +312,7 @@ class LucideIcons {
     'map': map,
     'map-pin': mapPin,
     'menu': menu,
+    'navigation': navigation,
     'package': package,
     'plus': plus,
     'receipt': receipt,

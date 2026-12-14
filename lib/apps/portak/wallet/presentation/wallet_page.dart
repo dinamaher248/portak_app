@@ -4,19 +4,31 @@ import '../../../../core/icons/lucide_icon.dart';
 import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
+import '../../shipment_request/data/mock_shipment_repository.dart';
+import '../../shipment_request/domain/shipment_repository.dart';
 import '../domain/wallet.dart';
+import 'bank_transfer_page.dart';
 
 /// Balance and transactions, laid out to the Portak Figma reference: balance
 /// card with its three actions, the approval notice, two counters and the
 /// transaction list. Read only: money leaves the wallet only through an
 /// approved payment (see the shipment detail screen).
 class WalletPage extends StatefulWidget {
-  const WalletPage({super.key, required this.wallet, this.embedded = false});
+  const WalletPage({
+    super.key,
+    required this.wallet,
+    this.embedded = false,
+    this.picker,
+  });
 
   final WalletRepository wallet;
 
   /// True when the page is shown inside the shell's tab area.
   final bool embedded;
+
+  /// Supplies the receipt file on the bank transfer screen; the mock picker
+  /// stands in until the real one is connected.
+  final DocumentPicker? picker;
 
   @override
   State<WalletPage> createState() => _WalletPageState();
@@ -51,6 +63,18 @@ class _WalletPageState extends State<WalletPage> {
   void _notBuiltYet() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.l10n.walletComingSoon)),
+    );
+  }
+
+  /// The design's bank transfer screen: the amount, the account, the receipt
+  /// upload and the duplicate-payment notice.
+  Future<void> _openTransfer() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BankTransferPage(
+          picker: widget.picker ?? MockDocumentPicker(),
+        ),
+      ),
     );
   }
 
@@ -113,7 +137,7 @@ class _WalletPageState extends State<WalletPage> {
       children: [
         _BalanceCard(
           balance: balance,
-          onTransfer: _notBuiltYet,
+          onTransfer: _openTransfer,
           onInvoices: _notBuiltYet,
           onReceipts: _notBuiltYet,
         ),

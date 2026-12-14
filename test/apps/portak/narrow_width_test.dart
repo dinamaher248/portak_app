@@ -26,7 +26,7 @@ Future<void> _pump(WidgetTester tester, String lang) async {
       config: portakConfig,
       preferences: preferences,
       splashDuration: Duration.zero,
-      home: const PortakShell(),
+      home: const PortakShell(startWithOnboarding: false),
     ),
   );
   await tester.pumpAndSettle();

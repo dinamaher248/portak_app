@@ -59,7 +59,7 @@ void main() {
           config: portakConfig,
           preferences: preferences,
           splashDuration: Duration.zero,
-          home: const PortakShell(),
+          home: const PortakShell(startWithOnboarding: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -90,7 +90,7 @@ void main() {
           config: portakConfig,
           preferences: preferences,
           splashDuration: Duration.zero,
-          home: const PortakShell(),
+          home: const PortakShell(startWithOnboarding: false),
         ),
       );
       await tester.pumpAndSettle();
@@ -123,7 +123,7 @@ void main() {
           config: portakConfig,
           preferences: preferences,
           splashDuration: Duration.zero,
-          home: const PortakShell(),
+          home: const PortakShell(startWithOnboarding: false),
         ),
       );
       await tester.pumpAndSettle();

@@ -104,7 +104,7 @@ class _AppOnboardingPageState extends State<AppOnboardingPage> {
                       key: const Key('onboarding_skip'),
                       onPressed: widget.onDone,
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xB3FFFFFF),
+                        foregroundColor: const Color(0x8CFFFFFF),
                         minimumSize: const Size(AppSizes.minTouch, 36),
                       ),
                       child: Text(widget.skipLabel),
@@ -135,7 +135,7 @@ class _AppOnboardingPageState extends State<AppOnboardingPage> {
                       decoration: BoxDecoration(
                         color: i == _index
                             ? AppColors.teal
-                            : const Color(0x59FFFFFF),
+                            : const Color(0x33FFFFFF),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                     ),
@@ -196,7 +196,10 @@ class _Slide extends StatelessWidget {
             height: 64,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0x2619B8DB),
+              // The design's icon tile: white 9% on the gradient, with a
+              // white 12% hairline.
+              color: const Color(0x17FFFFFF),
+              border: Border.all(color: const Color(0x1FFFFFFF)),
               borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: LucideIcon(slide.icon, size: 28, color: AppColors.teal),
@@ -231,7 +234,7 @@ class _Slide extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w400,
               height: 1.8,
-              color: Color(0x99FFFFFF),
+              color: Color(0x8CFFFFFF),
             ),
           ),
         ],

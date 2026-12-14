@@ -8,6 +8,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../../../core/l10n/locale_cubit.dart';
+import '../../../../core/widgets/app_kit.dart';
 import '../../home/presentation/portak_drawer.dart';
 import '../../home/presentation/portak_home_view.dart';
 import '../domain/shipment_repository.dart';
@@ -451,7 +452,11 @@ class _PortakHomePageState extends State<PortakHomePage> {
             embedded: true,
           ),
           _trackingTab(activeShipment),
-          WalletPage(wallet: widget.wallet, embedded: true),
+          WalletPage(
+            wallet: widget.wallet,
+            picker: widget.picker,
+            embedded: true,
+          ),
           AccountPage(
             session: widget.session,
             repository: widget.account,
@@ -462,16 +467,27 @@ class _PortakHomePageState extends State<PortakHomePage> {
           ),
         ],
       ),
-      bottomNavigationBar: PortakBottomNav(
+      bottomNavigationBar: AppKitNav(
         currentIndex: _tab,
         onTap: _onTab,
-        badgeCount: active.length,
+        accent: AppColors.teal,
         itemKeys: const [
           Key('home_tab_0'),
           Key('home_tab_1'),
           Key('home_tab_2'),
           Key('home_tab_3'),
           Key('nav_account'),
+        ],
+        items: [
+          AppNavItemData(icon: LucideIcons.house, label: l10n.homeTabHome),
+          AppNavItemData(icon: LucideIcons.package, label: l10n.homeTabShipments),
+          AppNavItemData(icon: LucideIcons.map, label: l10n.homeTabTrack),
+          AppNavItemData(
+            icon: LucideIcons.wallet,
+            label: l10n.homeTabWallet,
+            badge: active.length,
+          ),
+          AppNavItemData(icon: LucideIcons.user, label: l10n.homeTabAccount),
         ],
       ),
     );

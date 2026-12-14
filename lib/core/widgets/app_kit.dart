@@ -17,8 +17,10 @@ class AppNavItemData {
   final int badge;
 }
 
-/// Bottom bar shared by the driver and broker shells: the active tab is
-/// tinted teal with a marker above its icon, and a tab can carry a count.
+/// Bottom bar shared by the customer, driver and broker shells: one surface,
+/// one divider and one inactive colour from the design's tokens, with the
+/// app's own [accent] on the active tab and a marker above its icon. A tab
+/// can carry a count.
 class AppKitNav extends StatelessWidget {
   const AppKitNav({
     super.key,
@@ -26,6 +28,7 @@ class AppKitNav extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     this.itemKeys,
+    this.accent = AppColors.teal,
   });
 
   final List<AppNavItemData> items;
@@ -33,12 +36,15 @@ class AppKitNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final List<Key>? itemKeys;
 
+  /// The active tab's colour: the one role accent each app declares.
+  final Color accent;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xF7FFFFFF),
-        border: Border(top: BorderSide(color: Color(0x14071A33))),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -60,9 +66,7 @@ class AppKitNav extends StatelessWidget {
                           width: 24,
                           height: 2,
                           margin: const EdgeInsets.only(bottom: 4),
-                          color: i == currentIndex
-                              ? AppColors.teal
-                              : Colors.transparent,
+                          color: i == currentIndex ? accent : Colors.transparent,
                         ),
                         Stack(
                           clipBehavior: Clip.none,
@@ -71,8 +75,8 @@ class AppKitNav extends StatelessWidget {
                               items[i].icon,
                               size: 20,
                               color: i == currentIndex
-                                  ? AppColors.teal
-                                  : const Color(0xFF94A3B8),
+                                  ? accent
+                                  : AppColors.textSecondary,
                             ),
                             if (items[i].badge > 0)
                               PositionedDirectional(
@@ -88,7 +92,7 @@ class AppKitNav extends StatelessWidget {
                                   ),
                                   alignment: Alignment.center,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFEF4444),
+                                    color: AppColors.error,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text(
@@ -116,8 +120,8 @@ class AppKitNav extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             height: 1.4,
                             color: i == currentIndex
-                                ? AppColors.teal
-                                : const Color(0xFF94A3B8),
+                                ? accent
+                                : AppColors.textSecondary,
                           ),
                         ),
                       ],

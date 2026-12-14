@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final builds = <String, (AppConfig, Widget)>{
-    'portak': (portakConfig, const PortakShell()),
+    'portak': (portakConfig, const PortakShell(startWithOnboarding: false)),
     'drivers': (driversConfig, const DriversShell(startWithOnboarding: false)),
     'broker': (brokerConfig, const BrokerShell(startWithOnboarding: false)),
     'portal': (portalConfig, const PortalShell()),

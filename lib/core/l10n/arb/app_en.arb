@@ -533,5 +533,21 @@
   "drvSignInRole": "Truck driver",
   "signInWelcome": "Welcome to Portak",
   "drvDelivered": "Delivered",
-  "drvProofStrip": "Delivery documented with photo and signature"
+  "drvProofStrip": "Delivery documented with photo and signature",
+  "portakOnbTitle1": "All your operations in one place",
+  "portakOnbBody1": "Create your requests and follow shipments from the port to your door.",
+  "portakOnbTitle2": "Live and transparent tracking",
+  "portakOnbBody2": "Clear alerts, recorded states and live tracking for every step of the logistics process.",
+  "portakOnbTitle3": "A trusted network around you",
+  "portakOnbBody3": "The Portak team and approved partners for faster, safer service on every trip.",
+  "bankTransferEyebrow": "The last step before it runs",
+  "bankTransferTitle": "Bank transfer",
+  "bankTransferAmount": "Amount required",
+  "bankTransferBank": "Bank",
+  "bankTransferAccountName": "Account name",
+  "bankTransferAccountNumber": "Account number",
+  "bankTransferUpload": "Upload the transfer receipt",
+  "bankTransferUploadHint": "PDF or a clear photo · up to 10MB",
+  "bankTransferNoticeTitle": "Duplicate-payment protection",
+  "bankTransferNoticeBody": "Each receipt is tied to one quote and cannot be used twice."
 }
