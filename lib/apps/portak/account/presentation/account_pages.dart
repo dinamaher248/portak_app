@@ -50,7 +50,12 @@ class AccountPage extends StatelessWidget {
     required this.onSignOut,
     this.totalShipments,
     this.deliveredShipments,
+    this.embedded = false,
   });
+
+  /// True when the page is shown inside the shell's tab area rather than
+  /// pushed on its own route.
+  final bool embedded;
 
   final AuthSession session;
   final AccountRepository repository;
@@ -79,7 +84,10 @@ class AccountPage extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _AccountHeader(session: session),
+          _AccountHeader(
+            session: session,
+            showBack: !embedded && Navigator.of(context).canPop(),
+          ),
           if (total != null || delivered != null)
             Container(
               key: const Key('account_stats'),
@@ -161,7 +169,7 @@ class AccountPage extends StatelessWidget {
               label: l10n.accSignOut,
               danger: true,
               onTap: () {
-                Navigator.of(context).popUntil((r) => r.isFirst);
+                if (!embedded) Navigator.of(context).popUntil((r) => r.isFirst);
                 onSignOut();
               },
             ),
@@ -178,7 +186,9 @@ class AccountPage extends StatelessWidget {
 }
 
 class _AccountHeader extends StatelessWidget {
-  const _AccountHeader({required this.session});
+  const _AccountHeader({required this.session, required this.showBack});
+
+  final bool showBack;
 
   final AuthSession session;
 
@@ -257,8 +267,7 @@ class _AccountHeader extends StatelessWidget {
           ),
           // The design reaches this screen from the bottom bar and draws no
           // back control; the app pushes it, so keep one at the far end.
-          if (Navigator.of(context).canPop())
-            const BackButton(color: AppColors.surface),
+          if (showBack) const BackButton(color: AppColors.surface),
         ],
       ),
     );

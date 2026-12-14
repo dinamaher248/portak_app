@@ -52,6 +52,10 @@ class PortakHomePage extends StatefulWidget {
 
 class _PortakHomePageState extends State<PortakHomePage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// The tab shown inside the shell. The bottom bar stays on screen for all
+  /// five, as the design draws it.
+  int _tab = 0;
   List<ShipmentRequest>? _drafts;
   List<TrackedShipment>? _shipments;
 
@@ -156,19 +160,26 @@ class _PortakHomePageState extends State<PortakHomePage> {
     );
   }
 
-  void _onTab(int index) {
-    switch (index) {
-      case 1:
-        _openTracking();
-      case 2:
-        _openActiveTracking();
-      case 3:
-        _openWallet();
-      case 4:
-        _openAccount();
-      default:
-        break;
+  Widget _trackingTab(TrackedShipment? active) {
+    if (active == null) {
+      return ShipmentsPage(
+        tracking: widget.tracking,
+        wallet: widget.wallet,
+        onCreate: _open,
+        embedded: true,
+      );
     }
+    return ShipmentDetailPage(
+      shipmentId: active.id,
+      tracking: widget.tracking,
+      wallet: widget.wallet,
+      embedded: true,
+    );
+  }
+
+  void _onTab(int index) {
+    if (_tab == index) return;
+    setState(() => _tab = index);
   }
 
   String _draftTitle(AppLocalizations l10n, ShipmentRequest d) {
@@ -219,6 +230,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
             key: const Key('drawer_shipments'),
             icon: LucideIcons.package,
             label: l10n.homeTabShipments,
+            active: _tab == 1,
             onTap: _openTracking,
           ),
           PortakDrawerItem(
@@ -235,6 +247,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
             key: const Key('drawer_wallet'),
             icon: LucideIcons.wallet,
             label: l10n.drawerWalletInvoices,
+            active: _tab == 3,
             onTap: _openWallet,
           ),
           PortakDrawerItem(
@@ -253,6 +266,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
             key: const Key('drawer_company'),
             icon: LucideIcons.user,
             label: l10n.drawerCompany,
+            active: _tab == 4,
             onTap: _openAccount,
           ),
           PortakDrawerItem(
@@ -285,7 +299,10 @@ class _PortakHomePageState extends State<PortakHomePage> {
           ),
         ],
       ),
-      body: Column(
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          Column(
         children: [
           Container(
             decoration: const BoxDecoration(gradient: AppColors.headerGradient),
@@ -427,8 +444,26 @@ class _PortakHomePageState extends State<PortakHomePage> {
           ),
         ],
       ),
+          ShipmentsPage(
+            tracking: widget.tracking,
+            wallet: widget.wallet,
+            onCreate: _open,
+            embedded: true,
+          ),
+          _trackingTab(activeShipment),
+          WalletPage(wallet: widget.wallet, embedded: true),
+          AccountPage(
+            session: widget.session,
+            repository: widget.account,
+            onSignOut: context.read<AuthCubit>().signOut,
+            totalShipments: total,
+            deliveredShipments: delivered,
+            embedded: true,
+          ),
+        ],
+      ),
       bottomNavigationBar: PortakBottomNav(
-        currentIndex: 0,
+        currentIndex: _tab,
         onTap: _onTab,
         badgeCount: active.length,
         itemKeys: const [

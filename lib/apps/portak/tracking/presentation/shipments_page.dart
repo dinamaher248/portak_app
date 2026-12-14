@@ -20,7 +20,12 @@ class ShipmentsPage extends StatefulWidget {
     required this.tracking,
     required this.wallet,
     required this.onCreate,
+    this.embedded = false,
   });
+
+  /// True when the page is shown inside the shell's tab area rather than
+  /// pushed on its own route.
+  final bool embedded;
 
   final TrackingRepository tracking;
   final WalletRepository wallet;
@@ -125,6 +130,7 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
             child: Column(
               children: [
                 _Header(
+                  showBack: !widget.embedded,
                   title: l10n.shipHomeTitle,
                   onCreate: widget.onCreate,
                   onFilter: () => ScaffoldMessenger.of(context).showSnackBar(
@@ -148,11 +154,13 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
 
 class _Header extends StatelessWidget {
   const _Header({
+    required this.showBack,
     required this.title,
     required this.onCreate,
     required this.onFilter,
   });
 
+  final bool showBack;
   final String title;
   final VoidCallback onCreate;
   final VoidCallback onFilter;
@@ -164,7 +172,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         children: [
-          if (Navigator.of(context).canPop()) ...[
+          if (showBack) ...[
             const BackButton(color: AppColors.navy),
             const SizedBox(width: 4),
           ],

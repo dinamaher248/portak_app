@@ -23,7 +23,11 @@ class ShipmentDetailPage extends StatelessWidget {
     required this.shipmentId,
     required this.tracking,
     required this.wallet,
+    this.embedded = false,
   });
+
+  /// True when the page is shown inside the shell's tab area.
+  final bool embedded;
 
   final String shipmentId;
   final TrackingRepository tracking;
@@ -39,13 +43,15 @@ class ShipmentDetailPage extends StatelessWidget {
         shipmentId,
         describe: (s) => l10n.payDescription(s.reference),
       )..load(),
-      child: const _DetailView(),
+      child: _DetailView(showBack: !embedded),
     );
   }
 }
 
 class _DetailView extends StatelessWidget {
-  const _DetailView();
+  const _DetailView({required this.showBack});
+
+  final bool showBack;
 
   Future<void> _askApproval(
     BuildContext context,
@@ -96,7 +102,10 @@ class _DetailView extends StatelessWidget {
           body = ListView(
             padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
             children: [
-              _ShipmentHeader(shipment: shipment),
+              _ShipmentHeader(
+                shipment: shipment,
+                showBack: showBack,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                 child: Column(
@@ -152,9 +161,10 @@ class _DetailView extends StatelessWidget {
 /// the shipment reference at the start edge, GPS state at the far end. The
 /// design keeps all of it inside the bar, with no route line under it.
 class _ShipmentHeader extends StatelessWidget {
-  const _ShipmentHeader({required this.shipment});
+  const _ShipmentHeader({required this.shipment, required this.showBack});
 
   final TrackedShipment shipment;
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -201,8 +211,7 @@ class _ShipmentHeader extends StatelessWidget {
           if (shipment.gpsActive) const _GpsChip(),
           // The design reaches this screen from a tab and shows no back
           // control; the app pushes it, so keep one at the far end.
-          if (Navigator.of(context).canPop())
-            const BackButton(color: AppColors.surface),
+          if (showBack) const BackButton(color: AppColors.surface),
         ],
       ),
     );

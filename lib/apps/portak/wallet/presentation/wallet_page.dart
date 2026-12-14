@@ -11,9 +11,12 @@ import '../domain/wallet.dart';
 /// transaction list. Read only: money leaves the wallet only through an
 /// approved payment (see the shipment detail screen).
 class WalletPage extends StatefulWidget {
-  const WalletPage({super.key, required this.wallet});
+  const WalletPage({super.key, required this.wallet, this.embedded = false});
 
   final WalletRepository wallet;
+
+  /// True when the page is shown inside the shell's tab area.
+  final bool embedded;
 
   @override
   State<WalletPage> createState() => _WalletPageState();
