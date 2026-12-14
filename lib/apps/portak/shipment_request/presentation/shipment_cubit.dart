@@ -101,6 +101,7 @@ class ShipmentCubit extends Cubit<ShipmentFormState> {
     String? origin,
     String? destination,
     String? goods,
+    String? cargoTypeId,
     String? factoryName,
     String? invoiceNumber,
   }) {
@@ -109,6 +110,7 @@ class ShipmentCubit extends Cubit<ShipmentFormState> {
         origin: origin,
         destination: destination,
         goods: goods,
+        cargoTypeId: cargoTypeId,
         factoryName: factoryName,
         invoiceNumber: invoiceNumber,
       ),

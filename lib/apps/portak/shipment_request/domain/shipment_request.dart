@@ -17,6 +17,7 @@ class ShipmentRequest extends Equatable {
     this.origin = '',
     this.destination = '',
     this.goods = '',
+    this.cargoTypeId,
     this.factoryName = '',
     this.invoiceNumber = '',
     this.documents = const [],
@@ -31,6 +32,10 @@ class ShipmentRequest extends Equatable {
   final String origin;
   final String destination;
   final String goods;
+
+  /// One of the cargo types the app already names (general, food, building,
+  /// other). Null until the customer picks one.
+  final String? cargoTypeId;
   final String factoryName;
   final String invoiceNumber;
 
@@ -47,6 +52,7 @@ class ShipmentRequest extends Equatable {
     String? origin,
     String? destination,
     String? goods,
+    String? cargoTypeId,
     String? factoryName,
     String? invoiceNumber,
     List<String>? documents,
@@ -76,6 +82,7 @@ class ShipmentRequest extends Equatable {
         origin,
         destination,
         goods,
+        cargoTypeId,
         factoryName,
         invoiceNumber,
         documents,

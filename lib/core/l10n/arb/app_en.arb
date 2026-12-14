@@ -441,5 +441,6 @@
   "shipCreateQuote": "Create price quote",
   "shipBundlePortToWarehouse": "Port to warehouse bundle",
   "shipHeaderTitle": "Create a logistics request",
-  "shipHeaderAutosave": "Draft saved automatically"
+  "shipHeaderAutosave": "Draft saved automatically",
+  "shipCargoType": "Cargo type"
 }

@@ -59,6 +59,10 @@ Future<void> _toReview(WidgetTester tester) async {
   await _enter(tester, 'ship_origin', 'Shanghai');
   await _enter(tester, 'ship_destination', 'Port Sudan');
   await _enter(tester, 'ship_goods', 'Spare parts');
+  // Scroll the cargo tiles clear of the fixed footer before tapping them.
+  await tester.drag(find.byType(ListView).first, const Offset(0, -260));
+  await tester.pumpAndSettle();
+  await _tap(tester, 'ship_cargo_general');
   await _tap(tester, 'ship_next');
   await _enter(tester, 'ship_factory', 'Factory A');
   await _enter(tester, 'ship_invoice', 'INV-1');

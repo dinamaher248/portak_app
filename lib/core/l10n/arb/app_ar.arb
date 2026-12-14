@@ -620,5 +620,6 @@
   "shipCreateQuote": "إنشاء عرض السعر",
   "shipBundlePortToWarehouse": "باقة الميناء إلى المستودع",
   "shipHeaderTitle": "إنشاء طلب لوجستي",
-  "shipHeaderAutosave": "مسودة محفوظة تلقائياً"
+  "shipHeaderAutosave": "مسودة محفوظة تلقائياً",
+  "shipCargoType": "نوع الحمولة"
 }

@@ -67,47 +67,13 @@ class _FormScaffold extends StatelessWidget {
                   ],
                   const SizedBox(height: AppSpacing.betweenCards),
                   _Notice(state: state),
-                  if (!state.isReview) ...[
-                    const SizedBox(height: AppSpacing.betweenCards),
-                    PrimaryButton(
-                      key: const Key('ship_next'),
-                      label: l10n.shipNext,
-                      onPressed: state.busy ? null : cubit.next,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        if (!state.isFirstStep)
-                          Expanded(
-                            child: _TallTextButton(
-                              key: const Key('ship_back'),
-                              label: l10n.shipBack,
-                              onPressed: state.busy ? null : cubit.back,
-                            ),
-                          ),
-                        Expanded(
-                          child: _TallTextButton(
-                            key: const Key('ship_save_draft'),
-                            label: l10n.shipSaveDraft,
-                            onPressed: state.busy ? null : cubit.saveDraft,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      l10n.shipSampleNote,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.bodySmall,
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
-          // The review step carries the one call to action in a bar of its own,
-          // as the design draws it, with the back and save controls above it
-          // gone: the screen is the last step.
+          // The design keeps the call to action in a bar at the foot of every
+          // step. The last step has the one button only; the others also carry
+          // back and save-draft under it.
           bottomNavigationBar: state.isReview
               ? _ReviewBar(
                   key: const Key('ship_review_bar'),
@@ -115,7 +81,17 @@ class _FormScaffold extends StatelessWidget {
                   loading: state.status == ShipmentFormStatus.submitting,
                   onSubmit: cubit.submit,
                 )
-              : null,
+              : _StepFooter(
+                  key: const Key('ship_step_footer'),
+                  nextLabel: l10n.shipNext,
+                  backLabel: state.isFirstStep ? null : l10n.shipBack,
+                  saveLabel: l10n.shipSaveDraft,
+                  note: l10n.shipSampleNote,
+                  busy: state.busy,
+                  onNext: cubit.next,
+                  onBack: cubit.back,
+                  onSaveDraft: cubit.saveDraft,
+                ),
         );
       },
     );
@@ -299,6 +275,83 @@ class _QuoteNotice extends StatelessWidget {
           fontWeight: FontWeight.w600,
           height: 1.6,
           color: AppColors.warningText,
+        ),
+      ),
+    );
+  }
+}
+
+/// The foot of the earlier steps: the next button, back and save-draft, and
+/// the sample-data note, kept out of the scrolling body so they are always
+/// reachable.
+class _StepFooter extends StatelessWidget {
+  const _StepFooter({
+    super.key,
+    required this.nextLabel,
+    required this.backLabel,
+    required this.saveLabel,
+    required this.note,
+    required this.busy,
+    required this.onNext,
+    required this.onBack,
+    required this.onSaveDraft,
+  });
+
+  final String nextLabel;
+  final String? backLabel;
+  final String saveLabel;
+  final String note;
+  final bool busy;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+  final VoidCallback onSaveDraft;
+
+  @override
+  Widget build(BuildContext context) {
+    final back = backLabel;
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: Color(0xFFE4EAF1))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PrimaryButton(
+                key: const Key('ship_next'),
+                label: nextLabel,
+                onPressed: busy ? null : onNext,
+              ),
+              Row(
+                children: [
+                  if (back != null)
+                    Expanded(
+                      child: _TallTextButton(
+                        key: const Key('ship_back'),
+                        label: back,
+                        onPressed: busy ? null : onBack,
+                      ),
+                    ),
+                  Expanded(
+                    child: _TallTextButton(
+                      key: const Key('ship_save_draft'),
+                      label: saveLabel,
+                      onPressed: busy ? null : onSaveDraft,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                note,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -621,6 +674,16 @@ class _DetailsStepState extends State<_DetailsStep> {
             style: AppTextStyles.bodySmall,
           ),
           const SizedBox(height: AppSpacing.sm),
+          Text(l10n.shipCargoType, style: AppTextStyles.bodySecondary),
+          const SizedBox(height: AppSpacing.sm),
+          for (final id in const ['general', 'food', 'building', 'other'])
+            _ChoiceTile(
+              key: Key('ship_cargo_$id'),
+              label: l10n.cargoLabel(id),
+              selected: widget.request.cargoTypeId == id,
+              onTap: () => cubit.setDetails(cargoTypeId: id),
+            ),
+          const SizedBox(height: AppSpacing.sm),
           field(const Key('ship_factory'), _factory, l10n.shipFactory,
               (v) => cubit.setDetails(factoryName: v)),
           field(const Key('ship_invoice'), _invoice, l10n.shipInvoice,
@@ -691,15 +754,17 @@ class _ReviewStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
-    final route = <String>[
-      if (request.origin.isNotEmpty) l10n.placeLabel(request.origin, lang),
-      if (request.destination.isNotEmpty)
-        l10n.placeLabel(request.destination, lang),
-    ].join(' \u2190 ');
-    final facts = <String>[
-      if (route.isNotEmpty) route,
-      if (request.goods.isNotEmpty) request.goods,
-    ].join(' \u00b7 ');
+    final origin = request.origin.isEmpty
+        ? null
+        : l10n.placeLabel(request.origin, lang);
+    final destination = request.destination.isEmpty
+        ? null
+        : l10n.placeLabel(request.destination, lang);
+    // The cargo type is the app's own vocabulary, so it reads in both
+    // languages; a typed description is the fallback when none is chosen.
+    final cargo = request.cargoTypeId != null
+        ? l10n.cargoLabel(request.cargoTypeId!)
+        : (request.goods.isEmpty ? null : request.goods);
     // The design's own bundle copy, used as the summary headline.
     final title = request.path != null
         ? l10n.shipBundlePortToWarehouse
@@ -714,7 +779,13 @@ class _ReviewStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SummaryCard(request: request, title: title, facts: facts),
+        _SummaryCard(
+          request: request,
+          title: title,
+          origin: origin,
+          destination: destination,
+          cargo: cargo,
+        ),
         // The design's card carries the headline only; the values the customer
         // typed are listed under it so the last step can still be checked.
         if (details.isNotEmpty) ...[
@@ -742,16 +813,47 @@ class _ReviewStep extends StatelessWidget {
   }
 }
 
+/// One value inside the summary line. Its direction comes from the text, so a
+/// Latin place inside an Arabic card keeps its letters in order.
+class _FactRun extends StatelessWidget {
+  const _FactRun(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: RegExp(r'[\u0600-\u06FF]').hasMatch(text)
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontFamily: AppFonts.primary,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          height: 1.6,
+          color: Color(0xB3FFFFFF),
+        ),
+      ),
+    );
+  }
+}
+
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.request,
     required this.title,
-    required this.facts,
+    required this.origin,
+    required this.destination,
+    required this.cargo,
   });
 
   final ShipmentRequest request;
   final String title;
-  final String facts;
+  final String? origin;
+  final String? destination;
+  final String? cargo;
 
   @override
   Widget build(BuildContext context) {
@@ -815,18 +917,29 @@ class _SummaryCard extends StatelessWidget {
               color: AppColors.surface,
             ),
           ),
-          if (facts.isNotEmpty) ...[
+          if (origin != null || destination != null || cargo != null) ...[
             const SizedBox(height: 4),
-            Text(
-              facts,
+            Wrap(
               key: const Key('ship_review_facts'),
-              style: const TextStyle(
-                fontFamily: AppFonts.primary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.6,
-                color: Color(0xB3FFFFFF),
-              ),
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              runSpacing: 2,
+              children: [
+                if (origin != null) _FactRun(origin!),
+                if (origin != null && destination != null)
+                  // Points along the reading direction, never hardcoded.
+                  const LucideIcon(
+                    LucideIcons.chevronRight,
+                    size: 12,
+                    color: Color(0xB3FFFFFF),
+                    flipForRtl: true,
+                  ),
+                if (destination != null) _FactRun(destination!),
+                if (cargo != null) ...[
+                  const _FactRun('\u00b7'),
+                  _FactRun(cargo!),
+                ],
+              ],
             ),
           ],
           const SizedBox(height: 12),

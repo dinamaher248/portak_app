@@ -11,6 +11,19 @@ const Map<String, String> _placesAr = {
 };
 
 extension ShipmentLabels on AppLocalizations {
+  /// The cargo types the app already names, shared with the shipment cards.
+  String cargoLabel(String id) {
+    switch (id) {
+      case 'general':
+        return trackCargoGeneral;
+      case 'food':
+        return trackCargoFood;
+      case 'building':
+        return trackCargoBuilding;
+    }
+    return trackCargoOther;
+  }
+
   /// A place as it should read in [languageCode].
   String placeLabel(String value, String languageCode) {
     if (languageCode != 'ar') return value;
