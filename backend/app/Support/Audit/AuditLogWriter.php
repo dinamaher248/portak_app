@@ -25,6 +25,7 @@ final class AuditLogWriter
         'assurance', 'phone_masked', 'email_masked', 'identifier_type', 'challenge_id', 'device_id',
         'file_id', 'purpose', 'type', 'definition_id', 'version_id', 'version_no', 'service_id', 'submission_id', 'entry_path', 'mode',
         'request_id', 'quote_id', 'shipment_id', 'fee_rule_id', 'total_minor', 'amount_minor', 'currency_code', 'version_label',
+        'job_id', 'offer_id', 'trip_id', 'vehicle_id', 'driver_id', 'case_id', 'document_id', 'licence_id', 'target_organization_id', 'minutes',
     ];
 
     /** @param array<string, mixed> $context */

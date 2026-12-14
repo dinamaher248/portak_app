@@ -16,5 +16,12 @@ return [
         'quote_issued' => ['channels' => ['in_app']],
         'shipment_status_changed' => ['channels' => ['in_app']],
         'request_info_needed' => ['channels' => ['in_app']],
+        // Step 07: transport and clearance events.
+        'transport_offer_received' => ['channels' => ['in_app']],
+        'transport_trip_assigned' => ['channels' => ['in_app']],
+        'transport_trip_rejected' => ['channels' => ['in_app']],
+        'clearance_case_assigned' => ['channels' => ['in_app']],
+        'clearance_documents_needed' => ['channels' => ['in_app']],
+        'clearance_duties_assessed' => ['channels' => ['in_app']],
     ],
 ];

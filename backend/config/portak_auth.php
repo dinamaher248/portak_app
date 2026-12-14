@@ -14,7 +14,9 @@ return [
 
     // TEMPORARY 02A limitation (not a business rule): other audiences return 403
     // audience_not_available_yet until roles, memberships and onboarding exist (02B and later).
-    'issuable_audiences' => ['customer_app', 'staff_dashboard'],
+    // Step 07 (D7-01): the organisation audiences whose modules now exist (transport portal, driver app, broker app) are
+    // issuable; eligibility still needs an ACTIVE membership of a matching role. China Partner and Storage stay closed.
+    'issuable_audiences' => ['customer_app', 'staff_dashboard', 'transport_portal', 'driver_app', 'broker_app'],
 
     'token' => [
         'ttl_minutes' => (int) env('PORTAK_TOKEN_TTL_MINUTES', 43200),

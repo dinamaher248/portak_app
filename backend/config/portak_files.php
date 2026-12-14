@@ -20,5 +20,8 @@ return [
     'purposes' => [
         // Step 05 (D5-13): attachments of dynamic-form `file` fields. Each field narrows type/size/count further.
         'form_attachment' => ['max_kb' => 10240, 'mimes' => ['application/pdf', 'image/png', 'image/jpeg'], 'audiences' => []],
+        // Step 07: customs papers uploaded by the customer; the proof of delivery photo/document uploaded by the driver (O14).
+        'clearance_document' => ['max_kb' => 10240, 'mimes' => ['application/pdf', 'image/png', 'image/jpeg'], 'audiences' => ['customer_app']],
+        'delivery_proof' => ['max_kb' => 5120, 'mimes' => ['image/png', 'image/jpeg', 'application/pdf'], 'audiences' => ['driver_app']],
     ],
 ];
