@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../domain/trip.dart';
@@ -99,11 +101,7 @@ class TripDetailPage extends StatelessWidget {
 
   Future<void> _deliver(BuildContext context) async {
     final cubit = context.read<TripsCubit>();
-    final proof = await showDialog<ProofOfDelivery>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const _ProofDialog(),
-    );
+    final proof = await showProofOfDeliveryDialog(context);
     if (proof == null) return;
     await cubit.run((r) => r.deliver(tripId, proof));
   }
@@ -184,6 +182,16 @@ class TripDetailPage extends StatelessWidget {
   }
 }
 
+/// The proof-of-delivery form, shared by the trip screen and the task detail so
+/// a driver fills the same fields wherever delivery is confirmed.
+Future<ProofOfDelivery?> showProofOfDeliveryDialog(BuildContext context) {
+  return showDialog<ProofOfDelivery>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const _ProofDialog(),
+  );
+}
+
 class _ProofDialog extends StatefulWidget {
   const _ProofDialog();
 
@@ -249,7 +257,7 @@ class _ProofDialogState extends State<_ProofDialog> {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(AppSizes.minTouch),
               ),
-              icon: const Icon(Icons.photo_camera_outlined),
+              icon: const LucideIcon(LucideIcons.camera, size: 18),
               label: Text(
                 _photo == null
                     ? l10n.tripAddPhoto

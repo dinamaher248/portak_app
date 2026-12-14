@@ -5,7 +5,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_onboarding.dart';
 import '../broker_config.dart';
-import '../broker_theme.dart';
 
 /// The broker onboarding, drawn to the reference: three slides on the shared
 /// navy gradient, then the caller's screen.

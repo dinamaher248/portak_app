@@ -10,6 +10,8 @@ import '../../../../shared/transport/domain/transport_task.dart';
 import '../../../../shared/transport/presentation/tasks_cubit.dart';
 import '../../../../shared/transport/presentation/transport_labels.dart';
 import '../../../../shared/transport/presentation/transport_widgets.dart';
+import '../../trip/presentation/trips_page.dart';
+import 'driver_task_detail_page.dart';
 
 /// Tasks tab: the tasks addressed to this driver, drawn as the reference
 /// cards. Accept, reject and counter keep the behaviour the shell already had.
@@ -88,8 +90,29 @@ class DriverTasksTab extends StatelessWidget {
               ),
             ),
             onCounter: () => _counter(context, t.id),
-            onDetails: () => showNotBuilt(context),
-            onProof: () => showNotBuilt(context),
+            onDetails: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DriverTaskDetailPage(
+                  task: t,
+                  session: session,
+                  onAccept: () => cubit.run(
+                    (r) => r.driverRespond(
+                      t.id,
+                      driverId: session.userId,
+                      response: const AcceptTask(),
+                    ),
+                  ),
+                  onReject: () => cubit.run(
+                    (r) => r.driverRespond(
+                      t.id,
+                      driverId: session.userId,
+                      response: const RejectTask(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            onProof: () => showProofOfDeliveryDialog(context),
           ),
           const SizedBox(height: 10),
         ],
@@ -127,6 +150,7 @@ class _TaskCard extends StatelessWidget {
     return AppCard(
       key: Key('task_${task.id}'),
       accentColor: accent,
+      onTap: onDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -180,7 +204,7 @@ class _TaskCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          if (awaits)
+          if (awaits) ...[
             Row(
               children: [
                 Expanded(
@@ -207,25 +231,9 @@ class _TaskCard extends StatelessWidget {
                   ),
                 ),
               ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: onDetails,
-                    child: Text(l10n.drvTaskDetails),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: onProof,
-                    child: Text(l10n.drvTaskProof),
-                  ),
-                ),
-              ],
             ),
+            const SizedBox(height: 8),
+          ],
         ],
       ),
     );

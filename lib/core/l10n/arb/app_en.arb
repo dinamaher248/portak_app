@@ -524,5 +524,10 @@
   "drvOnbTitle2": "Live tracking and transparency",
   "drvOnbBody2": "Clear updates, recorded states and live tracking for every step of the logistics process.",
   "drvOnbTitle3": "A trusted network around you",
-  "drvOnbBody3": "The Portak team and approved partners for faster, safer service on every trip."
+  "drvOnbBody3": "The Portak team and approved partners for faster, safer service on every trip.",
+  "drvTaskDetailTitle": "Task details",
+  "drvTaskPrice": "Offered price",
+  "drvTaskCounterLabel": "Your counter",
+  "drvTaskDeadline": "Assignment deadline",
+  "drvTaskProofLocal": "Proof filled on this screen only; saving it to the task waits on linking the task to a trip."
 }

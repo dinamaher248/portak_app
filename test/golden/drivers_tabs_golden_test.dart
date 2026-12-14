@@ -79,5 +79,28 @@ void main() {
         matchesGoldenFile(file),
       );
     }
+
+    // Task detail and the shared proof form, opened from the tasks tab.
+    await tester.tap(find.byKey(const Key('home_tab_1')));
+    await tester.pumpAndSettle();
+    final details = find
+        .byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('task_') &&
+            !['details', 'proof', 'counter', 'accept', 'reject']
+                .any((w2) => (w.key! as ValueKey<String>).value.contains(w2)))
+        .first;
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('drv_task_detail.png'),
+    );
+    await tester.tap(find.byKey(const Key('task_detail_proof')));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('drv_proof_dialog.png'),
+    );
   });
 }
