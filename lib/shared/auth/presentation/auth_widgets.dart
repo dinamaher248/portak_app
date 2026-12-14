@@ -20,11 +20,16 @@ class AuthScaffold extends StatelessWidget {
     required this.title,
     required this.children,
     this.subtitle,
+    this.roleLabel,
   });
 
   final AppConfig config;
   final String title;
   final String? subtitle;
+
+  /// The role this app signs in as, drawn as a chip under the app name the way
+  /// the reference does.
+  final String? roleLabel;
   final List<Widget> children;
 
   @override
@@ -68,6 +73,25 @@ class AuthScaffold extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySecondary,
               ),
+              if (roleLabel != null) ...[
+                const SizedBox(height: 6),
+                Center(
+                  child: Container(
+                    key: const Key('auth_role_chip'),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.successTint,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      roleLabel!,
+                      style: AppTextStyles.labelSmall
+                          .copyWith(color: AppColors.successText),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.section),
               Text(
                 title,

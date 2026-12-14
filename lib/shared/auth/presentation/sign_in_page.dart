@@ -47,6 +47,9 @@ class _SignInPageState extends State<SignInPage> {
         config: widget.config,
         title: l10n.signInTitle,
         subtitle: l10n.signInSubtitle,
+        roleLabel: widget.config.kind == AppKind.drivers
+            ? l10n.drvSignInRole
+            : null,
         children: [
           SegmentedButton<IdentifierKind>(
             key: const Key('sign_in_kind'),

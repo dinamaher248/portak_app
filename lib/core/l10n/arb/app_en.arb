@@ -529,5 +529,6 @@
   "drvTaskPrice": "Offered price",
   "drvTaskCounterLabel": "Your counter",
   "drvTaskDeadline": "Assignment deadline",
-  "drvTaskProofLocal": "Proof filled on this screen only; saving it to the task waits on linking the task to a trip."
+  "drvTaskProofLocal": "Proof filled on this screen only; saving it to the task waits on linking the task to a trip.",
+  "drvSignInRole": "Truck driver"
 }

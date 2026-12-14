@@ -234,6 +234,25 @@ class _TaskCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  key: Key('task_details_${task.id}'),
+                  onPressed: onDetails,
+                  child: Text(l10n.drvTaskDetails),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton(
+                  key: Key('task_proof_${task.id}'),
+                  onPressed: onProof,
+                  child: Text(l10n.drvTaskProof),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

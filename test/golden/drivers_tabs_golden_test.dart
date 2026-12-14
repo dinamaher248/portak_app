@@ -86,9 +86,7 @@ void main() {
     final details = find
         .byWidgetPredicate((w) =>
             w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('task_') &&
-            !['details', 'proof', 'counter', 'accept', 'reject']
-                .any((w2) => (w.key! as ValueKey<String>).value.contains(w2)))
+            (w.key! as ValueKey<String>).value.startsWith('task_details_'))
         .first;
     await tester.tap(details);
     await tester.pumpAndSettle();
@@ -101,6 +99,29 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('drv_proof_dialog.png'),
+    );
+  });
+
+  testWidgets('driver sign-in shows the role chip', (tester) async {
+    await _loadFonts();
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      AppRoot(
+        config: driversConfig,
+        preferences: preferences,
+        splashDuration: Duration.zero,
+        home: const DriversShell(startWithOnboarding: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _precacheIcon(tester, driversConfig.branding.logoAsset);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('drv_sign_in.png'),
     );
   });
 }
