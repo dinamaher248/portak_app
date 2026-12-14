@@ -2,19 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/app/app_config.dart';
+import '../../../core/icons/lucide_icons.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/layout.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_kit.dart';
 import '../../../shared/auth/auth.dart';
 import '../../../shared/transport/domain/transport_repository.dart';
+import '../../../shared/transport/domain/transport_task.dart';
 import '../../../shared/transport/presentation/tasks_cubit.dart';
-import '../../../shared/transport/presentation/transport_widgets.dart';
+import '../account/presentation/driver_account_tab.dart';
+import '../earnings/presentation/driver_earnings_tab.dart';
+import '../home/presentation/driver_home_tab.dart';
 import '../trip/domain/trip.dart';
+import '../trip/presentation/driver_trips_tab.dart';
 import '../trip/presentation/trips_page.dart';
+import 'presentation/driver_tasks_tab.dart';
 
-/// Signed-in home of the drivers build: tasks the office or the company
-/// addressed to this driver. A driver sees only their own tasks; there is no
-/// list of open tasks to browse.
+/// Signed-in shell of the drivers app: five tabs drawn to the reference
+/// (home, tasks, trips, earnings, account). Presentation only; the tasks and
+/// trips repositories already wired to the shell stay the source of data.
 class DriversHomePage extends StatelessWidget {
   const DriversHomePage({
     super.key,
@@ -33,144 +39,140 @@ class DriversHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => TasksCubit(repository)..load(),
-      child: _DriverTasksView(session: session, trips: trips),
+      child: _DriverShell(session: session, trips: trips),
     );
   }
 }
 
-class _DriverTasksView extends StatelessWidget {
-  const _DriverTasksView({required this.session, required this.trips});
+class _DriverShell extends StatefulWidget {
+  const _DriverShell({required this.session, required this.trips});
 
   final AuthSession session;
   final TripRepository trips;
 
-  Future<void> _counter(BuildContext context, String taskId) async {
-    final l10n = context.l10n;
-    final cubit = context.read<TasksCubit>();
-    final price = await askPrice(
-      context,
-      title: l10n.drvCounterTitle,
-      label: l10n.drvCounterPriceLabel,
-      sendLabel: l10n.drvCounterSend,
-    );
-    if (price == null) return;
-    await cubit.run(
-      (r) => r.driverRespond(
-        taskId,
-        driverId: session.userId,
-        response: CounterPrice(price),
+  @override
+  State<_DriverShell> createState() => _DriverShellState();
+}
+
+class _DriverShellState extends State<_DriverShell> {
+  int _tab = 0;
+  List<Trip>? _trips;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTrips();
+  }
+
+  Future<void> _loadTrips() async {
+    List<Trip> loaded;
+    try {
+      loaded = await widget.trips.trips(widget.session.userId);
+    } catch (_) {
+      loaded = const <Trip>[];
+    }
+    if (!mounted) return;
+    setState(() => _trips = loaded);
+  }
+
+  void _select(int index) {
+    if (_tab == index) return;
+    setState(() => _tab = index);
+  }
+
+  Future<void> _openTripsPage() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => TripsPage(
+          repository: widget.trips,
+          driverId: widget.session.userId,
+        ),
       ),
     );
+    if (mounted) await _loadTrips();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final cubit = context.read<TasksCubit>();
-    return AdaptiveShell(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: BlocBuilder<TasksCubit, TasksState>(
-            builder: (context, state) {
-              final mine = state.tasks
-                  .where((t) => t.involvesDriver(session.userId))
-                  .toList();
-              return ListView(
-                key: const Key('drivers_home'),
-                padding: const EdgeInsets.all(AppSpacing.section),
-                children: [
-                  Text(l10n.drvTitle, style: AppTextStyles.heading2),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.signedInAs(session.displayName),
-                    key: const Key('signed_in_as'),
-                    style: AppTextStyles.bodySecondary,
-                  ),
-                  const SizedBox(height: AppSpacing.betweenCards),
-                  OutlinedButton(
-                    key: const Key('nav_trips'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(AppSizes.button),
-                    ),
-                    onPressed: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => TripsPage(
-                          repository: trips,
-                          driverId: session.userId,
-                        ),
-                      ),
-                    ),
-                    child: Text(l10n.tripNav),
-                  ),
-                  TransportErrorBanner(state),
-                  const SizedBox(height: AppSpacing.betweenCards),
-                  if (state.loading)
-                    const Center(child: CircularProgressIndicator())
-                  else if (state.loadFailed)
-                    TextButton(
-                      key: const Key('drivers_retry'),
-                      onPressed: cubit.load,
-                      child: Text(l10n.trackRetry),
-                    )
-                  else if (mine.isEmpty)
-                    Text(l10n.trEmpty, key: const Key('drivers_empty')),
-                  for (final t in mine)
-                    TaskCard(
-                      task: t,
-                      actions: !t.awaitsDriver(session.userId)
-                          ? const []
-                          : [
-                              TaskButton(
-                                key: Key('accept_${t.id}'),
-                                primary: true,
-                                label: l10n.drvAccept,
-                                onPressed: () => cubit.run(
-                                  (r) => r.driverRespond(
-                                    t.id,
-                                    driverId: session.userId,
-                                    response: const AcceptTask(),
-                                  ),
-                                ),
-                              ),
-                              TaskButton(
-                                key: Key('reject_${t.id}'),
-                                label: l10n.drvReject,
-                                onPressed: () => cubit.run(
-                                  (r) => r.driverRespond(
-                                    t.id,
-                                    driverId: session.userId,
-                                    response: const RejectTask(),
-                                  ),
-                                ),
-                              ),
-                              TaskButton(
-                                key: Key('counter_${t.id}'),
-                                label: l10n.drvCounter,
-                                onPressed: () => _counter(context, t.id),
-                              ),
-                            ],
-                    ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(l10n.trSampleNote, style: AppTextStyles.bodySmall),
-                  const SizedBox(height: AppSpacing.section),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints:
-                          const BoxConstraints(minHeight: AppSizes.minTouch),
-                      child: TextButton(
-                        key: const Key('sign_out'),
-                        onPressed: () => context.read<AuthCubit>().signOut(),
-                        child: Text(l10n.signOut),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
+    return BlocBuilder<TasksCubit, TasksState>(
+      builder: (context, state) {
+        final mine = state.tasks
+            .where((t) => t.involvesDriver(widget.session.userId))
+            .toList(growable: false);
+        final awaiting = mine
+            .where((t) => t.awaitsDriver(widget.session.userId))
+            .length;
+        final available = state.tasks
+            .where((t) => !t.involvesDriver(widget.session.userId))
+            .length;
+        final trips = _trips ?? const <Trip>[];
+        final delivered = trips
+            .where((t) => t.step == TripStep.delivered)
+            .length;
+        final acceptedTotal = mine
+            .where((t) => t.status == TaskStatus.accepted)
+            .fold<int>(0, (sum, t) => sum + t.price.minor);
+        final acceptedCount =
+            mine.where((t) => t.status == TaskStatus.accepted).length;
+
+        return Scaffold(
+          backgroundColor: AppColors.pageBackground,
+          body: IndexedStack(
+            index: _tab,
+            children: [
+              DriverHomeTab(
+                session: widget.session,
+                trips: trips,
+                awaitingCount: awaiting,
+                availableCount: available,
+                onOpenTrips: () => _select(2),
+                onShowShipments: () => _select(1),
+                onNotifications: () => showNotBuilt(context),
+              ),
+              DriverTasksTab(state: state, session: widget.session),
+              DriverTripsTab(
+                trips: trips,
+                loading: _trips == null,
+                onOpen: (_) => _openTripsPage(),
+              ),
+              DriverEarningsTab(
+                acceptedTotalMinor: acceptedTotal,
+                acceptedCount: acceptedCount,
+                trips: trips,
+              ),
+              DriverAccountTab(
+                session: widget.session,
+                taskCount: mine.length,
+                deliveredTrips: delivered,
+                onSignOut: () => context.read<AuthCubit>().signOut(),
+              ),
+            ],
           ),
-        ),
-      ),
+          bottomNavigationBar: AppKitNav(
+            currentIndex: _tab,
+            onTap: _select,
+            itemKeys: const [
+              Key('home_tab_0'),
+              Key('home_tab_1'),
+              Key('nav_trips'),
+              Key('home_tab_3'),
+              Key('nav_account'),
+            ],
+            items: [
+              AppNavItemData(icon: LucideIcons.house, label: l10n.drvNavHome),
+              AppNavItemData(
+                icon: LucideIcons.package,
+                label: l10n.drvNavTasks,
+                badge: awaiting,
+              ),
+              AppNavItemData(icon: LucideIcons.map, label: l10n.drvNavTrips),
+              AppNavItemData(icon: LucideIcons.wallet, label: l10n.drvNavEarnings),
+              AppNavItemData(icon: LucideIcons.user, label: l10n.drvNavAccount),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -104,6 +104,7 @@ void main() {
       await _pumpAs(tester, 'demo-driver');
       await _tap(tester, 'nav_trips');
       expect(find.byKey(const Key('trip_trip-3')), findsNothing);
+      await _tap(tester, 'drv_trip_trip-2');
       await _tap(tester, 'trip_trip-2');
       expect(
         tester.getSize(find.byKey(const Key('trip_next'))).height,
@@ -123,6 +124,7 @@ void main() {
     testWidgets('cancelling the proof changes nothing', (tester) async {
       await _pumpAs(tester, 'demo-driver');
       await _tap(tester, 'nav_trips');
+      await _tap(tester, 'drv_trip_trip-2');
       await _tap(tester, 'trip_trip-2');
       await _tap(tester, 'trip_next');
       await _tap(tester, 'proof_cancel');
@@ -133,6 +135,7 @@ void main() {
     testWidgets('moving to the next step updates the stages', (tester) async {
       await _pumpAs(tester, 'demo-driver');
       await _tap(tester, 'nav_trips');
+      await _tap(tester, 'drv_trip_trip-1');
       await _tap(tester, 'trip_trip-1');
       await _tap(tester, 'trip_next');
       final loaded = tester.widget<ListTile>(find.byKey(const Key('step_loaded')));

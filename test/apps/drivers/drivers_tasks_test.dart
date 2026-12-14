@@ -39,6 +39,11 @@ Future<void> _pumpAs(WidgetTester tester, String userId, String name) async {
     ),
   );
   await tester.pumpAndSettle();
+  final tasksTab = find.byKey(const Key('home_tab_1'));
+  if (tasksTab.evaluate().isNotEmpty) {
+    await tester.tap(tasksTab);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -102,6 +107,7 @@ void main() {
 
   testWidgets('sign out returns to sign-in', (tester) async {
     await _pumpAs(tester, 'demo-driver', 'Demo driver');
+    await _tap(tester, 'nav_account');
     await _tap(tester, 'sign_out');
     expect(find.byKey(const Key('sign_in_page')), findsOneWidget);
   });

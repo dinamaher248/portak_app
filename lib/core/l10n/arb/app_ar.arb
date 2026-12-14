@@ -621,5 +621,80 @@
   "shipBundlePortToWarehouse": "باقة الميناء إلى المستودع",
   "shipHeaderTitle": "إنشاء طلب لوجستي",
   "shipHeaderAutosave": "مسودة محفوظة تلقائياً",
-  "shipCargoType": "نوع الحمولة"
+  "shipCargoType": "نوع الحمولة",
+  "drvNavHome": "الرئيسية",
+  "drvNavTasks": "الشحنات",
+  "drvNavTrips": "رحلاتي",
+  "drvNavEarnings": "الأرباح",
+  "drvNavAccount": "حسابي",
+  "drvHomeRole": "السائق",
+  "drvAvailable": "متاح",
+  "drvHomeActiveTrip": "الرحلة النشطة",
+  "drvHomeActiveChip": "نشطة",
+  "drvHomeNoActive": "لا توجد رحلة نشطة الآن",
+  "drvHomeConfirmDelivery": "تأكيد التسليم",
+  "drvHomeNearby": "شحنات متاحة قريبة",
+  "drvHomeNearbyCount": "{count} شحنة متاحة",
+  "@drvHomeNearbyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "drvHomeShow": "عرض",
+  "drvHomeStatAwaiting": "بانتظار ردك",
+  "drvHomeStatTasks": "مهمة مسندة",
+  "drvHomeStatTrips": "رحلات مكتملة",
+  "drvHomeStatDelivered": "من إجمالي رحلاتك",
+  "drvTasksTitle": "المهام المسندة",
+  "drvTasksCount": "{count} مهام",
+  "@drvTasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "drvTripsTitle": "رحلاتي",
+  "drvTaskDetails": "تفاصيل المسار",
+  "drvTaskProof": "إثبات التسليم",
+  "drvStAccepted": "مقبولة",
+  "drvStAwaiting": "بانتظار قبولك",
+  "drvStCounter": "سعر مقترح",
+  "drvStAssigned": "مسندة إليك",
+  "drvStQueue": "غير مسندة",
+  "drvFrom": "من",
+  "drvTo": "إلى",
+  "drvPctComplete": "{pct}% مكتمل",
+  "@drvPctComplete": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "drvTripSteps": "{done} من {total} خطوات",
+  "@drvTripSteps": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "drvEarnAcceptedValue": "قيمة المهام المقبولة",
+  "drvEarnWalletPending": "الرصيد والتحويلات تُفعّل عند ربط المحفظة",
+  "drvEarnRecent": "آخر الرحلات",
+  "drvAccRoleDriver": "سائق",
+  "drvAccVerified": "موثق",
+  "drvAccTasks": "مهمة",
+  "drvAccCompleted": "مكتملة",
+  "drvAccProfile": "تعديل الملف الشخصي",
+  "drvAccNotifications": "الإشعارات",
+  "drvAccSecurity": "الأمان والخصوصية",
+  "drvAccPayments": "طرق الدفع",
+  "drvAccSupport": "مركز الدعم"
 }

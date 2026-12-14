@@ -316,4 +316,49 @@ class LucideIcons {
     'wifi': wifi,
     'x': x,
   };
+
+  static const LucideIconData clock = LucideIconData(
+    <LucideShape>[
+      LucideCircleShape(cx: 12, cy: 12, r: 10),
+      LucidePathShape('M12 6v6l4 2'),
+    ],
+  );
+
+  static const LucideIconData star = LucideIconData(
+    <LucideShape>[
+      LucidePathShape(
+        'M11.5 2.6a.6.6 0 0 1 1 0l2.6 5.3 5.8.8a.6.6 0 0 1 .3 1l-4.2 4.1 1 5.8a.6.6 0 0 1-.9.6L12 17.5l-5.1 2.7a.6.6 0 0 1-.9-.6l1-5.8L2.8 9.7a.6.6 0 0 1 .3-1l5.8-.8z',
+      ),
+    ],
+  );
+
+  static const LucideIconData camera = LucideIconData(
+    <LucideShape>[
+      LucidePathShape(
+        'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z',
+      ),
+      LucideCircleShape(cx: 12, cy: 13, r: 3),
+    ],
+  );
+
+  static const LucideIconData alertTriangle = LucideIconData(
+    <LucideShape>[
+      LucidePathShape(
+        'm21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z',
+      ),
+      LucidePathShape('M12 9v4'),
+      LucidePathShape('M12 17h.01'),
+    ],
+  );
+
+  static const LucideIconData fileText = LucideIconData(
+    <LucideShape>[
+      LucidePathShape(
+        'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z',
+      ),
+      LucidePathShape('M14 2v5h5'),
+      LucidePathShape('M8 13h8'),
+      LucidePathShape('M8 17h5'),
+    ],
+  );
 }
