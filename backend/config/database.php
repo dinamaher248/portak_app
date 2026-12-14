@@ -94,6 +94,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Pin the session to UTC: timestamptz values written from PHP (APP_TIMEZONE=UTC) must not be shifted by the server's local zone.
+            'timezone' => 'UTC',
             'sslmode' => 'prefer',
         ],
 
@@ -111,6 +113,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Pin the session to UTC: timestamptz values written from PHP (APP_TIMEZONE=UTC) must not be shifted by the server's local zone.
+            'timezone' => 'UTC',
             'sslmode' => 'prefer',
         ],
 

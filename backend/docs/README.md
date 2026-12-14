@@ -16,6 +16,7 @@ Branch: `feature/laravel-backend-foundation`.
 | 09 | [Audit, files, notifications, reference data](09-audit-files-notifications.md) | Append-only audit trail, private files with signed URLs, in-app notifications, countries/currencies |
 | 10 | [Service catalogue and dynamic forms](10-services-and-forms.md) | Services, versioned immutable forms, condition/validation engine, submissions, seeded Sudan catalogue |
 | 11 | [Shipments and quotations](11-shipments-and-quotes.md) | Shipment requests, quotation engine, convergence, shared lifecycle, fee rules (Path 3 end to end) |
+| 12 | [Transport and clearance](12-transport-and-clearance.md) | Transport jobs/offers/trips/drivers, customs licences and clearance cases, module-owned lifecycle stages, Flutter mapping |
 
 ## Conventions used in these documents
 

@@ -59,6 +59,15 @@ final class ShipmentConvergenceService
         DB::table('shipment_status_history')->insert(['shipment_id' => $id, 'from_status' => null, 'to_status' => 'accepted', 'changed_by' => null, 'reason' => null, 'created_at' => now()]);
         app(ShipmentLifecycleService::class)->syncServiceStatuses($id, 'accepted');
 
+        // Customs clearance in scope: its case exists from the start (staff assign the office later, docs/12).
+        $scoped = DB::table('shipment_services as ss')->join('services as s', 's.id', '=', 'ss.service_id')->where('ss.shipment_id', $id)->where('s.key', 'customs_clearance')->exists();
+        if ($scoped) {
+            app(\App\Modules\Brokers\Services\ClearanceService::class)->createForShipment(
+                (object) ['id' => $id, 'customer_id' => $request->customer_id],
+                $request->organization_id === null ? null : (int) $request->organization_id,
+            );
+        }
+
         $this->audit->record('shipments.shipment.created', [
             'request_id' => (string) $request->id, 'quote_id' => (string) $quote->id, 'shipment_id' => $id,
             'total_minor' => (int) $quote->total_minor, 'currency_code' => (string) $quote->currency_code, 'entry_path' => (string) $request->entry_path,

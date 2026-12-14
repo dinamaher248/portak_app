@@ -18,9 +18,13 @@ return [
         'max_lines' => 30,
     ],
 
-    // Lifecycle stages that need a module that does not exist yet. Advancing INTO one is refused with
-    // `stage_requires_module` until the owning module (Transport, Phase 3 item 6 / Phase 4) ships and clears the entry.
-    'gated_stages' => ['transport_assigned', 'inland_in_transit', 'delivered', 'closed'],
+    // Stages whose owning module does not exist yet: refused with `stage_requires_module`. Step 07 cleared the transport
+    // and clearance stages; `closed` stays gated until settlement exists (Phase 4, O59).
+    'gated_stages' => ['closed'],
+
+    // Stages written ONLY by their owning module (transport trips, customs clearance) through
+    // ShipmentLifecycleService::advanceBySystem(): staff cannot set them by hand (`409 stage_managed_by_module`).
+    'module_stages' => ['customs_hold', 'customs_released', 'transport_assigned', 'inland_in_transit', 'delivered'],
 
     // Which fulfilment service owns which lifecycle stages (docs/06). `shipment_insurance` is an overlay: no stage.
     'stage_owners' => [

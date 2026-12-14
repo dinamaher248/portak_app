@@ -281,3 +281,6 @@ Full list, error codes and the mapping to the Flutter readiness report: [doc 10]
 
 ## Step 06 endpoints
 Shipment requests, quotations, fee rules and shipments: full list, error codes and the mapping to the Flutter readiness report in [doc 11](11-shipments-and-quotes.md). Customer: `/customer/shipment-requests` (create, services, forms, submit, cancel, quotes), `/customer/quotes/{id}` (+ `accept`, `reject`), `/customer/shipments`. Staff: `/admin/shipment-requests`, `/admin/quotes`, `/admin/fee-rules`, `/admin/shipments` (+ `advance`, `cancel`).
+
+## Step 07 endpoints
+Full list, states, error codes and the Flutter mapping: [doc 12](12-transport-and-clearance.md). Staff: `/admin/transport/jobs[/{id}]` (+ `offer`, `withdraw-offer`), `/admin/transport/settings`, `/admin/clearance-cases[/{id}]` (+ `assign`), `/admin/customs/licences` (+ `status`). Transport portal: `/transport/vehicles`, `/transport/drivers`, `/transport/jobs[/{id}]` (+ `accept`, `decline`, `assign`), `/transport/trips`. Driver app: `/driver/trips[/{id}]` (+ `accept`, `reject`, `start`, `deliver`). Broker: `/broker/cases[/{id}]` (+ `documents/{id}/review`, `duties`, `hold`, `resume`, `clear`). Customer: `GET /customer/shipments/{id}/clearance`, `POST …/clearance/documents`.

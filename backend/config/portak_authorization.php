@@ -20,12 +20,22 @@ $all = [
     // are their own permissions; only admin/super_admin hold the fee-rule and cancel ones.
     'shipments.request.read', 'shipments.request.review', 'quotes.quote.manage', 'quotes.quote.issue',
     'quotes.fee_rule.read', 'quotes.fee_rule.manage', 'shipments.shipment.read', 'shipments.shipment.advance', 'shipments.shipment.cancel',
+    // Step 07 (D7-17): staff side of transport and customs clearance. Settings and licences are admin-only.
+    'transport.admin.read', 'transport.admin.offer', 'transport.admin.settings',
+    'clearance.admin.read', 'clearance.admin.assign', 'clearance.admin.licence',
+];
+
+// Step 07: NON-protected organisation-scope permissions (the 02B rule: protected permissions never reach organisation roles).
+$org = [
+    'transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign',
+    'driver.trip.read', 'driver.trip.respond', 'driver.trip.execute',
+    'clearance.case.read', 'clearance.case.review', 'clearance.case.clear',
 ];
 
 // `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
 // whose permissions the granter lacks. Without an acting organisation they do nothing for staff (the /org routes 403).
 $admin = array_values(array_diff($all, ['organizations.platform_membership.grant', 'organizations.platform_membership.revoke']));
-$admin = array_merge($admin, ['org.member.read', 'org.member.manage']);
+$admin = array_merge($admin, ['org.member.read', 'org.member.manage'], $org); // also the Step 07 organisation permissions (grant ceiling)
 
 return [
     // key => [scope, organization_type]
@@ -49,19 +59,24 @@ return [
 
     // Every 02B permission is protected: none may ever be attached to an organisation-scope role.
     // Step 03 adds the first two NON-protected permissions: organisation owners manage their OWN existing members.
-    'permissions' => array_fill_keys($all, true) + ['org.member.read' => false, 'org.member.manage' => false],
+    'permissions' => array_fill_keys($all, true) + ['org.member.read' => false, 'org.member.manage' => false] + array_fill_keys($org, false),
 
     'role_permissions' => [
         'super_admin' => $all,
         'admin' => $admin,
         'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read', 'services.service.read', 'forms.definition.read', 'forms.submission.read',
-            'shipments.request.read', 'shipments.request.review', 'quotes.quote.manage', 'quotes.quote.issue', 'quotes.fee_rule.read', 'shipments.shipment.read', 'shipments.shipment.advance'],
-        'finance' => ['organizations.organization.read', 'users.user.read', 'shipments.request.read', 'quotes.fee_rule.read', 'shipments.shipment.read'],
+            'shipments.request.read', 'shipments.request.review', 'quotes.quote.manage', 'quotes.quote.issue', 'quotes.fee_rule.read', 'shipments.shipment.read', 'shipments.shipment.advance',
+            'transport.admin.read', 'transport.admin.offer', 'clearance.admin.read', 'clearance.admin.assign'],
+        'finance' => ['organizations.organization.read', 'users.user.read', 'shipments.request.read', 'quotes.fee_rule.read', 'shipments.shipment.read', 'transport.admin.read', 'clearance.admin.read'],
         'support' => ['organizations.organization.read', 'users.user.read'],
         // Organisation owners (D3-08) manage the existing members of their own organisation.
-        'transport_owner' => ['org.member.read', 'org.member.manage'],
+        'transport_owner' => ['org.member.read', 'org.member.manage', 'transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign'],
+        'transport_dispatcher' => ['transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign'],
+        'transport_accountant' => ['transport.fleet.read', 'transport.job.read'],
+        'driver' => ['driver.trip.read', 'driver.trip.respond', 'driver.trip.execute'],
         'china_partner_admin' => ['org.member.read', 'org.member.manage'],
-        'customs_broker' => ['org.member.read', 'org.member.manage'],
+        'customs_broker' => ['org.member.read', 'org.member.manage', 'clearance.case.read', 'clearance.case.review', 'clearance.case.clear'],
+        'customs_staff' => ['clearance.case.read', 'clearance.case.review'],
     ],
 
     'audience_roles' => [
