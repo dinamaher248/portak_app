@@ -45,7 +45,9 @@ class _SignInPageState extends State<SignInPage> {
       builder: (context, state) => AuthScaffold(
         key: const Key('sign_in_page'),
         config: widget.config,
-        title: l10n.signInTitle,
+        title: widget.config.kind == AppKind.drivers
+            ? l10n.signInWelcome
+            : l10n.signInTitle,
         subtitle: l10n.signInSubtitle,
         roleLabel: widget.config.kind == AppKind.drivers
             ? l10n.drvSignInRole

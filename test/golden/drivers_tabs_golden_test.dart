@@ -80,7 +80,7 @@ void main() {
       );
     }
 
-    // Task detail and the shared proof form, opened from the tasks tab.
+    // Back on the tasks tab, then the detail screen and the shared proof form.
     await tester.tap(find.byKey(const Key('home_tab_1')));
     await tester.pumpAndSettle();
     final details = find
@@ -100,11 +100,21 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('drv_proof_dialog.png'),
     );
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('drv_sign_in.png'),
+    );
   });
 
-  testWidgets('driver sign-in shows the role chip', (tester) async {
+  testWidgets('task card flips to the delivered strip', (tester) async {
     await _loadFonts();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      'auth_session_drivers':
+          '{"userId":"demo-driver","displayName":"محمد علي حسن",'
+              '"kind":"phone","identifier":"+249900000002",'
+              '"app":"drivers","expiresAt":null}',
+    });
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -119,9 +129,24 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _precacheIcon(tester, driversConfig.branding.logoAsset);
+    await tester.tap(find.byKey(const Key('home_tab_1')));
+    await tester.pumpAndSettle();
+    final cardProof = find
+        .byWidgetPredicate((w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('task_proof_'))
+        .first;
+    await tester.tap(cardProof);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('proof_recipient')),
+      'أحمد طه',
+    );
+    await tester.tap(find.byKey(const Key('proof_send')));
+    await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('drv_sign_in.png'),
+      matchesGoldenFile('drv_tasks_delivered.png'),
     );
   });
 }

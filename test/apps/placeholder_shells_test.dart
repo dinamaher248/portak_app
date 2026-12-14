@@ -51,7 +51,14 @@ void main() {
       );
       expect(arabic.localeName, 'ar');
       expect(find.text(config.displayName(arabic)), findsOneWidget);
-      expect(find.text(arabic.signInTitle), findsOneWidget);
+      // The drivers build headlines with the reference's welcome line and
+      // names its role; the others keep the plain sign-in title.
+      if (config.kind == AppKind.drivers) {
+        expect(find.text(arabic.signInWelcome), findsOneWidget);
+        expect(find.byKey(const Key('auth_role_chip')), findsOneWidget);
+      } else {
+        expect(find.text(arabic.signInTitle), findsOneWidget);
+      }
 
       final toggle = find.byKey(const Key('auth_language_toggle'));
       expect(tester.getSize(toggle).height, greaterThanOrEqualTo(44));
@@ -63,7 +70,11 @@ void main() {
       );
       expect(english.localeName, 'en');
       expect(find.text(config.displayName(english)), findsOneWidget);
-      expect(find.text(english.signInTitle), findsOneWidget);
+      if (config.kind == AppKind.drivers) {
+        expect(find.text(english.signInWelcome), findsOneWidget);
+      } else {
+        expect(find.text(english.signInTitle), findsOneWidget);
+      }
     });
 
     testWidgets('${entry.key} sign-in shows its own logo', (tester) async {

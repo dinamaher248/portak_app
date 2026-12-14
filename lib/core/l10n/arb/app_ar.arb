@@ -761,5 +761,8 @@
   "drvTaskCounterLabel": "سعرك المقترح",
   "drvTaskDeadline": "آخر موعد للتعيين",
   "drvTaskProofLocal": "تم تعبئة الإثبات على هذه الشاشة فقط؛ حفظه في المهمة ينتظر ربط المهمة برحلة.",
-  "drvSignInRole": "سائق شاحنة"
+  "drvSignInRole": "سائق شاحنة",
+  "signInWelcome": "مرحباً بك في بورتك",
+  "drvDelivered": "تم التسليم",
+  "drvProofStrip": "تم توثيق التسليم بالصورة والتوقيع"
 }

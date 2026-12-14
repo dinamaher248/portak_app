@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_kit.dart';
@@ -15,7 +17,7 @@ import 'driver_task_detail_page.dart';
 
 /// Tasks tab: the tasks addressed to this driver, drawn as the reference
 /// cards. Accept, reject and counter keep the behaviour the shell already had.
-class DriverTasksTab extends StatelessWidget {
+class DriverTasksTab extends StatefulWidget {
   const DriverTasksTab({
     super.key,
     required this.state,
@@ -24,6 +26,22 @@ class DriverTasksTab extends StatelessWidget {
 
   final TasksState state;
   final AuthSession session;
+
+  @override
+  State<DriverTasksTab> createState() => _DriverTasksTabState();
+}
+
+class _DriverTasksTabState extends State<DriverTasksTab> {
+  /// Tasks whose proof was recorded in this session. The reference flips such a
+  /// card to a delivered strip instead of opening a screen, so the same state
+  /// lives here.
+  final Set<String> _proven = <String>{};
+
+  Future<void> _proof(BuildContext context, String taskId) async {
+    final proof = await showProofOfDeliveryDialog(context);
+    if (proof == null || !mounted) return;
+    setState(() => _proven.add(taskId));
+  }
 
   Future<void> _counter(BuildContext context, String taskId) async {
     final l10n = context.l10n;
@@ -38,7 +56,7 @@ class DriverTasksTab extends StatelessWidget {
     await cubit.run(
       (r) => r.driverRespond(
         taskId,
-        driverId: session.userId,
+        driverId: widget.session.userId,
         response: CounterPrice(price),
       ),
     );
@@ -48,8 +66,8 @@ class DriverTasksTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cubit = context.read<TasksCubit>();
-    final mine = state.tasks
-        .where((t) => t.involvesDriver(session.userId))
+    final mine = widget.state.tasks
+        .where((t) => t.involvesDriver(widget.session.userId))
         .toList(growable: false);
     return ListView(
       key: const Key('drivers_home'),
@@ -59,11 +77,11 @@ class DriverTasksTab extends StatelessWidget {
           title: l10n.drvTasksTitle,
           actionLabel: l10n.drvTasksCount(mine.length),
         ),
-        TransportErrorBanner(state),
+        TransportErrorBanner(widget.state),
         const SizedBox(height: 8),
-        if (state.loading)
+        if (widget.state.loading)
           const Center(child: CircularProgressIndicator())
-        else if (state.loadFailed)
+        else if (widget.state.loadFailed)
           TextButton(
             key: const Key('drivers_retry'),
             onPressed: cubit.load,
@@ -74,18 +92,19 @@ class DriverTasksTab extends StatelessWidget {
         for (final t in mine) ...[
           _TaskCard(
             task: t,
-            session: session,
+            session: widget.session,
+            proofDone: _proven.contains(t.id),
             onAccept: () => cubit.run(
               (r) => r.driverRespond(
                 t.id,
-                driverId: session.userId,
+                driverId: widget.session.userId,
                 response: const AcceptTask(),
               ),
             ),
             onReject: () => cubit.run(
               (r) => r.driverRespond(
                 t.id,
-                driverId: session.userId,
+                driverId: widget.session.userId,
                 response: const RejectTask(),
               ),
             ),
@@ -94,25 +113,25 @@ class DriverTasksTab extends StatelessWidget {
               MaterialPageRoute<void>(
                 builder: (_) => DriverTaskDetailPage(
                   task: t,
-                  session: session,
+                  session: widget.session,
                   onAccept: () => cubit.run(
                     (r) => r.driverRespond(
                       t.id,
-                      driverId: session.userId,
+                      driverId: widget.session.userId,
                       response: const AcceptTask(),
                     ),
                   ),
                   onReject: () => cubit.run(
                     (r) => r.driverRespond(
                       t.id,
-                      driverId: session.userId,
+                      driverId: widget.session.userId,
                       response: const RejectTask(),
                     ),
                   ),
                 ),
               ),
             ),
-            onProof: () => showProofOfDeliveryDialog(context),
+            onProof: () => _proof(context, t.id),
           ),
           const SizedBox(height: 10),
         ],
@@ -132,6 +151,7 @@ class _TaskCard extends StatelessWidget {
     required this.onCounter,
     required this.onDetails,
     required this.onProof,
+    required this.proofDone,
   });
 
   final TransportTask task;
@@ -141,12 +161,16 @@ class _TaskCard extends StatelessWidget {
   final VoidCallback onCounter;
   final VoidCallback onDetails;
   final VoidCallback onProof;
+  final bool proofDone;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final awaits = task.awaitsDriver(session.userId);
-    final (label, fg, bg, accent) = _status(l10n, task.status);
+    final (label, fg, bg, accent) = proofDone
+        ? (l10n.drvDelivered, AppColors.successText, AppColors.successTint,
+            AppColors.success)
+        : _status(l10n, task.status);
     return AppCard(
       key: Key('task_${task.id}'),
       accentColor: accent,
@@ -234,25 +258,58 @@ class _TaskCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  key: Key('task_details_${task.id}'),
-                  onPressed: onDetails,
-                  child: Text(l10n.drvTaskDetails),
-                ),
+          if (proofDone)
+            Container(
+              key: Key('task_proof_done_${task.id}'),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.successTint,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton(
-                  key: Key('task_proof_${task.id}'),
-                  onPressed: onProof,
-                  child: Text(l10n.drvTaskProof),
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const LucideIcon(
+                    LucideIcons.check,
+                    size: 16,
+                    color: AppColors.successText,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      l10n.drvProofStrip,
+                      style: AppTextStyles.bodySmall
+                          .copyWith(color: AppColors.successText),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: Key('task_details_${task.id}'),
+                    onPressed: onDetails,
+                    child: Text(l10n.drvTaskDetails),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    key: Key('task_proof_${task.id}'),
+                    onPressed: onProof,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(l10n.drvTaskProof),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

@@ -66,13 +66,7 @@ class AuthScaffold extends StatelessWidget {
                       const Icon(Icons.dashboard_outlined, size: 72),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                config.displayName(l10n),
-                key: const Key('auth_app_name'),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySecondary,
-              ),
+
               if (roleLabel != null) ...[
                 const SizedBox(height: 6),
                 Center(
@@ -92,12 +86,19 @@ class AuthScaffold extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.section),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 title,
                 key: const Key('auth_title'),
                 textAlign: TextAlign.center,
                 style: AppTextStyles.heading2,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                config.displayName(l10n),
+                key: const Key('auth_app_name'),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySecondary,
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: AppSpacing.sm),
