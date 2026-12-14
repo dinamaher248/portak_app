@@ -1,0 +1,15 @@
+<?php
+
+return [
+    'types' => [
+        'quote_issued' => ['title' => 'عرض السعر جاهز', 'body' => 'عرض السعر :reference في انتظار قرارك.'],
+        'shipment_status_changed' => ['title' => 'تحديث الشحنة', 'body' => 'تغيرت حالة الشحنة :tracking_number.'],
+        'request_info_needed' => ['title' => 'مطلوب معلومات إضافية', 'body' => 'يحتاج الطلب :reference إلى معلومات إضافية منك.'],
+        'transport_offer_received' => ['title' => 'مهمة نقل جديدة', 'body' => 'عُرضت الشحنة :tracking_number على شركتك.'],
+        'transport_trip_assigned' => ['title' => 'رحلة جديدة', 'body' => 'تم تعيينك لرحلة الشحنة :tracking_number. يرجى القبول أو الرفض.'],
+        'transport_trip_rejected' => ['title' => 'رفض السائق الرحلة', 'body' => 'رفض السائق رحلة الشحنة :tracking_number. عيّن سائقاً آخر.'],
+        'clearance_case_assigned' => ['title' => 'ملف تخليص جديد', 'body' => 'تم تعيين الشحنة :tracking_number لمكتبك للتخليص الجمركي.'],
+        'clearance_documents_needed' => ['title' => 'مطلوب مستندات', 'body' => 'تحتاج الشحنة :tracking_number إلى مستندات جمركية منك.'],
+        'clearance_duties_assessed' => ['title' => 'تم تقدير الرسوم الجمركية', 'body' => 'تم تقدير الرسوم الجمركية للشحنة :tracking_number.'],
+    ],
+];

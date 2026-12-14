@@ -11,3 +11,5 @@ export 'domain/session_store.dart';
 export 'presentation/auth_cubit.dart';
 export 'presentation/auth_state.dart';
 export 'presentation/sign_in_gate.dart';
+export 'presentation/auth_shell_route.dart';
+export 'presentation/session_scope.dart';

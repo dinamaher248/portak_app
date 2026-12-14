@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Shipments\Http\Controllers\AdminShipmentController;
+use App\Modules\Shipments\Http\Controllers\CustomerShipmentController;
+use App\Modules\Shipments\Http\Controllers\CustomerShipmentRequestController;
+use Illuminate\Support\Facades\Route;
+
+/* Step 06. Customer requests and shipments (customer_app); staff review and lifecycle (staff_dashboard, mutations need a verified second factor). */
+Route::prefix('customer')->middleware(['auth:sanctum', 'token.audience:customer_app', 'account.active', 'rls.session', 'acting.organization'])->group(function (): void {
+    Route::get('shipment-requests', [CustomerShipmentRequestController::class, 'index']);
+    Route::post('shipment-requests', [CustomerShipmentRequestController::class, 'store']);
+    Route::get('shipment-requests/{id}', [CustomerShipmentRequestController::class, 'show']);
+    Route::put('shipment-requests/{id}/services', [CustomerShipmentRequestController::class, 'services']);
+    Route::put('shipment-requests/{id}/forms', [CustomerShipmentRequestController::class, 'attachForm']);
+    Route::post('shipment-requests/{id}/submit', [CustomerShipmentRequestController::class, 'submit']);
+    Route::post('shipment-requests/{id}/cancel', [CustomerShipmentRequestController::class, 'cancel']);
+    Route::get('shipment-requests/{id}/quotes', [CustomerShipmentRequestController::class, 'quotes']);
+
+    Route::get('shipments', [CustomerShipmentController::class, 'index']);
+    Route::get('shipments/{id}', [CustomerShipmentController::class, 'show']);
+});
+
+Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashboard', 'account.active', 'rls.session', 'acting.organization'])->group(function (): void {
+    Route::get('shipment-requests', [AdminShipmentController::class, 'requests'])->middleware('permission:shipments.request.read');
+    Route::get('shipment-requests/{id}', [AdminShipmentController::class, 'showRequest'])->middleware('permission:shipments.request.read');
+    Route::get('shipments', [AdminShipmentController::class, 'shipments'])->middleware('permission:shipments.shipment.read');
+    Route::get('shipments/{id}', [AdminShipmentController::class, 'showShipment'])->middleware('permission:shipments.shipment.read');
+
+    Route::middleware('second_factor.verified')->group(function (): void {
+        Route::post('shipment-requests/{id}/request-info', [AdminShipmentController::class, 'requestInfo'])->middleware('permission:shipments.request.review');
+        Route::post('shipment-requests/{id}/reject', [AdminShipmentController::class, 'rejectRequest'])->middleware('permission:shipments.request.review');
+        Route::post('shipments/{id}/advance', [AdminShipmentController::class, 'advance'])->middleware('permission:shipments.shipment.advance');
+        Route::post('shipments/{id}/cancel', [AdminShipmentController::class, 'cancel'])->middleware('permission:shipments.shipment.cancel');
+    });
+});

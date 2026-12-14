@@ -34,21 +34,28 @@ class _OfficeView extends StatelessWidget {
     final cubit = context.read<TasksCubit>();
     final chosen = await showDialog<String>(
       context: context,
-      builder: (_) => SimpleDialog(
-        key: const Key('party_dialog'),
-        title: Text(l10n.offChooseParty),
-        children: [
-          for (final p in state.parties.where((p) => p.canReceiveOffer))
-            SimpleDialogOption(
-              key: Key('party_${p.id}'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.section,
-                vertical: AppSpacing.betweenCards,
-              ),
-              onPressed: () => Navigator.of(context).pop(p.id),
-              child: Text('${p.name} · ${l10n.partyKindLabel(p.kind)}'),
-            ),
-        ],
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        // Read the parties when the dialog is drawn, so it always shows the
+        // latest list.
+        child: BlocBuilder<TasksCubit, TasksState>(
+          builder: (context, live) => SimpleDialog(
+            key: const Key('party_dialog'),
+            title: Text(l10n.offChooseParty),
+            children: [
+              for (final p in live.parties.where((p) => p.canReceiveOffer))
+                SimpleDialogOption(
+                  key: Key('party_${p.id}'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.section,
+                    vertical: AppSpacing.betweenCards,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(p.id),
+                  child: Text('${p.name} · ${l10n.partyKindLabel(p.kind)}'),
+                ),
+            ],
+          ),
+        ),
       ),
     );
     if (chosen == null) return;

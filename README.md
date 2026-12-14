@@ -1,269 +1,89 @@
-# Portak - Professional Logistics App
+# PORTAK (بورتك) — Flutter client
 
-![Portak Logo](assets/images/logo.png)
+Logistics platform for Sudan (hub: Port Sudan). This repository is the Flutter
+side only. The Laravel backend lives on its own branch and is not touched here.
 
-**Portak** is a cutting-edge Flutter application designed to revolutionize port logistics and cargo management. It provides traders, drivers, and logistics companies with a seamless platform to manage shipments from ports to final destinations.
+One repository builds **three apps** and **one web-only portals build**:
 
-## 🌟 Features
+| Build | Entry point | Who uses it |
+|---|---|---|
+| Portak | `lib/main_portak.dart` | Customers: request a shipment, track it, quotes, wallet, account |
+| Portak Drivers | `lib/main_drivers.dart` | Company and independent drivers: assigned tasks, trips, proof of delivery |
+| Portak Broker | `lib/main_broker.dart` | Customs brokers: clearance requests, document review, duties |
+| Portals (web) | `lib/main_portal.dart` | Admin (transport assignment, access), China partner, Storage partner, transport company |
 
-### Core Features
-- **📦 Shipment Management** - Create, track, and manage shipments with ease
-- **🗺️ Real-time Tracking** - GPS-enabled tracking from port to destination
-- **🏪 Customs Clearance** - Streamlined customs documentation and procedures
-- **💾 Storage Management** - Manage warehouse storage and inventory
-- **💳 Wallet & Payments** - Secure payment processing and wallet management
-- **🔔 Notifications** - Real-time updates on shipment status
-- **👥 Multi-user Support** - Different roles (Trader, Driver, Admin)
-- **🌍 Multi-location** - Support for multiple ports and destinations
+There is no default entry point: always pass `-t`.
 
-### Technical Features
-- ✅ Clean Architecture
-- ✅ Responsive Design (Mobile & Tablet)
-- ✅ Offline Support
-- ✅ Dark Mode Ready
-- ✅ Internationalization (i18n) Ready
-- ✅ Firebase Integration Ready
-- ✅ API Integration Ready
+## Status
 
-## 📱 Screenshots
+All data is **mock**: every screen goes through a repository interface with an
+in-memory implementation, and nothing talks to a server. Behaviour the client
+has not confirmed is isolated in `*_rules.dart` files and marked `SAMPLE` or
+`OPEN`. See [docs/api_readiness_report.md](docs/api_readiness_report.md) for what
+the API contract must cover, and [docs/build_targets.md](docs/build_targets.md)
+for building each target.
 
-[Add screenshots here]
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **Framework**: Flutter 3.0+
-- **Language**: Dart
-- **UI**: Material Design 3
-
-### State Management
-- **Provider** (recommended)
-- **Bloc** (alternative)
-
-### Backend Integration
-- **HTTP Client**: Dio
-- **JSON Serialization**: json_serializable
-
-### Local Storage
-- **SharedPreferences** - Simple key-value storage
-- **Hive** - Local database
-
-### Additional Libraries
-- **Google Maps** - Location tracking
-- **Firebase** - Push notifications
-- **Image Picker** - Image upload
-- **Connectivity Plus** - Network status
-
-## 📋 Project Structure
+## Run
 
 ```
-portak_app/
-├── lib/
-│   ├── config/              # App configuration
-│   │   ├── theme.dart       # Colors, text styles, themes
-│   │   ├── constants.dart   # App constants and strings
-│   │   └── app_routes.dart  # Navigation routes
-│   │
-│   ├── models/              # Data models
-│   │   ├── shipment_model.dart
-│   │   ├── user_model.dart
-│   │   ├── wallet_model.dart
-│   │   └── notification_model.dart
-│   │
-│   ├── screens/             # UI screens
-│   │   ├── splash_screen.dart
-│   │   ├── onboarding_screen.dart
-│   │   ├── dashboard_screen.dart
-│   │   ├── add_shipment_screen.dart
-│   │   ├── shipment_tracking_screen.dart
-│   │   ├── notifications_screen.dart
-│   │   ├── wallet_screen.dart
-│   │   └── profile_screen.dart
-│   │
-│   ├── widgets/             # Reusable components
-│   │   ├── custom_app_bar.dart
-│   │   ├── custom_button.dart
-│   │   ├── custom_text_field.dart
-│   │   ├── shipment_card.dart
-│   │   ├── bottom_nav_bar.dart
-│   │   └── custom_dialog.dart
-│   │
-│   ├── services/            # Business logic
-│   │   ├── api_service.dart
-│   │   ├── storage_service.dart
-│   │   └── notification_service.dart
-│   │
-│   ├── utils/               # Helper functions
-│   │   ├── validators.dart
-│   │   ├── formatters.dart
-│   │   └── extensions.dart
-│   │
-│   └── main.dart            # App entry point
-│
-├── assets/
-│   ├── images/              # App images
-│   ├── icons/               # Custom icons
-│   └── fonts/               # Custom fonts
-│
-├── test/                    # Unit tests
-├── integration_test/        # Integration tests
-├── pubspec.yaml            # Dependencies
-└── README.md               # This file
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Flutter SDK 3.0.0 or higher
-- Dart SDK 3.0.0 or higher
-- Android Studio / Xcode
-- Git
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone https://github.com/yourusername/portak_app.git
-cd portak_app
-```
-
-2. **Get dependencies**
-```bash
 flutter pub get
+flutter gen-l10n
+flutter run --flavor portak -t lib/main_portak.dart --dart-define=PORTAK_DEMO=true
 ```
 
-3. **Run the app**
-```bash
-flutter run
+`PORTAK_DEMO=true` turns on the mock sign-in (sample accounts, code `123456`).
+Without it, sign-in has no working repository, which is how a production build
+behaves until the real API is wired in. Web: `flutter run -d chrome -t lib/main_portal.dart --dart-define=PORTAK_DEMO=true`.
+More commands and the sample accounts are in [QUICK_START.md](QUICK_START.md).
+
+## Test
+
 ```
-
-### For detailed setup instructions, see [SETUP_GUIDE.md](SETUP_GUIDE.md)
-
-## 📖 Documentation
-
-- **[SETUP_GUIDE.md](SETUP_GUIDE.md)** - Complete setup and implementation guide
-- **[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** - Detailed project structure explanation
-- **[API_DOCUMENTATION.md](API_DOCUMENTATION.md)** - API integration guide
-
-## 🎨 Design System
-
-### Colors
-- **Primary Dark**: `#003366` (Navy Blue)
-- **Primary Light**: `#004D99`
-- **Secondary**: `#FF9500` (Orange)
-- **Success**: `#4CAF50` (Green)
-- **Warning**: `#FFC107` (Yellow)
-- **Error**: `#F44336` (Red)
-
-### Typography
-- **Heading 1**: 32px, Bold
-- **Heading 2**: 28px, Bold
-- **Body Large**: 16px, Regular
-- **Body Medium**: 14px, Regular
-- **Label**: 12-14px, Semi-bold
-
-### Spacing
-- **Small**: 8px
-- **Medium**: 16px
-- **Large**: 24px
-- **X-Large**: 32px
-
-## 🔐 Security
-
-- ✅ Secure API communication (HTTPS)
-- ✅ Token-based authentication
-- ✅ Encrypted local storage
-- ✅ Input validation
-- ✅ SQL injection prevention
-
-## 📊 Performance
-
-- ⚡ Optimized build size (~50MB)
-- ⚡ Fast startup time (~2 seconds)
-- ⚡ Smooth animations (60 FPS)
-- ⚡ Efficient memory usage
-
-## 🧪 Testing
-
-### Run Tests
-```bash
-# Unit tests
+flutter analyze
 flutter test
-
-# Integration tests
-flutter test integration_test/
-
-# Coverage
-flutter test --coverage
 ```
 
-## 📦 Building
+Tests live in `test/` and mirror `lib/`. `test/architecture/` enforces the
+import rules below; `test/core/l10n_parity_test.dart` keeps Arabic and English
+texts in step.
 
-### Android APK
-```bash
-flutter build apk --release
+## Structure
+
+```
+lib/
+  main_*.dart        one entry point per build
+  core/              app shell, theme, layout, l10n, navigation, shared widgets
+  shared/            auth, transport workflow, account page used by several builds
+  apps/<name>/       portak, drivers, broker (feature-first)
+  portals/           admin, china_partner, storage_partner, transport_company, access
 ```
 
-### iOS IPA
-```bash
-flutter build ios --release
-```
+Each feature has `domain/` (entities, rules, repository interface), `data/`
+(mock repository) and `presentation/` (cubit, pages). Import rules, checked by
+a test: `core` imports `core`; `shared` imports `core`, `shared`; `apps/x` and
+`portals` import `core`, `shared` and themselves. Apps and portals never import
+each other.
 
-### Web
-```bash
-flutter build web --release
-```
+## Navigation
 
-## 🔄 CI/CD
+`go_router` with one routes function per build (`portakRoutes`, `driversRoutes`,
+`brokerRoutes`, `portalRoutes`). Signed-in pages sit inside a shell with a
+bottom bar or side rail (`AdaptiveShell`). Every page has an address, so links,
+Back and refresh work on web and mobile; asking for a page before signing in
+shows sign-in first. Data sources are optional parameters of these functions,
+which is where the real API plugs in.
 
-This project is configured for continuous integration using GitHub Actions. See `.github/workflows/` for details.
+## Principles
 
-## 🤝 Contributing
+- Arabic first with English, right-to-left aware; touch targets at least 44 px.
+- State with `flutter_bloc` and `Equatable`; money in minor units.
+- No button without an action. Every wallet deduction needs the customer's
+  explicit approval.
+- Business rules the client has not confirmed are never invented: they stay in
+  a rules file as labelled samples.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## Older notes
 
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👥 Authors
-
-- **Your Name** - Initial work
-
-## 🙏 Acknowledgments
-
-- Flutter team for the amazing framework
-- Material Design for design guidelines
-- All contributors and testers
-
-## 📞 Support
-
-For support, email support@portak.com or open an issue on GitHub.
-
-## 🗺️ Roadmap
-
-### Version 1.0 (Current)
-- ✅ Basic shipment management
-- ✅ Real-time tracking
-- ✅ User authentication
-- ✅ Wallet integration
-
-### Version 1.1 (Planned)
-- 🔄 Advanced analytics
-- 🔄 Multi-language support
-- 🔄 Dark mode
-- 🔄 Offline mode
-
-### Version 2.0 (Future)
-- 🔄 AI-powered route optimization
-- 🔄 Blockchain integration
-- 🔄 IoT sensor integration
-- 🔄 Advanced reporting
-
----
-
-**Made with ❤️ by the Portak Team**
+`SETUP_GUIDE.md`, `PROJECT_STRUCTURE.md`, `IMPLEMENTATION_ROADMAP.md` and
+`ANDROID_STUDIO_SETUP.md` predate the current structure and are kept only for
+history.

@@ -4,7 +4,6 @@
     { "name": "Portak (Android)", "request": "launch", "type": "dart", "program": "lib/main_portak.dart", "args": ["--flavor", "portak"] },
     { "name": "Portak Drivers (Android)", "request": "launch", "type": "dart", "program": "lib/main_drivers.dart", "args": ["--flavor", "drivers"] },
     { "name": "Portak Broker (Android)", "request": "launch", "type": "dart", "program": "lib/main_broker.dart", "args": ["--flavor", "broker"] },
-    { "name": "Legacy app (Android)", "request": "launch", "type": "dart", "program": "lib/main.dart", "args": ["--flavor", "legacy"] },
     { "name": "Portak (web)", "request": "launch", "type": "dart", "program": "lib/main_portak.dart", "deviceId": "chrome" },
     { "name": "Portak Drivers (web)", "request": "launch", "type": "dart", "program": "lib/main_drivers.dart", "deviceId": "chrome" },
     { "name": "Portak Broker (web)", "request": "launch", "type": "dart", "program": "lib/main_broker.dart", "deviceId": "chrome" },

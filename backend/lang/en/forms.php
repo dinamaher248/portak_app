@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'errors' => [
+        'required' => 'This field is required.',
+        'unknown_field' => 'This field is not part of the form.',
+        'invalid_type' => 'The value has the wrong type.',
+        'too_long' => 'Use at most :max characters.',
+        'too_short' => 'Use at least :min characters.',
+        'pattern' => 'The value has an invalid format.',
+        'email' => 'Enter a valid email address.',
+        'phone' => 'Enter the phone number in international format, e.g. +249912345678.',
+        'number' => 'Enter a valid number.',
+        'decimals' => 'Use at most :max decimal places.',
+        'min' => 'The value must be at least :min.',
+        'max' => 'The value must be at most :max.',
+        'date' => 'Enter a valid date (YYYY-MM-DD).',
+        'date_min' => 'The date must be on or after :min.',
+        'date_max' => 'The date must be on or before :max.',
+        'option' => 'Choose one of the listed options.',
+        'too_few' => 'Choose at least :min.',
+        'too_many' => 'Choose at most :max.',
+        'country' => 'Choose a valid country.',
+        'currency' => 'Choose a valid currency.',
+        'files_min' => 'Attach at least :min file(s).',
+        'files_max' => 'Attach at most :max file(s).',
+        'file_type' => 'This file type is not accepted here.',
+        'file_size' => 'The file is larger than :max KB.',
+        'file_unavailable' => 'The file cannot be used.',
+    ],
+];

@@ -38,26 +38,37 @@ class _CompanyView extends StatelessWidget {
   Future<void> _chooseDriver(BuildContext context, TasksState state, String taskId) async {
     final l10n = context.l10n;
     final cubit = context.read<TasksCubit>();
-    final drivers = state.parties
-        .where((p) => p.kind == PartyKind.companyDriver && p.companyId == companyId)
-        .toList();
     final chosen = await showDialog<String>(
       context: context,
-      builder: (_) => SimpleDialog(
-        key: const Key('driver_dialog'),
-        title: Text(l10n.coChooseDriver),
-        children: [
-          for (final d in drivers)
-            SimpleDialogOption(
-              key: Key('driver_${d.id}'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.section,
-                vertical: AppSpacing.betweenCards,
-              ),
-              onPressed: () => Navigator.of(context).pop(d.id),
-              child: Text(d.name),
-            ),
-        ],
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        // Read the drivers when the dialog is drawn, so it always shows the
+        // latest list.
+        child: BlocBuilder<TasksCubit, TasksState>(
+          builder: (context, live) {
+            final drivers = live.parties
+                .where((p) =>
+                    p.kind == PartyKind.companyDriver &&
+                    p.companyId == companyId)
+                .toList();
+            return SimpleDialog(
+              key: const Key('driver_dialog'),
+              title: Text(l10n.coChooseDriver),
+              children: [
+                for (final d in drivers)
+                  SimpleDialogOption(
+                    key: Key('driver_${d.id}'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.section,
+                      vertical: AppSpacing.betweenCards,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(d.id),
+                    child: Text(d.name),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
     if (chosen == null) return;

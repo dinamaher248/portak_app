@@ -15,6 +15,7 @@ import '../earnings/presentation/driver_earnings_tab.dart';
 import '../home/presentation/driver_home_tab.dart';
 import '../trip/domain/trip.dart';
 import '../trip/presentation/driver_trips_tab.dart';
+import '../trip/presentation/trips_cubit.dart';
 import '../trip/presentation/trips_page.dart';
 import 'presentation/driver_tasks_tab.dart';
 
@@ -83,9 +84,12 @@ class _DriverShellState extends State<_DriverShell> {
   Future<void> _openTripsPage() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => TripsPage(
-          repository: widget.trips,
-          driverId: widget.session.userId,
+        // The trips screen reads its cubit from above (the drivers routes
+        // build one the same way), so opening it from here provides one.
+        builder: (_) => BlocProvider(
+          create: (_) =>
+              TripsCubit(widget.trips, widget.session.userId)..load(),
+          child: const TripsPage(),
         ),
       ),
     );

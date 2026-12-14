@@ -11,14 +11,17 @@ class ShellDestination extends Equatable {
     required this.icon,
     required this.label,
     this.selectedIcon,
+    this.key,
   });
 
+  /// Optional key put on the destination, for tests.
+  final Key? key;
   final IconData icon;
   final IconData? selectedIcon;
   final String label;
 
   @override
-  List<Object?> get props => [icon, selectedIcon, label];
+  List<Object?> get props => [icon, selectedIcon, label, key];
 }
 
 /// Page frame that adapts to the window width: bottom bar on phones, side
@@ -64,6 +67,7 @@ class AdaptiveShell extends StatelessWidget {
           destinations: [
             for (final d in destinations)
               NavigationDestination(
+                key: d.key,
                 icon: Icon(d.icon),
                 selectedIcon: Icon(d.selectedIcon ?? d.icon),
                 label: d.label,
@@ -89,7 +93,7 @@ class AdaptiveShell extends StatelessWidget {
               destinations: [
                 for (final d in destinations)
                   NavigationRailDestination(
-                    icon: Icon(d.icon),
+                    icon: Icon(d.icon, key: d.key),
                     selectedIcon: Icon(d.selectedIcon ?? d.icon),
                     label: Text(d.label),
                   ),
