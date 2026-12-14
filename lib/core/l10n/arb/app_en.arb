@@ -412,5 +412,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "drawerPromoBadge": "New",
+  "drawerPromoTitle": "Export solutions, product to port",
+  "drawerPromoAction": "See the route",
+  "drawerProtected": "Your account is protected and verified",
+  "drawerServices": "Portak services",
+  "drawerJourney": "Import and export journey",
+  "drawerWalletInvoices": "Wallet and invoices",
+  "drawerPartnerStorage": "Partner storage",
+  "drawerRateServices": "Rate our service",
+  "drawerCompany": "Company details",
+  "drawerLanguage": "Language",
+  "drawerHelp": "Help and support",
+  "accChipCustomer": "Customer",
+  "accChipVerified": "Verified",
+  "accVerifiedAccount": "Verified account",
+  "accStatShipments": "Shipments",
+  "accStatDelivered": "Delivered",
+  "accStatRating": "My rating",
+  "accNotifications": "Notifications",
+  "accSecurity": "Security and privacy",
+  "accPaymentMethods": "Payment methods"
 }

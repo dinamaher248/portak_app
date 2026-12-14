@@ -7,6 +7,8 @@ import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/auth/auth.dart';
+import '../../../../core/l10n/locale_cubit.dart';
+import '../../home/presentation/portak_drawer.dart';
 import '../../home/presentation/portak_home_view.dart';
 import '../domain/shipment_repository.dart';
 import '../domain/shipment_request.dart';
@@ -49,6 +51,7 @@ class PortakHomePage extends StatefulWidget {
 }
 
 class _PortakHomePageState extends State<PortakHomePage> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   List<ShipmentRequest>? _drafts;
   List<TrackedShipment>? _shipments;
 
@@ -144,6 +147,10 @@ class _PortakHomePageState extends State<PortakHomePage> {
           session: widget.session,
           repository: widget.account,
           onSignOut: auth.signOut,
+          totalShipments: _shipments?.length,
+          deliveredShipments: _shipments
+              ?.where((s) => s.status == TrackingStatus.delivered)
+              .length,
         ),
       ),
     );
@@ -189,7 +196,95 @@ class _PortakHomePageState extends State<PortakHomePage> {
     final recent = shipments.take(4).toList();
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.pageBackground,
+      drawer: PortakDrawer(
+        displayName: widget.session.displayName,
+        accountLine: l10n.accVerifiedAccount,
+        onClose: () => Navigator.of(context).maybePop(),
+        items: [
+          PortakDrawerItem(
+            key: const Key('drawer_services'),
+            icon: LucideIcons.anchor,
+            label: l10n.drawerServices,
+            onTap: _comingSoon,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_journey'),
+            icon: LucideIcons.truck,
+            label: l10n.drawerJourney,
+            onTap: _comingSoon,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_shipments'),
+            icon: LucideIcons.package,
+            label: l10n.homeTabShipments,
+            onTap: _openTracking,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_documents'),
+            icon: LucideIcons.fileCheck,
+            label: l10n.accDocuments,
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => DocumentsPage(repository: widget.account),
+              ),
+            ),
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_wallet'),
+            icon: LucideIcons.wallet,
+            label: l10n.drawerWalletInvoices,
+            onTap: _openWallet,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_storage'),
+            icon: LucideIcons.download,
+            label: l10n.drawerPartnerStorage,
+            onTap: _comingSoon,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_rate'),
+            icon: LucideIcons.circleCheckBig,
+            label: l10n.drawerRateServices,
+            onTap: _comingSoon,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_company'),
+            icon: LucideIcons.user,
+            label: l10n.drawerCompany,
+            onTap: _openAccount,
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_language'),
+            icon: LucideIcons.wifi,
+            label: l10n.drawerLanguage,
+            onTap: () => context.read<LocaleCubit>().toggle(),
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_settings'),
+            icon: LucideIcons.ellipsis,
+            label: l10n.accSettings,
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => SettingsPage(
+                  onSignOut: context.read<AuthCubit>().signOut,
+                ),
+              ),
+            ),
+          ),
+          PortakDrawerItem(
+            key: const Key('drawer_help'),
+            icon: LucideIcons.lifeBuoy,
+            label: l10n.drawerHelp,
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => SupportPage(repository: widget.account),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Container(
@@ -198,7 +293,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
               children: [
                 PortakHomeHeader(
                   displayName: widget.session.displayName,
-                  onMenu: _openAccount,
+                  onMenu: () => _scaffoldKey.currentState?.openDrawer(),
                   onNotifications: _comingSoon,
                 ),
                 Padding(

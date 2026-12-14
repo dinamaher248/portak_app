@@ -28,6 +28,17 @@ Future<void> _loadFonts() async {
   await mono.load();
 }
 
+/// Asset decoding is real async work, so it only completes inside runAsync.
+Future<void> _precacheLogo(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await precacheImage(
+      const AssetImage('assets/images/portak_logo.png'),
+      tester.element(find.byType(MaterialApp)),
+    );
+  });
+  await tester.pumpAndSettle();
+}
+
 void main() {
   for (final lang in ['ar', 'en']) {
     testWidgets('account golden $lang', (tester) async {
@@ -54,9 +65,41 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('nav_account')));
       await tester.pumpAndSettle();
+      await _precacheLogo(tester);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('account_$lang.png'),
+      );
+    });
+
+    testWidgets('drawer golden $lang', (tester) async {
+      await _loadFonts();
+      SharedPreferences.setMockInitialValues({
+        'app_locale': lang,
+        'auth_session_portak':
+            '{"userId":"demo-customer","displayName":"محمد أحمد السيد",'
+                '"kind":"phone","identifier":"+249900000001",'
+                '"app":"portak","expiresAt":null}',
+      });
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final preferences = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        AppRoot(
+          config: portakConfig,
+          preferences: preferences,
+          splashDuration: Duration.zero,
+          home: const PortakShell(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home_menu')));
+      await tester.pumpAndSettle();
+      await _precacheLogo(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('drawer_$lang.png'),
       );
     });
   }

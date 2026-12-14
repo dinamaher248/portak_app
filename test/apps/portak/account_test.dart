@@ -99,29 +99,28 @@ void main() {
 
     testWidgets('documents are shown', (tester) async {
       await _pumpSignedIn(tester);
-      await _tap(tester, 'nav_account');
-      await _tap(tester, 'acc_documents');
+      await _tap(tester, 'home_menu');
+      await _tap(tester, 'drawer_documents');
       expect(find.byKey(const Key('doc_doc-1')), findsOneWidget);
       expect(find.byKey(const Key('doc_doc-3')), findsOneWidget);
     });
 
     testWidgets('settings switch the language', (tester) async {
       await _pumpSignedIn(tester);
-      await _tap(tester, 'nav_account');
-      await _tap(tester, 'acc_settings');
+      await _tap(tester, 'home_menu');
+      await _tap(tester, 'drawer_settings');
       expect(_l10n(tester).localeName, 'ar');
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       expect(_l10n(tester).localeName, 'en');
     });
 
-    testWidgets('settings sign out returns to sign-in', (tester) async {
+    testWidgets('the sign-out row returns to sign-in', (tester) async {
       await _pumpSignedIn(tester);
       await _tap(tester, 'nav_account');
-      await _tap(tester, 'acc_settings');
-      await _tap(tester, 'settings_sign_out');
+      await _tap(tester, 'acc_sign_out');
       expect(find.byKey(const Key('portak_home')), findsNothing);
-      expect(find.byKey(const Key('settings_page')), findsNothing);
+      expect(find.byKey(const Key('account_page')), findsNothing);
     });
   });
 }

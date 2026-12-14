@@ -76,6 +76,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('drawer lays out at the narrowest width ($lang)',
+        (tester) async {
+      await _pump(tester, lang);
+      await _tap(tester, 'home_menu');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('request form lays out at the narrowest width ($lang)',
         (tester) async {
       await _pump(tester, lang);

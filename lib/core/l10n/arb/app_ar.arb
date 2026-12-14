@@ -591,5 +591,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "drawerPromoBadge": "جديد",
+  "drawerPromoTitle": "حلول التصدير من المنتج إلى الميناء",
+  "drawerPromoAction": "اكتشف المسار",
+  "drawerProtected": "حسابك محمي وموثّق",
+  "drawerServices": "خدمات بورتك",
+  "drawerJourney": "رحلة الاستيراد والتصدير",
+  "drawerWalletInvoices": "المحفظة والفواتير",
+  "drawerPartnerStorage": "التخزين عبر الشركاء",
+  "drawerRateServices": "تقييم الخدمات",
+  "drawerCompany": "بيانات الشركة",
+  "drawerLanguage": "اللغة",
+  "drawerHelp": "الدعم والمساعدة",
+  "accChipCustomer": "عميل",
+  "accChipVerified": "موثق",
+  "accVerifiedAccount": "حساب موثّق",
+  "accStatShipments": "شحنة",
+  "accStatDelivered": "مُسلَّم",
+  "accStatRating": "تقييمي",
+  "accNotifications": "الإشعارات",
+  "accSecurity": "الأمان والخصوصية",
+  "accPaymentMethods": "طرق الدفع"
 }

@@ -7,6 +7,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/l10n/locale_cubit.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/auth/auth.dart';
+import '../../../../core/l10n/formatters.dart';
+import '../../home/presentation/portak_drawer.dart' show PortakAvatar;
 import '../domain/account.dart';
 
 extension AccountLabels on AppLocalizations {
@@ -38,50 +40,370 @@ Widget _page(String key, String title, List<Widget> children) {
   );
 }
 
-/// Menu: profile, settings, support, documents.
+/// The account tab of the Portak reference: the account block, the three
+/// counters and the six destinations, with sign out as its own row.
 class AccountPage extends StatelessWidget {
   const AccountPage({
     super.key,
     required this.session,
     required this.repository,
     required this.onSignOut,
+    this.totalShipments,
+    this.deliveredShipments,
   });
 
   final AuthSession session;
   final AccountRepository repository;
   final VoidCallback onSignOut;
+  final int? totalShipments;
+  final int? deliveredShipments;
 
-  Widget _tile(BuildContext context, String key, String label, Widget page) {
-    return Card(
-      child: ListTile(
-        key: Key(key),
-        minTileHeight: AppSizes.input,
-        title: Text(label),
-        trailing: const LucideIcon(
-          LucideIcons.chevronRight,
-          size: 16,
-          color: AppColors.textSecondary,
-          flipForRtl: true,
-        ),
-        onTap: () => Navigator.of(context)
-            .push<void>(MaterialPageRoute(builder: (_) => page)),
-      ),
+  void _soon(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.featureComingSoon)),
     );
+  }
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return _page('account_page', l10n.accTitle, [
-      _tile(context, 'acc_profile', l10n.accProfile,
-          ProfilePage(session: session)),
-      _tile(context, 'acc_settings', l10n.accSettings,
-          SettingsPage(onSignOut: onSignOut)),
-      _tile(context, 'acc_support', l10n.accSupport,
-          SupportPage(repository: repository)),
-      _tile(context, 'acc_documents', l10n.accDocuments,
-          DocumentsPage(repository: repository)),
-    ]);
+    final total = totalShipments;
+    final delivered = deliveredShipments;
+    return Scaffold(
+      key: const Key('account_page'),
+      backgroundColor: AppColors.pageBackground,
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          _AccountHeader(session: session),
+          if (total != null || delivered != null)
+            Container(
+              key: const Key('account_stats'),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(
+                  bottom: BorderSide(color: Color(0xFFE4EAF1)),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Row(
+                children: [
+                  if (total != null)
+                    Expanded(
+                      child: _Stat(
+                        value: AppFormatters.number(total.toDouble()),
+                        label: l10n.accStatShipments,
+                        valueKey: const Key('account_stat_total'),
+                      ),
+                    ),
+                  if (total != null && delivered != null)
+                    const _StatDivider(),
+                  if (delivered != null)
+                    Expanded(
+                      child: _Stat(
+                        value: AppFormatters.number(delivered.toDouble()),
+                        label: l10n.accStatDelivered,
+                        valueKey: const Key('account_stat_delivered'),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 16),
+          for (final row in <Widget>[
+            _AccountRow(
+              key: const Key('acc_profile'),
+              icon: LucideIcons.user,
+              tint: const Color(0xFF2F6FED),
+              label: l10n.accProfile,
+              onTap: () => _open(context, ProfilePage(session: session)),
+            ),
+            _AccountRow(
+              key: const Key('acc_notifications'),
+              icon: LucideIcons.bell,
+              tint: const Color(0xFFD97706),
+              label: l10n.accNotifications,
+              onTap: () => _soon(context),
+            ),
+            _AccountRow(
+              key: const Key('acc_security'),
+              icon: LucideIcons.shieldCheck,
+              tint: const Color(0xFF059669),
+              label: l10n.accSecurity,
+              onTap: () => _soon(context),
+            ),
+            _AccountRow(
+              key: const Key('acc_payments'),
+              icon: LucideIcons.creditCard,
+              tint: const Color(0xFF7C3AED),
+              label: l10n.accPaymentMethods,
+              onTap: () => _soon(context),
+            ),
+            _AccountRow(
+              key: const Key('acc_support'),
+              icon: LucideIcons.lifeBuoy,
+              tint: const Color(0xFF2F6FED),
+              label: l10n.accSupport,
+              onTap: () => _open(context, SupportPage(repository: repository)),
+            ),
+            _AccountRow(
+              key: const Key('acc_sign_out'),
+              icon: LucideIcons.logOut,
+              tint: const Color(0xFFDC2626),
+              label: l10n.accSignOut,
+              danger: true,
+              onTap: () {
+                Navigator.of(context).popUntil((r) => r.isFirst);
+                onSignOut();
+              },
+            ),
+          ])
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: row,
+            ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountHeader extends StatelessWidget {
+  const _AccountHeader({required this.session});
+
+  final AuthSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(gradient: AppColors.headerGradient),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        16,
+        16 + MediaQuery.paddingOf(context).top,
+        16,
+        16,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const PortakAvatar(size: 52),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  session.displayName,
+                  key: const Key('account_name'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.primary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    height: 1.5,
+                    color: AppColors.surface,
+                  ),
+                ),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    session.identifier.display,
+                    key: const Key('account_identifier'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.start,
+                    style: const TextStyle(
+                      fontFamily: AppFonts.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      height: 1.5,
+                      color: Color(0xB3FFFFFF),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                // Wrap, not Row: the two chips have to fit beside the avatar
+                // and the back control at the narrowest width.
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _Chip(
+                      key: const Key('account_chip_customer'),
+                      label: l10n.accChipCustomer,
+                    ),
+                    _Chip(
+                      key: const Key('account_chip_verified'),
+                      label: l10n.accChipVerified,
+                      strong: true,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // The design reaches this screen from the bottom bar and draws no
+          // back control; the app pushes it, so keep one at the far end.
+          if (Navigator.of(context).canPop())
+            const BackButton(color: AppColors.surface),
+        ],
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({super.key, required this.label, this.strong = false});
+
+  final String label;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: strong ? const Color(0x3300A86B) : const Color(0x1AFFFFFF),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: AppFonts.primary,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          height: 1.6,
+          color: strong ? const Color(0xFF6EE7B7) : const Color(0xCCFFFFFF),
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({
+    required this.value,
+    required this.label,
+    required this.valueKey,
+  });
+
+  final String value;
+  final String label;
+  final Key valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          key: valueKey,
+          style: const TextStyle(
+            fontFamily: AppFonts.primary,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            height: 1.3,
+            color: AppColors.navy,
+          ),
+        ),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontFamily: AppFonts.primary,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            height: 1.5,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatDivider extends StatelessWidget {
+  const _StatDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: 1, height: 34, color: const Color(0xFFE4EAF1));
+  }
+}
+
+class _AccountRow extends StatelessWidget {
+  const _AccountRow({
+    super.key,
+    required this.icon,
+    required this.tint,
+    required this.label,
+    required this.onTap,
+    this.danger = false,
+  });
+
+  final LucideIconData icon;
+  final Color tint;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: LucideIcon(icon, size: 20, color: tint),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppFonts.primary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    height: 1.4,
+                    color: danger ? const Color(0xFFDC2626) : AppColors.navy,
+                  ),
+                ),
+              ),
+              const LucideIcon(
+                LucideIcons.chevronRight,
+                size: 18,
+                color: Color(0xFF9AA9B8),
+                flipForRtl: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
