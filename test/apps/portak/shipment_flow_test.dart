@@ -8,8 +8,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _tap(WidgetTester tester, String key) async {
   final finder = find.byKey(Key(key));
-  await tester.ensureVisible(finder);
+  // Only scroll when the target is off screen. ensureVisible also moves an
+  // already visible target, and on a long page the tap then misses it.
+  final rect = tester.getRect(finder);
+  final view = tester.view.physicalSize / tester.view.devicePixelRatio;
+  if (rect.top < 0 || rect.bottom > view.height) {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+  }
   await tester.tap(finder);
+  await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
 }
 

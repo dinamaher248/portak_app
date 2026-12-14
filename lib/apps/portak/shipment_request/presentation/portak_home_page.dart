@@ -170,18 +170,24 @@ class _PortakHomePageState extends State<PortakHomePage> {
       backgroundColor: AppColors.pageBackground,
       body: Column(
         children: [
-          PortakHomeHeader(
-            displayName: widget.session.displayName,
-            onMenu: _openAccount,
-            onNotifications: _openAccount,
-          ),
           Container(
-            color: AppColors.navy,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-            child: PortakKpiRow(
-              total: total,
-              active: active.length,
-              delivered: delivered,
+            decoration: const BoxDecoration(gradient: AppColors.headerGradient),
+            child: Column(
+              children: [
+                PortakHomeHeader(
+                  displayName: widget.session.displayName,
+                  onMenu: _openAccount,
+                  onNotifications: _openAccount,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                  child: PortakKpiRow(
+                    total: total,
+                    active: active.length,
+                    delivered: delivered,
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(

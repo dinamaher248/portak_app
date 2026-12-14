@@ -27,7 +27,6 @@ class PortakHomeHeader extends StatelessWidget {
         ? '?'
         : displayName.trim().substring(0, 1);
     return Container(
-      color: AppColors.navy,
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
       child: Row(
         children: [
@@ -208,7 +207,7 @@ class _KpiTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
@@ -267,6 +266,20 @@ class NewShipmentCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.teal,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  child: const Icon(
+                    Icons.local_shipping_outlined,
+                    size: 22,
+                    color: AppColors.navy,
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,19 +309,11 @@ class NewShipmentCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 16),
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.teal,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                  ),
-                  child: const Icon(
-                    Icons.local_shipping_outlined,
-                    size: 22,
-                    color: AppColors.navy,
-                  ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.chevron_left_rounded,
+                  size: 18,
+                  color: Color(0x80FFFFFF),
                 ),
               ],
             ),
