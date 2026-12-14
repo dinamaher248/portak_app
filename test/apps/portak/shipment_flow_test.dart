@@ -133,8 +133,7 @@ void main() {
     await _tap(tester, 'ship_save_draft');
     expect(find.byKey(const Key('ship_draft_saved')), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+    await _tap(tester, 'ship_close');
     expect(find.byKey(const Key('ship_draft_draft-1')), findsOneWidget);
 
     await _tap(tester, 'ship_draft_draft-1');
@@ -143,8 +142,7 @@ void main() {
     await _tap(tester, 'ship_next');
     expect(find.text(l10n.shipStepPath), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+    await _tap(tester, 'ship_close');
     await _tap(tester, 'ship_draft_delete_draft-1');
     expect(find.byKey(const Key('ship_no_drafts')), findsOneWidget);
   });

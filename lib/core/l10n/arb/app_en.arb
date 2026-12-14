@@ -433,5 +433,13 @@
   "accStatRating": "My rating",
   "accNotifications": "Notifications",
   "accSecurity": "Security and privacy",
-  "accPaymentMethods": "Payment methods"
+  "accPaymentMethods": "Payment methods",
+  "shipReviewDraftTag": "Unified request · draft",
+  "shipCustomRequest": "Custom shipment request",
+  "shipQuoteNotice": "A request is not a confirmed price. The operations team reviews the details and sends a transparent quote before any work starts.",
+  "shipManagedByPortak": "Clearance managed by the Portak team",
+  "shipCreateQuote": "Create price quote",
+  "shipBundlePortToWarehouse": "Port to warehouse bundle",
+  "shipHeaderTitle": "Create a logistics request",
+  "shipHeaderAutosave": "Draft saved automatically"
 }

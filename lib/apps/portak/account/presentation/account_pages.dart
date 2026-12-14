@@ -110,6 +110,10 @@ class AccountPage extends StatelessWidget {
                         valueKey: const Key('account_stat_delivered'),
                       ),
                     ),
+                  // The design is a three-cell grid; with two real counters the
+                  // empty third cell keeps the cells a third wide each so the
+                  // band still reads as that grid.
+                  const Expanded(child: SizedBox.shrink()),
                 ],
               ),
             ),
@@ -366,17 +370,17 @@ class _AccountRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: tint.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: LucideIcon(icon, size: 20, color: tint),
+                child: LucideIcon(icon, size: 16, color: tint),
               ),
               const SizedBox(width: 12),
               Expanded(

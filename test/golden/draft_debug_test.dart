@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.byKey(const Key('ship_save_draft')));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('ship_close')));
     await tester.pumpAndSettle();
 
     // continue the draft then come back, like the failing test
@@ -42,7 +42,7 @@ void main() {
     debugPrint('DBG onRequest=${find.byKey(const Key('ship_step_counter')).evaluate().length}');
     await tester.tap(find.byKey(const Key('ship_next')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('ship_close')));
     await tester.pumpAndSettle();
     debugPrint('DBG back home=${find.byKey(const Key('portak_home')).evaluate().length} tile=${find.byKey(const Key('ship_draft_draft-1')).evaluate().length}');
     final tile = find.byKey(const Key('ship_draft_draft-1'));

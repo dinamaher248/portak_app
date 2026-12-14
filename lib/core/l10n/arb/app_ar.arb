@@ -612,5 +612,13 @@
   "accStatRating": "تقييمي",
   "accNotifications": "الإشعارات",
   "accSecurity": "الأمان والخصوصية",
-  "accPaymentMethods": "طرق الدفع"
+  "accPaymentMethods": "طرق الدفع",
+  "shipReviewDraftTag": "طلب موحد · مسودة",
+  "shipCustomRequest": "طلب شحن مخصص",
+  "shipQuoteNotice": "الطلب لا يعني تأكيد السعر. سيراجع فريق العمليات التفاصيل ويعرض سعر شفافاً قبل بدء التنفيذ.",
+  "shipManagedByPortak": "تخليص مُدار بواسطة فريق بورتك",
+  "shipCreateQuote": "إنشاء عرض السعر",
+  "shipBundlePortToWarehouse": "باقة الميناء إلى المستودع",
+  "shipHeaderTitle": "إنشاء طلب لوجستي",
+  "shipHeaderAutosave": "مسودة محفوظة تلقائياً"
 }

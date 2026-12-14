@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -46,7 +48,10 @@ class _FormScaffold extends StatelessWidget {
         final cubit = context.read<ShipmentCubit>();
         return Scaffold(
           key: const Key('shipment_form'),
-          appBar: AppBar(title: Text(l10n.shipNew)),
+          appBar: _FormHeader(
+            onClose: () => Navigator.of(context).maybePop(),
+            onNext: state.isReview || state.busy ? null : cubit.next,
+          ),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -56,52 +61,61 @@ class _FormScaffold extends StatelessWidget {
                   _StepHeader(step: state.step),
                   const SizedBox(height: AppSpacing.section),
                   _StepBody(state: state),
+                  if (state.isReview) ...[
+                    const SizedBox(height: AppSpacing.betweenCards),
+                    const _QuoteNotice(),
+                  ],
                   const SizedBox(height: AppSpacing.betweenCards),
                   _Notice(state: state),
-                  const SizedBox(height: AppSpacing.betweenCards),
-                  if (state.isReview)
-                    PrimaryButton(
-                      key: const Key('ship_submit'),
-                      label: l10n.shipSubmit,
-                      loading: state.status == ShipmentFormStatus.submitting,
-                      onPressed: cubit.submit,
-                    )
-                  else
+                  if (!state.isReview) ...[
+                    const SizedBox(height: AppSpacing.betweenCards),
                     PrimaryButton(
                       key: const Key('ship_next'),
                       label: l10n.shipNext,
                       onPressed: state.busy ? null : cubit.next,
                     ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      if (!state.isFirstStep)
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        if (!state.isFirstStep)
+                          Expanded(
+                            child: _TallTextButton(
+                              key: const Key('ship_back'),
+                              label: l10n.shipBack,
+                              onPressed: state.busy ? null : cubit.back,
+                            ),
+                          ),
                         Expanded(
                           child: _TallTextButton(
-                            key: const Key('ship_back'),
-                            label: l10n.shipBack,
-                            onPressed: state.busy ? null : cubit.back,
+                            key: const Key('ship_save_draft'),
+                            label: l10n.shipSaveDraft,
+                            onPressed: state.busy ? null : cubit.saveDraft,
                           ),
                         ),
-                      Expanded(
-                        child: _TallTextButton(
-                          key: const Key('ship_save_draft'),
-                          label: l10n.shipSaveDraft,
-                          onPressed: state.busy ? null : cubit.saveDraft,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.shipSampleNote,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.bodySmall,
-                  ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.shipSampleNote,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
+          // The review step carries the one call to action in a bar of its own,
+          // as the design draws it, with the back and save controls above it
+          // gone: the screen is the last step.
+          bottomNavigationBar: state.isReview
+              ? _ReviewBar(
+                  key: const Key('ship_review_bar'),
+                  label: l10n.shipCreateQuote,
+                  loading: state.status == ShipmentFormStatus.submitting,
+                  onSubmit: cubit.submit,
+                )
+              : null,
         );
       },
     );
@@ -121,6 +135,212 @@ class _TallTextButton extends StatelessWidget {
       );
 }
 
+/// The design's own header: a close control on one edge, the title and the
+/// autosave line in the middle, and a circled chevron on the other edge.
+class _FormHeader extends StatelessWidget implements PreferredSizeWidget {
+  const _FormHeader({required this.onClose, required this.onNext});
+
+  final VoidCallback onClose;
+  final VoidCallback? onNext;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(64);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      color: AppColors.surface,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              _HeaderButton(
+                key: const Key('ship_close'),
+                icon: LucideIcons.x,
+                onTap: onClose,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.shipHeaderTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        height: 1.4,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                    Text(
+                      l10n.shipHeaderAutosave,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                        height: 1.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _HeaderButton(
+                key: const Key('ship_header_next'),
+                icon: LucideIcons.chevronRight,
+                filled: true,
+                onTap: onNext,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.filled = false,
+  });
+
+  final LucideIconData icon;
+  final VoidCallback? onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    return Material(
+      color: filled ? AppColors.navy : const Color(0xFFF1F5F9),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: LucideIcon(
+            icon,
+            size: 18,
+            color: filled
+                ? (enabled ? AppColors.surface : const Color(0x66FFFFFF))
+                : AppColors.navy,
+            flipForRtl: true,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The six-part bar the design uses instead of one continuous line.
+class _StepBar extends StatelessWidget {
+  const _StepBar({required this.step});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const Key('ship_step_bar'),
+      children: [
+        for (var i = 0; i < ShipmentRules.stepCount; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(
+            child: Container(
+              height: 4,
+              decoration: BoxDecoration(
+                color: i <= step ? AppColors.teal : AppColors.border,
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The amber line under the summary: a request is not a confirmed price.
+class _QuoteNotice extends StatelessWidget {
+  const _QuoteNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const Key('ship_quote_notice'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.warningTint,
+        border: Border.all(color: const Color(0x4DF59E0B)),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Text(
+        context.l10n.shipQuoteNotice,
+        style: const TextStyle(
+          fontFamily: AppFonts.primary,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          height: 1.6,
+          color: AppColors.warningText,
+        ),
+      ),
+    );
+  }
+}
+
+/// The single call to action of the review step, in its own bar.
+class _ReviewBar extends StatelessWidget {
+  const _ReviewBar({
+    super.key,
+    required this.label,
+    required this.loading,
+    required this.onSubmit,
+  });
+
+  final String label;
+  final bool loading;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: Color(0xFFE4EAF1))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: PrimaryButton(
+            key: const Key('ship_submit'),
+            label: label,
+            loading: loading,
+            onPressed: onSubmit,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _StepHeader extends StatelessWidget {
   const _StepHeader({required this.step});
 
@@ -138,10 +358,7 @@ class _StepHeader extends StatelessWidget {
           style: AppTextStyles.bodySecondary,
         ),
         const SizedBox(height: AppSpacing.sm),
-        LinearProgressIndicator(
-          value: (step + 1) / ShipmentRules.stepCount,
-          minHeight: 6,
-        ),
+        _StepBar(step: step),
         const SizedBox(height: AppSpacing.betweenCards),
         Text(
           l10n.stepTitle(step),
@@ -473,67 +690,203 @@ class _ReviewStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final notSet = l10n.shipNotSet;
-    final rows = <(String, String)>[
-      (
-        l10n.shipStepDirection,
-        request.direction == null
-            ? notSet
-            : l10n.directionLabel(request.direction!),
-      ),
-      if (ShipmentRules.usesPath(request.direction))
-        (
-          l10n.shipStepPath,
-          request.path == null ? notSet : l10n.pathLabel(request.path!),
-        ),
-      (
-        l10n.shipStepServices,
-        request.serviceIds.isEmpty
-            ? notSet
-            : request.serviceIds.map(l10n.serviceLabel).join('، '),
-      ),
-      (l10n.shipOrigin, request.origin.isEmpty ? notSet : request.origin),
-      (
-        l10n.shipDestination,
-        request.destination.isEmpty ? notSet : request.destination,
-      ),
-      (l10n.shipGoods, request.goods.isEmpty ? notSet : request.goods),
-      if (ShipmentRules.needsFactoryAndInvoice(request)) ...[
-        (
-          l10n.shipFactory,
-          request.factoryName.isEmpty ? notSet : request.factoryName,
-        ),
-        (
-          l10n.shipInvoice,
-          request.invoiceNumber.isEmpty ? notSet : request.invoiceNumber,
-        ),
-      ],
-      (
-        l10n.shipStepDocuments,
-        request.documents.isEmpty ? notSet : request.documents.join(', '),
-      ),
+    final lang = Localizations.localeOf(context).languageCode;
+    final route = <String>[
+      if (request.origin.isNotEmpty) l10n.placeLabel(request.origin, lang),
+      if (request.destination.isNotEmpty)
+        l10n.placeLabel(request.destination, lang),
+    ].join(' \u2190 ');
+    final facts = <String>[
+      if (route.isNotEmpty) route,
+      if (request.goods.isNotEmpty) request.goods,
+    ].join(' \u00b7 ');
+    // The design's own bundle copy, used as the summary headline.
+    final title = request.path != null
+        ? l10n.shipBundlePortToWarehouse
+        : l10n.shipCustomRequest;
+    final details = <(String, String)>[
+      if (request.factoryName.isNotEmpty) (l10n.shipFactory, request.factoryName),
+      if (request.invoiceNumber.isNotEmpty)
+        (l10n.shipInvoice, request.invoiceNumber),
+      if (request.documents.isNotEmpty)
+        (l10n.shipStepDocuments, request.documents.join(', ')),
     ];
     return Column(
-      key: const Key('ship_review'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (label, value) in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.betweenCards),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Text(label, style: AppTextStyles.bodySecondary),
+        _SummaryCard(request: request, title: title, facts: facts),
+        // The design's card carries the headline only; the values the customer
+        // typed are listed under it so the last step can still be checked.
+        if (details.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.betweenCards),
+          for (final (label, value) in details)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Text(label, style: AppTextStyles.bodySecondary),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Text(value, style: AppTextStyles.bodyMedium),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.request,
+    required this.title,
+    required this.facts,
+  });
+
+  final ShipmentRequest request;
+  final String title;
+  final String facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final services = request.serviceIds;
+    return Container(
+      key: const Key('ship_review'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: AppColors.headerGradient,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (request.direction != null)
+                Container(
+                  key: const Key('ship_review_direction'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0x2E19B8DB),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    l10n.directionLabel(request.direction!),
+                    style: const TextStyle(
+                      fontFamily: AppFonts.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      height: 1.5,
+                      color: Color(0xFF7FE3F5),
+                    ),
+                  ),
                 ),
-                Expanded(
-                  flex: 3,
-                  child: Text(value, style: AppTextStyles.bodyMedium),
+              const Spacer(),
+              Text(
+                l10n.shipReviewDraftTag,
+                style: const TextStyle(
+                  fontFamily: AppFonts.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
+                  color: Color(0x99FFFFFF),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            key: const Key('ship_review_title'),
+            style: const TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              height: 1.4,
+              color: AppColors.surface,
+            ),
+          ),
+          if (facts.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              facts,
+              key: const Key('ship_review_facts'),
+              style: const TextStyle(
+                fontFamily: AppFonts.primary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                height: 1.6,
+                color: Color(0xB3FFFFFF),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: Color(0x1FFFFFFF)),
+          const SizedBox(height: 12),
+          if (services.isNotEmpty)
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final id in services)
+                  Container(
+                    key: Key('ship_review_service_$id'),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0x1FFFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      l10n.serviceLabel(id),
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                        color: Color(0xE6FFFFFF),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          if (services.contains('customsClearance')) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const LucideIcon(
+                  LucideIcons.shieldCheck,
+                  size: 14,
+                  color: Color(0xFF7FE3F5),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    l10n.shipManagedByPortak,
+                    key: const Key('ship_review_managed'),
+                    style: const TextStyle(
+                      fontFamily: AppFonts.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
+                      color: Color(0xCCFFFFFF),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

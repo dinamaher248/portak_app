@@ -327,20 +327,21 @@ class _Row extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 15),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 decoration: const BoxDecoration(
-                  color: Color(0x1F06B6D4),
+                  // Sampled from the design: a 7% brand-teal disc.
+                  color: Color(0x1219B8DB),
                   shape: BoxShape.circle,
                 ),
                 child: LucideIcon(
                   item.icon,
-                  size: 20,
-                  color: AppColors.tealText,
+                  size: 16,
+                  color: AppColors.teal,
                 ),
               ),
               const SizedBox(width: 12),

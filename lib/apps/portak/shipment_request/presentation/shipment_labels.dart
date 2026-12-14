@@ -2,7 +2,21 @@ import '../../../../core/l10n/l10n.dart';
 import '../domain/shipment_request.dart';
 import '../domain/shipment_rules.dart';
 
+/// Arabic display names for the places the app's own sample data carries.
+/// Anything else stays exactly as the customer typed it.
+const Map<String, String> _placesAr = {
+  'shanghai': 'شنغهاي',
+  'port sudan': 'بورتسودان',
+  'khartoum': 'الخرطوم',
+};
+
 extension ShipmentLabels on AppLocalizations {
+  /// A place as it should read in [languageCode].
+  String placeLabel(String value, String languageCode) {
+    if (languageCode != 'ar') return value;
+    return _placesAr[value.trim().toLowerCase()] ?? value;
+  }
+
   String directionLabel(ShipmentDirection d) =>
       d == ShipmentDirection.inbound ? shipImport : shipExport;
 
