@@ -615,16 +615,21 @@ class ActiveShipmentCard extends StatelessWidget {
 /// Origin and destination with each name kept in its own direction, so a
 /// Latin name inside an Arabic layout does not reorder the line.
 class _RouteLine extends StatelessWidget {
-  const _RouteLine({required this.origin, required this.destination});
+  const _RouteLine({
+    required this.origin,
+    required this.destination,
+    this.fontSize = 14,
+  });
 
   final String origin;
   final String destination;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontFamily: AppFonts.primary,
-      fontSize: 14,
+      fontSize: fontSize,
       fontWeight: FontWeight.w700,
       height: 1.4,
       color: AppColors.navy,
@@ -840,17 +845,10 @@ class RecentShipmentRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      l10n.trackRoute(shipment.origin, shipment.destination),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: AppFonts.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        height: 1.4,
-                        color: AppColors.navy,
-                      ),
+                    _RouteLine(
+                      origin: shipment.origin,
+                      destination: shipment.destination,
+                      fontSize: 12,
                     ),
                   ],
                 ),
