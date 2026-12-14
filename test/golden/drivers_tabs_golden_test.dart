@@ -41,7 +41,7 @@ void main() {
         config: driversConfig,
         preferences: preferences,
         splashDuration: Duration.zero,
-        home: const DriversShell(startWithOnboarding: false),
+        home: const DriversShell(),
       ),
     );
     await tester.pumpAndSettle();
