@@ -301,17 +301,24 @@ final class ShipmentFlowTest extends AuthzTestCase
         $go('international_transit')->assertOk()->assertJsonPath('data.status', 'international_transit');
         $this->assertSame(['active', 'pending'], array_column(DB::table('shipment_services as ss')->join('services as s', 's.id', '=', 'ss.service_id')->orderBy('s.sort')->get(['ss.status'])->all(), 'status'));
         $go('arrived')->assertOk();
+        // Clearance cannot start before staff assign an eligible customs office (D7-16).
+        $go('in_clearance')->assertStatus(409)->assertJsonPath('code', 'clearance_not_assigned');
+        $office = $this->organization('customs_office');
+        $caseId = (string) DB::table('clearance_cases')->where('shipment_id', $ship)->value('id');
+        $this->sendAs($s, 'POST', "/api/v1/admin/clearance-cases/{$caseId}/assign", ['organization_id' => $office->id])->assertStatus(422)->assertJsonPath('code', 'office_not_eligible');
+        DB::table('customs_licences')->insert(['organization_id' => $office->id, 'holder_user_id' => $this->customer()->id, 'licence_no' => 'L-1', 'issuing_authority' => 'SCA', 'country_code' => 'SD',
+            'valid_from' => now()->subDay()->toDateString(), 'valid_to' => now()->addYear()->toDateString(), 'status' => 'active', 'source' => 'own', 'created_by' => 1, 'created_at' => now(), 'updated_at' => now()]);
+        $this->sendAs($s, 'POST', "/api/v1/admin/clearance-cases/{$caseId}/assign", ['organization_id' => $office->id])->assertOk();
         $go('in_clearance')->assertOk();
-        $go('customs_hold')->assertStatus(422); // a reason is required
-        $go('customs_hold', 'documents missing')->assertOk()->assertJsonPath('data.next_stages', ['in_clearance']);
-        $go('customs_released')->assertStatus(409);
-        $go('in_clearance')->assertOk();
-        $go('customs_released')->assertOk();
+        // The customs stages belong to the clearance module: staff cannot set them by hand (D7-04).
+        $go('customs_hold', 'x')->assertStatus(409)->assertJsonPath('code', 'stage_managed_by_module');
+        $go('customs_released')->assertStatus(409)->assertJsonPath('code', 'stage_managed_by_module');
+        app(\App\Modules\Shipments\Services\ShipmentLifecycleService::class)->advanceBySystem(1, $ship, 'customs_released');
         $done = $go('in_warehouse')->assertOk();
 
         $this->assertSame(['done', 'done'], array_column($done->json('data.services'), 'status'));
-        $this->assertSame(['accepted', 'international_transit', 'arrived', 'in_clearance', 'customs_hold', 'in_clearance', 'customs_released', 'in_warehouse'], array_column($done->json('data.history'), 'to'));
-        $this->assertSame(7, DB::table('user_notifications')->where('type', 'shipment_status_changed')->count());
+        $this->assertSame(['accepted', 'international_transit', 'arrived', 'in_clearance', 'customs_released', 'in_warehouse'], array_column($done->json('data.history'), 'to'));
+        $this->assertSame(5, DB::table('user_notifications')->where('type', 'shipment_status_changed')->count());
 
         // `closed` needs the Finance/Payments module (D6-20): honest refusal, not a fake close.
         $this->assertSame(['closed'], $done->json('data.next_stages'));

@@ -11,10 +11,14 @@ use App\Modules\Shipments\Services\Intake\AlreadyPurchasedIntake;
 use App\Modules\Shipments\Services\Intake\AlreadyShippedIntake;
 use App\Modules\Shipments\Services\Intake\IntakeRegistry;
 use App\Modules\Shipments\Services\Intake\NewImporterIntake;
+use App\Modules\Shipments\Events\ShipmentStageChanged;
+use App\Modules\Transport\Console\ExpireAssignmentsCommand;
+use App\Modules\Transport\Listeners\CreateTransportJob;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
-/** Step 06 wiring: the intake strategies, the quote line sources, the expiry command and its schedule. */
+/** Step 06/07 wiring: intake strategies, quote line sources, expiry commands and schedules, the transport-job listener. */
 final class ShipmentsServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -33,8 +37,12 @@ final class ShipmentsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([ExpireQuotesCommand::class]);
+            $this->commands([ExpireQuotesCommand::class, ExpireAssignmentsCommand::class]);
         }
-        $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('portak:quotes:expire')->everyFifteenMinutes()->withoutOverlapping());
+        Event::listen(ShipmentStageChanged::class, CreateTransportJob::class);
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('portak:quotes:expire')->everyFifteenMinutes()->withoutOverlapping();
+            $schedule->command('portak:transport:expire')->everyMinute()->withoutOverlapping();
+        });
     }
 }

@@ -7,7 +7,9 @@ namespace App\Modules\Shipments\Services;
 use App\Modules\Notifications\Services\NotificationDispatcher;
 use App\Support\Api\ApiDomainException;
 use App\Support\Audit\AuditRecorder;
+use App\Modules\Shipments\Events\ShipmentStageChanged;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 
 /**
@@ -86,16 +88,38 @@ final class ShipmentLifecycleService
             if (! in_array($to, $this->allowedNext($shipment, $keys), true)) {
                 throw new ApiDomainException('stage_not_applicable', 409, __('api.shipments.stage_not_applicable'));
             }
+            // Stages owned by a module (transport trips, customs clearance) are written by that module only (D7-04).
+            if (in_array($to, (array) config('portak_shipments.module_stages'), true) || $shipment->status === 'customs_hold') {
+                throw new ApiDomainException('stage_managed_by_module', 409, __('api.shipments.stage_managed_by_module'));
+            }
             if (in_array($to, (array) config('portak_shipments.gated_stages'), true)) {
                 throw new ApiDomainException('stage_requires_module', 409, __('api.shipments.stage_requires_module'));
             }
-            if ($to === 'customs_hold' && ($reason === null || trim($reason) === '')) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['reason' => [(string) __('validation.required', ['attribute' => 'reason'])]]);
+            // Clearance cannot start before staff assigned an eligible customs office (D7-16).
+            if ($to === 'in_clearance' && DB::table('clearance_cases')->where('shipment_id', $shipmentId)->whereNull('organization_id')->exists()) {
+                throw new ApiDomainException('clearance_not_assigned', 409, __('api.shipments.clearance_not_assigned'));
             }
-
             $this->move($shipment, $to, $actorId, $reason, 'shipments.shipment.status_changed');
 
             return $this->show($shipmentId);
+        });
+    }
+
+    /**
+     * The owning module moves the shipment (driver accepted, trip started, delivery confirmed, customs held/released).
+     * Same chain rules as staff, minus the module-ownership refusal. Runs inside the caller's transaction.
+     */
+    public function advanceBySystem(int $actorId, string $shipmentId, string $to, ?string $reason = null): void
+    {
+        DB::transaction(function () use ($actorId, $shipmentId, $to, $reason): void {
+            $shipment = $this->lock($shipmentId);
+            if (in_array($shipment->status, self::TERMINAL, true)) {
+                throw new ApiDomainException('shipment_closed', 409, __('api.shipments.shipment_closed'));
+            }
+            if (! in_array($to, $this->allowedNext($shipment, $this->serviceKeys($shipmentId)), true)) {
+                throw new ApiDomainException('stage_not_applicable', 409, __('api.shipments.stage_not_applicable'));
+            }
+            $this->move($shipment, $to, $actorId, $reason, 'shipments.shipment.status_changed');
         });
     }
 
@@ -178,6 +202,7 @@ final class ShipmentLifecycleService
             'reason' => $reason === null ? null : mb_substr($reason, 0, 200), 'created_at' => now(),
         ]);
         $this->syncServiceStatuses((string) $shipment->id, $to);
+        Event::dispatch(new ShipmentStageChanged((string) $shipment->id, (string) $shipment->status, $to));
         $this->audit->record($event, ['actor_user_id' => $actorId, 'shipment_id' => (string) $shipment->id, 'from' => $shipment->status, 'to' => $to]);
         $this->notifications->notify((int) $shipment->customer_id, 'shipment_status_changed', [
             'tracking_number' => (string) $shipment->tracking_number, 'status' => $to, 'shipment_id' => (string) $shipment->id,

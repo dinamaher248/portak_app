@@ -99,7 +99,9 @@ final class FileService
         }
 
         // A file attached to a form submission is part of that record (D5-13): it cannot be deleted from under it.
-        if (\Illuminate\Support\Facades\DB::table('form_submission_files')->where('file_id', $file->id)->exists()) {
+        if (\Illuminate\Support\Facades\DB::table('form_submission_files')->where('file_id', $file->id)->exists()
+            || DB::table('clearance_documents')->where('file_id', $file->id)->exists()
+            || DB::table('delivery_confirmations')->where('proof_file_id', $file->id)->exists()) {
             throw new AuthzException('file_in_use', 409);
         }
 
@@ -132,7 +134,23 @@ final class FileService
     {
         return $platform
             || (int) $file->owner_user_id === $userId
-            || ($file->organization_id !== null && $organizationId !== null && (int) $file->organization_id === $organizationId);
+            || ($file->organization_id !== null && $organizationId !== null && (int) $file->organization_id === $organizationId)
+            || $this->linkedTo($file, $userId, $organizationId);
+    }
+
+    /**
+     * D7-12: a clearance document is also readable by the customs office the case is assigned to; a delivery proof by the
+     * customer of that shipment. The database enforces the same (`stored_files.linked_read`); RLS has already filtered the lookups.
+     */
+    private function linkedTo(StoredFile $file, int $userId, ?int $organizationId): bool
+    {
+        if ($organizationId !== null && DB::table('clearance_documents as d')->join('clearance_cases as c', 'c.id', '=', 'd.case_id')
+            ->where('d.file_id', $file->id)->where('c.organization_id', $organizationId)->exists()) {
+            return true;
+        }
+
+        return $file->purpose === 'delivery_proof' && DB::table('delivery_confirmations as dc')->join('shipments as s', 's.id', '=', 'dc.shipment_id')->where('dc.proof_file_id', $file->id)
+            ->where(fn ($q) => $q->where('s.customer_id', $userId)->when($organizationId !== null, fn ($q2) => $q2->orWhere('s.organization_id', $organizationId)))->exists();
     }
 
     /**
