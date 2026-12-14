@@ -364,6 +364,7 @@
   "walletRecent": "Recent transactions",
   "walletSeeAll": "See all",
   "walletComingSoon": "This screen is still being built",
+  "featureComingSoon": "This feature is still being built",
   "walletInvoiceCount": "{n} invoices",
   "@walletInvoiceCount": {
     "placeholders": {

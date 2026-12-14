@@ -11,6 +11,7 @@ import '../../home/presentation/portak_home_view.dart';
 import '../domain/shipment_repository.dart';
 import '../domain/shipment_request.dart';
 import '../../tracking/domain/tracking.dart';
+import '../../tracking/presentation/shipment_detail_page.dart';
 import '../../tracking/presentation/shipments_page.dart';
 import '../../account/domain/account.dart';
 import '../../account/presentation/account_pages.dart';
@@ -91,6 +92,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
         builder: (_) => ShipmentsPage(
           tracking: widget.tracking,
           wallet: widget.wallet,
+          onCreate: _open,
         ),
       ),
     );
@@ -100,13 +102,30 @@ class _PortakHomePageState extends State<PortakHomePage> {
   Future<void> _openShipment(TrackedShipment shipment) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => ShipmentsPage(
+        builder: (_) => ShipmentDetailPage(
+          shipmentId: shipment.id,
           tracking: widget.tracking,
           wallet: widget.wallet,
         ),
       ),
     );
     if (mounted) await _load();
+  }
+
+  /// The tracking tab opens the shipment being tracked, as the reference does;
+  /// with nothing in flight it falls back to the full list.
+  Future<void> _openActiveTracking() async {
+    final shipments = _shipments ?? const <TrackedShipment>[];
+    final active =
+        shipments.where((s) => s.status != TrackingStatus.delivered).toList();
+    if (active.isEmpty) return _openTracking();
+    return _openShipment(active.first);
+  }
+
+  void _comingSoon() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.featureComingSoon)),
+    );
   }
 
   Future<void> _openWallet() async {
@@ -133,8 +152,9 @@ class _PortakHomePageState extends State<PortakHomePage> {
   void _onTab(int index) {
     switch (index) {
       case 1:
-      case 2:
         _openTracking();
+      case 2:
+        _openActiveTracking();
       case 3:
         _openWallet();
       case 4:
@@ -179,7 +199,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
                 PortakHomeHeader(
                   displayName: widget.session.displayName,
                   onMenu: _openAccount,
-                  onNotifications: _openAccount,
+                  onNotifications: _comingSoon,
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -220,7 +240,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
                         icon: LucideIcons.upload,
                         label: l10n.homeQuickDocs,
                         tint: const Color(0xFF6366F1),
-                        onTap: _openAccount,
+                        onTap: _comingSoon,
                       ),
                     ),
                     const SizedBox(width: 8),

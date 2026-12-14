@@ -19,10 +19,14 @@ class ShipmentsPage extends StatefulWidget {
     super.key,
     required this.tracking,
     required this.wallet,
+    required this.onCreate,
   });
 
   final TrackingRepository tracking;
   final WalletRepository wallet;
+
+  /// The header's create button opens the request form, as the reference does.
+  final VoidCallback onCreate;
 
   @override
   State<ShipmentsPage> createState() => _ShipmentsPageState();
@@ -122,7 +126,10 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
               children: [
                 _Header(
                   title: l10n.shipHomeTitle,
-                  onCreate: () => Navigator.of(context).maybePop(),
+                  onCreate: widget.onCreate,
+                  onFilter: () => ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.featureComingSoon)),
+                  ),
                 ),
                 _FilterRow(
                   selected: _filter,
@@ -140,10 +147,15 @@ class _ShipmentsPageState extends State<ShipmentsPage> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.title, required this.onCreate});
+  const _Header({
+    required this.title,
+    required this.onCreate,
+    required this.onFilter,
+  });
 
   final String title;
   final VoidCallback onCreate;
+  final VoidCallback onFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -156,20 +168,25 @@ class _Header extends StatelessWidget {
             const BackButton(color: AppColors.navy),
             const SizedBox(width: 4),
           ],
-          Text(
-            title,
-            style: const TextStyle(
-              fontFamily: AppFonts.primary,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              height: 1.4,
-              color: AppColors.navy,
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: AppFonts.primary,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                height: 1.4,
+                color: AppColors.navy,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           // The reference puts these two round buttons next to each other.
-          // Creation is wired to the screen that opened this one; the filter
-          // button is decorative until Dina decides what it should open.
+          // Creation opens the request form. The filter sheet is not designed
+          // yet, so the button says so instead of looking alive and doing
+          // nothing; the status chips below are the filter that works today.
           _RoundIcon(
             key: const Key('track_create'),
             icon: LucideIcons.plus,
@@ -177,10 +194,11 @@ class _Header extends StatelessWidget {
             onTap: onCreate,
           ),
           const SizedBox(width: 8),
-          const _RoundIcon(
-            key: Key('track_filter'),
+          _RoundIcon(
+            key: const Key('track_filter'),
             icon: LucideIcons.funnel,
             filled: false,
+            onTap: onFilter,
           ),
         ],
       ),
@@ -324,20 +342,24 @@ class _ShipmentCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      shipment.reference,
-                      style: const TextStyle(
-                        fontFamily: AppFonts.mono,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        height: 1.4,
-                        color: AppColors.tealText,
+                  Flexible(
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        shipment.reference,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.mono,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: AppColors.tealText,
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   _StatusChip(status: shipment.status),
                 ],
               ),
@@ -410,24 +432,36 @@ class _ShipmentCard extends StatelessWidget {
               const SizedBox(height: 10),
               _SegmentBar(fraction: progress),
               const SizedBox(height: 10),
+              // The cargo chip and weight wrap onto a second line when the card
+              // is narrow; the price keeps its own space at the end.
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (cargo != null) _CargoChip(label: _cargoLabel(l10n, cargo)),
-                  if (cargo != null && (weight != null || price != null))
-                    const SizedBox(width: 8),
-                  if (weight != null)
-                    Text(
-                      l10n.trackWeightTons(AppFormatters.number(weight)),
-                      style: const TextStyle(
-                        fontFamily: AppFonts.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        height: 1.5,
-                        color: AppColors.textSecondary,
-                      ),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (cargo != null)
+                          _CargoChip(label: _cargoLabel(l10n, cargo)),
+                        if (weight != null)
+                          Text(
+                            l10n.trackWeightTons(
+                                AppFormatters.number(weight)),
+                            style: const TextStyle(
+                              fontFamily: AppFonts.primary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              height: 1.5,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                      ],
                     ),
-                  const Spacer(),
-                  if (price != null)
+                  ),
+                  if (price != null) ...[
+                    const SizedBox(width: 8),
                     _MoneyText(
                       price,
                       style: const TextStyle(
@@ -438,6 +472,7 @@ class _ShipmentCard extends StatelessWidget {
                         color: AppColors.navy,
                       ),
                     ),
+                  ],
                 ],
               ),
             ],

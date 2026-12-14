@@ -416,45 +416,58 @@ class SectionHeading extends StatelessWidget {
     final label = actionLabel;
     return Row(
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontFamily: AppFonts.primary,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            height: 1.4,
-            color: AppColors.navy,
+        // Both sides give way at the narrowest width instead of overflowing:
+        // the title ellipsises, the action keeps its glyph and drops text.
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+              color: AppColors.navy,
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         const Spacer(),
         if (label != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, AppSizes.minTouch),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.primary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
-                    color: AppColors.tealText,
+          Flexible(
+            child: TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, AppSizes.minTouch),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                        color: AppColors.tealText,
+                      ),
+                    ),
                   ),
-                ),
-                const LucideIcon(
-                  LucideIcons.chevronRight,
-                  size: 16,
-                  color: AppColors.tealText,
-                  flipForRtl: true,
-                ),
-              ],
+                  const LucideIcon(
+                    LucideIcons.chevronRight,
+                    size: 16,
+                    color: AppColors.tealText,
+                    flipForRtl: true,
+                  ),
+                ],
+              ),
             ),
           ),
       ],

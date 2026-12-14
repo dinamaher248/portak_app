@@ -45,6 +45,7 @@ void main() {
         home: ShipmentsPage(
           tracking: MockTrackingRepository(latency: Duration.zero),
           wallet: MockWalletRepository(latency: Duration.zero),
+          onCreate: () {},
         ),
       ));
       await tester.pumpAndSettle();

@@ -543,6 +543,7 @@
   "walletRecent": "آخر المعاملات",
   "walletSeeAll": "عرض الكل",
   "walletComingSoon": "الشاشة دي لسه بتتبني",
+  "featureComingSoon": "الميزة دي لسه بتتبني",
   "walletInvoiceCount": "{n} فواتير",
   "@walletInvoiceCount": {
     "placeholders": {

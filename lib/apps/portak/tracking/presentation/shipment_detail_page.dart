@@ -361,17 +361,21 @@ class _MapPreview extends StatelessWidget {
                 color: AppColors.surface,
                 child: Row(
                   children: [
-                    Text(
-                      l10n.trackExpectedDelivery,
-                      style: const TextStyle(
-                        fontFamily: AppFonts.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        height: 1.4,
-                        color: AppColors.navy,
+                    Flexible(
+                      child: Text(
+                        l10n.trackExpectedDelivery,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     if (eta != null)
                       Text(
                         _compactDateTime(eta, Localizations.localeOf(context).languageCode),

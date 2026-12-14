@@ -139,7 +139,15 @@ class _WalletPageState extends State<WalletPage> {
         const SizedBox(height: 20),
         Row(
           children: [
-            Text(l10n.walletRecent, style: AppTextStyles.heading4),
+            Flexible(
+              child: Text(
+                l10n.walletRecent,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.heading4,
+              ),
+            ),
+            const SizedBox(width: 8),
             const Spacer(),
             TextButton(
               onPressed: _notBuiltYet,
