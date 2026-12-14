@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 class DriversColors {
   DriversColors._();
 
-  /// The design's own page gradient: 145deg from emerald-900 to navy.
-  static const Color headerTop = Color(0xFF064E3B);
-  static const Color headerBottom = Color(0xFF071A33);
+  static const Color headerTop = Color(0xFF064C3B);
+  static const Color headerBottom = Color(0xFF063537);
   static const Color statFill = Color(0xFF0F4B3B);
   static const Color progress = Color(0xFF1C9E60);
   static const Color availableChip = Color(0x3334D399);
@@ -16,8 +15,8 @@ class DriversColors {
   static const Color activeChipText = Color(0xFF5B21B6);
 
   static const LinearGradient headerGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
     colors: [headerTop, headerBottom],
   );
 }
