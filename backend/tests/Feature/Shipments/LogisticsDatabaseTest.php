@@ -61,6 +61,17 @@ final class LogisticsDatabaseTest extends AuthzTestCase
         return $id;
     }
 
+    public function test_the_database_session_is_pinned_to_utc(): void
+    {
+        $this->requirePostgres();
+        // A server or database configured with a local zone (e.g. UTC+2) must not shift timestamptz values written from PHP.
+        $this->assertSame('UTC', DB::selectOne('SHOW timezone')->TimeZone);
+        $at = now()->addMinutes(5);
+        DB::table('transport_settings')->insert(['id' => 1, 'driver_assignment_minutes' => 5, 'created_at' => $at, 'updated_at' => $at]);
+        $this->assertEqualsWithDelta(0, abs(\Illuminate\Support\Carbon::parse((string) DB::table('transport_settings')->value('created_at'))->diffInSeconds($at, false)), 2);
+        $this->assertEqualsWithDelta(300, now()->diffInSeconds(DB::selectOne('select created_at as t from transport_settings')->t, false), 5);
+    }
+
     public function test_offers_and_trips_obey_their_state_machines_and_uniqueness(): void
     {
         $this->requirePostgres();
