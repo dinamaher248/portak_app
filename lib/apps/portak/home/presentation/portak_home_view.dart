@@ -494,34 +494,31 @@ class ActiveShipmentCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ShipmentStatusChip(status: shipment.status),
-                    const Spacer(),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          shipment.reference,
-                          style: const TextStyle(
-                            fontFamily: AppFonts.mono,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            height: 1.3,
-                            color: AppColors.teal,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            shipment.reference,
+                            textDirection: TextDirection.ltr,
+                            style: const TextStyle(
+                              fontFamily: AppFonts.mono,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              height: 1.3,
+                              color: AppColors.teal,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.trackRoute(shipment.origin, shipment.destination),
-                          style: const TextStyle(
-                            fontFamily: AppFonts.primary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            height: 1.4,
-                            color: AppColors.navy,
+                          const SizedBox(height: 2),
+                          _RouteLine(
+                            origin: shipment.origin,
+                            destination: shipment.destination,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
+                    _ShipmentStatusChip(status: shipment.status),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -613,6 +610,57 @@ class ActiveShipmentCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Origin and destination with each name kept in its own direction, so a
+/// Latin name inside an Arabic layout does not reorder the line.
+class _RouteLine extends StatelessWidget {
+  const _RouteLine({required this.origin, required this.destination});
+
+  final String origin;
+  final String destination;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontFamily: AppFonts.primary,
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      height: 1.4,
+      color: AppColors.navy,
+    );
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            origin,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textDirection: _directionOf(origin),
+            style: style,
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: Icon(Icons.arrow_back_rounded, size: 14, color: AppColors.textSecondary),
+        ),
+        Flexible(
+          child: Text(
+            destination,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textDirection: _directionOf(destination),
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+TextDirection _directionOf(String text) {
+  final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+  return arabic ? TextDirection.rtl : TextDirection.ltr;
 }
 
 class _ShipmentStatusChip extends StatelessWidget {
@@ -713,6 +761,7 @@ class _RouteBar extends StatelessWidget {
             origin,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textDirection: _directionOf(origin),
             style: style,
           ),
         ),
@@ -739,6 +788,7 @@ class _RouteBar extends StatelessWidget {
             destination,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textDirection: _directionOf(destination),
             style: style,
           ),
         ),
