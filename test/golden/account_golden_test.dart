@@ -72,6 +72,39 @@ void main() {
       );
     });
 
+    testWidgets('drawer marks the shipments section $lang', (tester) async {
+      await _loadFonts();
+      SharedPreferences.setMockInitialValues({
+        'app_locale': lang,
+        'auth_session_portak':
+            '{"userId":"demo-customer","displayName":"محمد أحمد السيد",'
+                '"kind":"phone","identifier":"+249900000001",'
+                '"app":"portak","expiresAt":null}',
+      });
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final preferences = await SharedPreferences.getInstance();
+      await tester.pumpWidget(
+        AppRoot(
+          config: portakConfig,
+          preferences: preferences,
+          splashDuration: Duration.zero,
+          home: const PortakShell(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home_tab_1')));
+      await tester.pumpAndSettle();
+      tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+      await tester.pumpAndSettle();
+      await _precacheLogo(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('drawer_shipments_$lang.png'),
+      );
+    });
+
     testWidgets('drawer golden $lang', (tester) async {
       await _loadFonts();
       SharedPreferences.setMockInitialValues({
