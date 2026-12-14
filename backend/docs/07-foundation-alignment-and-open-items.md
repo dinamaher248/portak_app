@@ -188,3 +188,9 @@ D7-01 `transport_portal`, `driver_app`, `broker_app` become issuable audiences (
 | O68 | Office queue working rules after a lapse (O31) | Staff re-offer manually; no ranking or auto-offer. |
 | O69 | Customer choice of customs office / Portak as provider | = O36/O37, deferred. |
 | O70 | Proof-of-delivery retention and driver onboarding (accounts, O47) | Drivers need an existing `driver` membership. |
+
+### Step 07 closure (2026-12-14)
+- Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (444 tests; 4886 / 4885 assertions; 0 failed, 0 skipped); `migrate`, `portak:sync-roles` and `postgres-roles.sql` passed. Patches 0048–0051 (after 0047), merged to `main` as 0ade468.
+- Patch 0051 pinned the PostgreSQL session timezone to UTC (`timezone => 'UTC'` on both pgsql connections): `timestamptz` values written from PHP were shifted by the server's local zone.
+- Decisions D7-01…D7-21 stand as written above; open items O64–O70 are carried forward.
+- Step 08 (wallet, payments, settlements, duties to claims) follows the owner's instruction of the same day (start without waiting for plan approval); it lifts the gate of `closed` and settles O21/O66 as designed in doc 13.
