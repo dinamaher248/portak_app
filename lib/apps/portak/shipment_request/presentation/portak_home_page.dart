@@ -233,35 +233,6 @@ class _PortakHomePageState extends State<PortakHomePage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                SectionHeading(title: l10n.shipDrafts),
-                const SizedBox(height: 8),
-                if (drafts == null)
-                  const Center(child: CircularProgressIndicator())
-                else if (drafts.isEmpty)
-                  Text(l10n.shipNoDrafts, key: const Key('ship_no_drafts'))
-                else
-                  for (final d in drafts)
-                    ListTile(
-                      key: Key('ship_draft_${d.id}'),
-                      contentPadding: EdgeInsets.zero,
-                      minTileHeight: AppSizes.input,
-                      title: Text(_draftTitle(l10n, d)),
-                      onTap: () => _open(d),
-                      trailing: IconButton(
-                        key: Key('ship_draft_delete_${d.id}'),
-                        tooltip: l10n.shipDeleteDraft,
-                        constraints: const BoxConstraints(
-                          minWidth: AppSizes.minTouch,
-                          minHeight: AppSizes.minTouch,
-                        ),
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () async {
-                          await widget.repository.deleteDraft(d.id!);
-                          await _load();
-                        },
-                      ),
-                    ),
                 const SizedBox(height: 20),
                 SectionHeading(
                   title: l10n.homeActiveShipment,
@@ -292,6 +263,36 @@ class _PortakHomePageState extends State<PortakHomePage> {
                   ),
                   const SizedBox(height: 8),
                 ],
+                const SizedBox(height: 12),
+                SectionHeading(title: l10n.shipDrafts),
+                const SizedBox(height: 8),
+
+                if (drafts == null)
+                  const Center(child: CircularProgressIndicator())
+                else if (drafts.isEmpty)
+                  Text(l10n.shipNoDrafts, key: const Key('ship_no_drafts'))
+                else
+                  for (final d in drafts)
+                    ListTile(
+                      key: Key('ship_draft_${d.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: AppSizes.input,
+                      title: Text(_draftTitle(l10n, d)),
+                      onTap: () => _open(d),
+                      trailing: IconButton(
+                        key: Key('ship_draft_delete_${d.id}'),
+                        tooltip: l10n.shipDeleteDraft,
+                        constraints: const BoxConstraints(
+                          minWidth: AppSizes.minTouch,
+                          minHeight: AppSizes.minTouch,
+                        ),
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          await widget.repository.deleteDraft(d.id!);
+                          await _load();
+                        },
+                      ),
+                    ),
                 const SizedBox(height: 16),
                 Center(
                   child: ConstrainedBox(

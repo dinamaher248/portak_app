@@ -321,10 +321,11 @@ class NewShipmentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
-                  Icons.chevron_left_rounded,
+                Icon(
+                  _chevronFor(context),
+                  textDirection: TextDirection.ltr,
                   size: 18,
-                  color: Color(0x80FFFFFF),
+                  color: const Color(0x80FFFFFF),
                 ),
               ],
             ),
@@ -445,8 +446,9 @@ class SectionHeading extends StatelessWidget {
                     color: AppColors.tealText,
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_left_rounded,
+                Icon(
+                  _chevronFor(context),
+                  textDirection: TextDirection.ltr,
                   size: 16,
                   color: AppColors.tealText,
                 ),
@@ -733,6 +735,13 @@ class _ArrowPainter extends CustomPainter {
       old.pointsLeft != pointsLeft;
 }
 
+/// Chevrons follow the reading direction, and the glyph is pinned to LTR so
+/// the icon font cannot mirror it a second time.
+IconData _chevronFor(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded;
+
 TextDirection _directionOf(String text) {
   final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
   return arabic ? TextDirection.rtl : TextDirection.ltr;
@@ -812,6 +821,90 @@ class _ShipmentStatusChip extends StatelessWidget {
   }
 }
 
+/// The travelled part of the route as a dashed line, with the vehicle marker
+/// sitting at the distance covered. Mirrored for right-to-left layouts.
+class _RouteTrack extends StatelessWidget {
+  const _RouteTrack({required this.fraction});
+
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return SizedBox(
+      height: 16,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          const markerWidth = 17.0;
+          final f = fraction.clamp(0.0, 1.0);
+          final centre = rtl ? width * (1 - f) : width * f;
+          final maxLeft = width - markerWidth;
+          final left = (centre - markerWidth / 2).clamp(
+            0.0,
+            maxLeft < 0 ? 0.0 : maxLeft,
+          );
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _TrackPainter(fraction: f, pointsLeft: rtl),
+                ),
+              ),
+              Positioned(
+                left: left,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  width: markerWidth,
+                  color: AppColors.surface,
+                  child: const Center(
+                    child: Icon(
+                      Icons.local_shipping,
+                      size: 13,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TrackPainter extends CustomPainter {
+  const _TrackPainter({required this.fraction, required this.pointsLeft});
+
+  final double fraction;
+  final bool pointsLeft;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    final paint = Paint()
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final travelled = size.width * (pointsLeft ? 1 - fraction : fraction);
+    const dash = 4.0;
+    const gap = 3.0;
+    var x = 0.0;
+    while (x < size.width) {
+      final end = (x + dash).clamp(0.0, size.width);
+      final isTravelled = pointsLeft ? x >= travelled : x < travelled;
+      paint.color = isTravelled ? AppColors.teal : const Color(0xFFE2E8F0);
+      canvas.drawLine(Offset(x, y), Offset(end, y), paint);
+      x += dash + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TrackPainter old) =>
+      old.fraction != fraction || old.pointsLeft != pointsLeft;
+}
+
 class _RouteBar extends StatelessWidget {
   const _RouteBar({
     required this.origin,
@@ -832,7 +925,6 @@ class _RouteBar extends StatelessWidget {
       height: 1.4,
       color: AppColors.navy,
     );
-    final done = (progress / 25).round().clamp(0, 4);
     return Row(
       children: [
         Container(
@@ -854,14 +946,10 @@ class _RouteBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        for (var i = 0; i < 4; i++) ...[
-          Container(
-            width: 14,
-            height: 2,
-            color: i < done ? AppColors.teal : const Color(0xFFE2E8F0),
-          ),
-          const SizedBox(width: 3),
-        ],
+        Expanded(
+          child: _RouteTrack(fraction: progress / 100),
+        ),
+        const SizedBox(width: 6),
         Container(
           width: 8,
           height: 8,
