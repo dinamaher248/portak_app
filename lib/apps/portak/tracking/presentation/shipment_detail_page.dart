@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/l10n/formatters.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../wallet/domain/wallet.dart';
+import '../../home/presentation/portak_home_view.dart' show shipmentProgress;
 import '../domain/tracking.dart';
 import 'shipment_detail_cubit.dart';
 import 'tracking_labels.dart';
@@ -88,48 +90,45 @@ class _DetailView extends StatelessWidget {
           body = const CircularProgressIndicator();
         } else {
           body = ListView(
-            padding: const EdgeInsets.all(AppSpacing.screen),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
             children: [
-              Text(
-                l10n.trackRoute(shipment.origin, shipment.destination),
-                style: AppTextStyles.heading3,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.statusLabel(shipment.status),
-                key: const Key('detail_status'),
-                style: AppTextStyles.bodySecondary,
-              ),
-              const SizedBox(height: AppSpacing.section),
-              Text(l10n.trackTimeline, style: AppTextStyles.sectionTitle),
-              const SizedBox(height: AppSpacing.sm),
-              for (final e in shipment.events)
-                ListTile(
-                  key: Key('event_${e.status.name}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.check_circle_outline),
-                  title: Text(l10n.statusLabel(e.status)),
-                  subtitle: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      '${e.at.year}-${e.at.month.toString().padLeft(2, '0')}-'
-                      '${e.at.day.toString().padLeft(2, '0')}',
-                      textAlign: TextAlign.start,
+              _ShipmentHeader(shipment: shipment),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _MapPreview(shipment: shipment),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.trackTimeline,
+                      style: AppTextStyles.sectionTitle,
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    _Timeline(shipment: shipment),
+                  ],
                 ),
-              if (shipment.quote != null) ...[
-                const SizedBox(height: AppSpacing.section),
-                _QuoteCard(shipment: shipment),
-              ],
-              const SizedBox(height: AppSpacing.betweenCards),
-              _PaymentArea(shipment: shipment, state: state),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (shipment.quote != null) ...[
+                      const SizedBox(height: AppSpacing.section),
+                      _QuoteCard(shipment: shipment),
+                    ],
+                    const SizedBox(height: AppSpacing.betweenCards),
+                    _PaymentArea(shipment: shipment, state: state),
+                  ],
+                ),
+              ),
             ],
           );
         }
         return Scaffold(
           key: const Key('shipment_detail'),
-          appBar: AppBar(title: Text(l10n.trackTitle)),
+          appBar: AppBar(title: Text(l10n.trackDetailTitle)),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -138,6 +137,380 @@ class _DetailView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+
+/// Reference, GPS state and the route of one shipment.
+class _ShipmentHeader extends StatelessWidget {
+  const _ShipmentHeader({required this.shipment});
+
+  final TrackedShipment shipment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      width: double.infinity,
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  shipment.reference,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.mono,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              if (shipment.gpsActive) const _GpsChip(),
+            ],
+          ),
+          Text(
+            l10n.trackRoute(shipment.origin, shipment.destination),
+            key: const Key('detail_status'),
+            style: const TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              height: 1.5,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GpsChip extends StatelessWidget {
+  const _GpsChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.successTint,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: const BoxDecoration(
+              color: AppColors.success,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            context.l10n.trackGpsActive,
+            style: const TextStyle(
+              fontFamily: AppFonts.primary,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              height: 1.4,
+              color: AppColors.successText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// PLACEHOLDER: this is a drawing, not a map. The project has no map widget
+/// and no coordinates on the tracking model, so the panel shows a stylised
+/// grid, a dashed route and markers derived from the shipment's status. It
+/// must not be read as live tracking; replace it when a map is added.
+class _MapPreview extends StatelessWidget {
+  const _MapPreview({required this.shipment});
+
+  final TrackedShipment shipment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final fraction = shipmentProgress(shipment.status) / 100;
+    final eta = shipment.eta;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: Container(
+        height: 210,
+        color: const Color(0xFFE8F1F6),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _GridPainter(),
+              ),
+            ),
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _RouteCurvePainter(fraction: fraction),
+              ),
+            ),
+            Positioned(
+              left: 12,
+              top: 10,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xCCFFFFFF),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  l10n.trackMapPreview,
+                  style: const TextStyle(
+                    fontFamily: AppFonts.primary,
+                    fontSize: 8,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                color: AppColors.surface,
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.trackExpectedDelivery,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (eta != null)
+                      Text(
+                        AppFormatters.dateTime(eta, Localizations.localeOf(context).languageCode),
+                        style: const TextStyle(
+                          fontFamily: AppFonts.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: AppColors.tealText,
+                        ),
+                      )
+                    else
+                      Text(
+                        l10n.statusLabel(shipment.status),
+                        style: const TextStyle(
+                          fontFamily: AppFonts.primary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFD8E6EE)
+      ..strokeWidth = 1;
+    const step = 26.0;
+    for (var x = 0.0; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (var y = 0.0; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _RouteCurvePainter extends CustomPainter {
+  const _RouteCurvePainter({required this.fraction});
+
+  final double fraction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final start = Offset(size.width * 0.12, size.height * 0.62);
+    final end = Offset(size.width * 0.88, size.height * 0.3);
+    final path = Path()
+      ..moveTo(start.dx, start.dy)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height * 0.08,
+        end.dx,
+        end.dy,
+      );
+    final paint = Paint()
+      ..color = AppColors.teal
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    final metric = path.computeMetrics().first;
+    var distance = 0.0;
+    while (distance < metric.length) {
+      final end2 = (distance + 6).clamp(0.0, metric.length);
+      canvas.drawPath(metric.extractPath(distance, end2), paint);
+      distance += 11;
+    }
+    final at = metric.getTangentForOffset(metric.length * fraction);
+    if (at != null) {
+      canvas.drawCircle(at.position, 7, Paint()..color = AppColors.teal);
+      canvas.drawCircle(at.position, 3, Paint()..color = AppColors.surface);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RouteCurvePainter old) =>
+      old.fraction != fraction;
+}
+
+/// The shipment's own tracking events, newest last. The reference also shows
+/// planned future steps; the model carries no expected dates for them, so
+/// they are left out rather than filled in.
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.shipment});
+
+  final TrackedShipment shipment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final events = shipment.events;
+    return Column(
+      children: [
+        for (var i = 0; i < events.length; i++)
+          _TimelineRow(
+            key: Key('event_${events[i].status.name}'),
+            label: l10n.statusLabel(events[i].status),
+            at: events[i].at,
+            current: i == events.length - 1,
+            first: i == 0,
+            last: i == events.length - 1,
+          ),
+      ],
+    );
+  }
+}
+
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    super.key,
+    required this.label,
+    required this.at,
+    required this.current,
+    required this.first,
+    required this.last,
+  });
+
+  final String label;
+  final DateTime at;
+  final bool current;
+  final bool first;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    final dot = current ? AppColors.teal : AppColors.success;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: dot,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    current ? Icons.local_shipping : Icons.check,
+                    size: 9,
+                    color: AppColors.surface,
+                  ),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(width: 2, color: const Color(0xFFD8E6EE)),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: AppFonts.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      height: 1.5,
+                      color: current ? AppColors.navy : AppColors.textSecondary,
+                    ),
+                  ),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      AppFormatters.dateTime(at, language),
+                      style: const TextStyle(
+                        fontFamily: AppFonts.primary,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w500,
+                        height: 1.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
