@@ -228,7 +228,7 @@ class _TaskCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          if (awaits) ...[
+          if (awaits && !proofDone) ...[
             Row(
               children: [
                 Expanded(
