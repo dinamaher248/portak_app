@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/formatters.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
@@ -170,14 +172,14 @@ class _Header extends StatelessWidget {
           // button is decorative until Dina decides what it should open.
           _RoundIcon(
             key: const Key('track_create'),
-            icon: Icons.add_rounded,
+            icon: LucideIcons.plus,
             filled: true,
             onTap: onCreate,
           ),
           const SizedBox(width: 8),
           const _RoundIcon(
             key: Key('track_filter'),
-            icon: Icons.filter_alt_outlined,
+            icon: LucideIcons.funnel,
             filled: false,
           ),
         ],
@@ -194,7 +196,7 @@ class _RoundIcon extends StatelessWidget {
     this.onTap,
   });
 
-  final IconData icon;
+  final LucideIconData icon;
   final bool filled;
   final VoidCallback? onTap;
 
@@ -209,7 +211,7 @@ class _RoundIcon extends StatelessWidget {
         child: SizedBox(
           width: 36,
           height: 36,
-          child: Icon(
+          child: LucideIcon(
             icon,
             size: 18,
             color: filled ? AppColors.surface : AppColors.navy,
@@ -358,24 +360,40 @@ class _ShipmentCard extends StatelessWidget {
               const SizedBox(height: 2),
               Row(
                 children: [
-                  const Icon(
-                    Icons.place_outlined,
-                    size: 13,
+                  const LucideIcon(
+                    LucideIcons.mapPin,
+                    size: 12,
                     color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(
-                      l10n.trackRoute(shipment.origin, shipment.destination),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: AppFonts.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        height: 1.5,
-                        color: AppColors.textSecondary,
-                      ),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: _RouteName(
+                            shipment.origin,
+                            key: const Key('card_route_origin'),
+                          ),
+                        ),
+                        // The arrow points from the origin to the destination
+                        // in reading order, so it mirrors in Arabic. The design
+                        // reference leaves it pointing the other way there.
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 3),
+                          child: LucideIcon(
+                            LucideIcons.arrowRight,
+                            size: 10,
+                            color: AppColors.textSecondary,
+                            flipForRtl: true,
+                          ),
+                        ),
+                        Flexible(
+                          child: _RouteName(
+                            shipment.destination,
+                            key: const Key('card_route_destination'),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -517,8 +535,8 @@ class _CargoChip extends StatelessWidget {
   }
 }
 
-/// The reference shows progress as a row of short segments rather than one
-/// bar. The filled part follows the same status mapping as the home card.
+/// The reference shows progress as a row of seven short segments rather than
+/// one bar. The filled part follows the same status mapping as the home card.
 class _SegmentBar extends StatelessWidget {
   const _SegmentBar({required this.fraction});
 
@@ -526,18 +544,18 @@ class _SegmentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const segments = 10;
+    const segments = 7;
     final filled = (fraction * segments).round().clamp(0, segments);
     return Row(
       children: [
         for (var i = 0; i < segments; i++) ...[
-          if (i > 0) const SizedBox(width: 3),
+          if (i > 0) const SizedBox(width: 2),
           Expanded(
             child: Container(
-              height: 4,
+              height: 6,
               decoration: BoxDecoration(
                 color: i < filled ? AppColors.teal : const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
           ),
@@ -546,6 +564,38 @@ class _SegmentBar extends StatelessWidget {
     );
   }
 }
+
+/// One end of a route. Each name is isolated to its own direction so a Latin
+/// city inside an Arabic row keeps its letters in order.
+class _RouteName extends StatelessWidget {
+  const _RouteName(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: _directionOf(text),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: AppFonts.primary,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          height: 1.5,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+TextDirection _directionOf(String text) =>
+    RegExp(r'[\u0600-\u06FF]').hasMatch(text)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
 
 class _MoneyText extends StatelessWidget {
   const _MoneyText(this.money, {this.style});

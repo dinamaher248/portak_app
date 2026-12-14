@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:intl/intl.dart' as intl;
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/formatters.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
@@ -130,11 +132,13 @@ class _DetailView extends StatelessWidget {
         }
         return Scaffold(
           key: const Key('shipment_detail'),
-          appBar: AppBar(title: Text(l10n.trackDetailTitle)),
-          body: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: body,
+          body: SafeArea(
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: body,
+              ),
             ),
           ),
         );
@@ -144,7 +148,9 @@ class _DetailView extends StatelessWidget {
 }
 
 
-/// Reference, GPS state and the route of one shipment.
+/// The one navy block at the top of the tracking screen: the screen title and
+/// the shipment reference at the start edge, GPS state at the far end. The
+/// design keeps all of it inside the bar, with no route line under it.
 class _ShipmentHeader extends StatelessWidget {
   const _ShipmentHeader({required this.shipment});
 
@@ -155,41 +161,48 @@ class _ShipmentHeader extends StatelessWidget {
     final l10n = context.l10n;
     return Container(
       width: double.infinity,
-      color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      color: AppColors.navy,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 8, 12),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  shipment.reference,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.trackDetailTitle,
                   style: const TextStyle(
-                    fontFamily: AppFonts.mono,
-                    fontSize: 15,
+                    fontFamily: AppFonts.primary,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                     height: 1.4,
-                    color: AppColors.navy,
+                    color: Color(0xB3FFFFFF),
                   ),
                 ),
-              ),
-              const Spacer(),
-              if (shipment.gpsActive) const _GpsChip(),
-            ],
-          ),
-          Text(
-            l10n.trackRoute(shipment.origin, shipment.destination),
-            key: const Key('detail_status'),
-            style: const TextStyle(
-              fontFamily: AppFonts.primary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              height: 1.5,
-              color: AppColors.textSecondary,
+                const SizedBox(height: 2),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    shipment.reference,
+                    key: const Key('detail_reference'),
+                    style: const TextStyle(
+                      fontFamily: AppFonts.mono,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.4,
+                      color: AppColors.surface,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          if (shipment.gpsActive) const _GpsChip(),
+          // The design reaches this screen from a tab and shows no back
+          // control; the app pushes it, so keep one at the far end.
+          if (Navigator.of(context).canPop())
+            const BackButton(color: AppColors.surface),
         ],
       ),
     );
@@ -201,20 +214,18 @@ class _GpsChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.successTint,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
+    // The design draws this as a dot and a label directly on the navy bar, not
+    // as a tinted pill.
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 5,
-            height: 5,
+            width: 6,
+            height: 6,
             decoration: const BoxDecoration(
-              color: AppColors.success,
+              color: Color(0xFF22C55E),
               shape: BoxShape.circle,
             ),
           ),
@@ -223,10 +234,10 @@ class _GpsChip extends StatelessWidget {
             context.l10n.trackGpsActive,
             style: const TextStyle(
               fontFamily: AppFonts.primary,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
               height: 1.4,
-              color: AppColors.successText,
+              color: Color(0xFFE2E8F0),
             ),
           ),
         ],
@@ -515,8 +526,8 @@ class _TimelineRow extends StatelessWidget {
                     color: dot,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    current ? Icons.local_shipping : Icons.check,
+                  child: LucideIcon(
+                    current ? LucideIcons.truck : LucideIcons.check,
                     size: 9,
                     color: AppColors.surface,
                   ),

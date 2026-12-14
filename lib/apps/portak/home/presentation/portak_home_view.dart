@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../tracking/domain/tracking.dart';
@@ -34,7 +36,7 @@ class PortakHomeHeader extends StatelessWidget {
             key: const Key('home_menu'),
             size: 40,
             radius: 16,
-            icon: Icons.menu_rounded,
+            icon: LucideIcons.menu,
             onTap: onMenu,
           ),
           const SizedBox(width: 10),
@@ -84,7 +86,7 @@ class PortakHomeHeader extends StatelessWidget {
             key: const Key('home_notifications'),
             size: 36,
             radius: 999,
-            icon: Icons.notifications_none_rounded,
+            icon: LucideIcons.bell,
             onTap: onNotifications,
             badge: true,
           ),
@@ -126,7 +128,7 @@ class _RoundButton extends StatelessWidget {
 
   final double size;
   final double radius;
-  final IconData icon;
+  final LucideIconData icon;
   final VoidCallback onTap;
   final bool badge;
 
@@ -145,7 +147,7 @@ class _RoundButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               onTap: onTap,
               child: Center(
-                child: Icon(icon, size: 18, color: AppColors.surface),
+                child: LucideIcon(icon, size: 18, color: AppColors.surface),
               ),
             ),
           ),
@@ -284,8 +286,8 @@ class NewShipmentCard extends StatelessWidget {
                     color: AppColors.teal,
                     borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
-                  child: const Icon(
-                    Icons.local_shipping_outlined,
+                  child: const LucideIcon(
+                    LucideIcons.truck,
                     size: 22,
                     color: AppColors.navy,
                   ),
@@ -321,11 +323,11 @@ class NewShipmentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(
-                  _chevronFor(context),
-                  textDirection: TextDirection.ltr,
+                const LucideIcon(
+                  LucideIcons.chevronRight,
                   size: 18,
-                  color: const Color(0x80FFFFFF),
+                  color: Color(0x80FFFFFF),
+                  flipForRtl: true,
                 ),
               ],
             ),
@@ -345,7 +347,7 @@ class QuickActionCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final LucideIconData icon;
   final String label;
   final Color tint;
   final VoidCallback onTap;
@@ -374,7 +376,7 @@ class QuickActionCard extends StatelessWidget {
                   color: tint.withValues(alpha: 0.094),
                   borderRadius: BorderRadius.circular(AppRadius.card),
                 ),
-                child: Icon(icon, size: 18, color: tint),
+                child: LucideIcon(icon, size: 18, color: tint),
               ),
               const SizedBox(height: 6),
               Text(
@@ -446,11 +448,11 @@ class SectionHeading extends StatelessWidget {
                     color: AppColors.tealText,
                   ),
                 ),
-                Icon(
-                  _chevronFor(context),
-                  textDirection: TextDirection.ltr,
+                const LucideIcon(
+                  LucideIcons.chevronRight,
                   size: 16,
                   color: AppColors.tealText,
+                  flipForRtl: true,
                 ),
               ],
             ),
@@ -735,13 +737,7 @@ class _ArrowPainter extends CustomPainter {
       old.pointsLeft != pointsLeft;
 }
 
-/// Chevrons follow the reading direction, and the glyph is pinned to LTR so
-/// the icon font cannot mirror it a second time.
-IconData _chevronFor(BuildContext context) =>
-    Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
-
+/// Chevrons follow the reading direction, so the glyph mirrors in Arabic.
 TextDirection _directionOf(String text) {
   final arabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
   return arabic ? TextDirection.rtl : TextDirection.ltr;
@@ -859,8 +855,8 @@ class _RouteTrack extends StatelessWidget {
                   width: markerWidth,
                   color: AppColors.surface,
                   child: const Center(
-                    child: Icon(
-                      Icons.local_shipping,
+                    child: LucideIcon(
+                      LucideIcons.truck,
                       size: 13,
                       color: AppColors.navy,
                     ),
@@ -1051,12 +1047,12 @@ class PortakBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final items = <({IconData icon, String label})>[
-      (icon: Icons.home_rounded, label: l10n.homeTabHome),
-      (icon: Icons.inventory_2_outlined, label: l10n.homeTabShipments),
-      (icon: Icons.route_outlined, label: l10n.homeTabTrack),
-      (icon: Icons.account_balance_wallet_outlined, label: l10n.homeTabWallet),
-      (icon: Icons.person_outline_rounded, label: l10n.homeTabAccount),
+    final items = <({LucideIconData icon, String label})>[
+      (icon: LucideIcons.house, label: l10n.homeTabHome),
+      (icon: LucideIcons.package, label: l10n.homeTabShipments),
+      (icon: LucideIcons.map, label: l10n.homeTabTrack),
+      (icon: LucideIcons.wallet, label: l10n.homeTabWallet),
+      (icon: LucideIcons.user, label: l10n.homeTabAccount),
     ];
     return Container(
       decoration: const BoxDecoration(
@@ -1088,7 +1084,7 @@ class PortakBottomNav extends StatelessWidget {
                         Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            Icon(
+                            LucideIcon(
                               items[i].icon,
                               size: 20,
                               color: i == currentIndex

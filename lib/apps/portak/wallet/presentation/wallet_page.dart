@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../domain/wallet.dart';
@@ -252,7 +254,7 @@ class _BalanceCard extends StatelessWidget {
               Expanded(
                 child: _BalanceAction(
                   key: const Key('wallet_transfer'),
-                  icon: Icons.account_balance_outlined,
+                  icon: LucideIcons.banknote,
                   label: l10n.walletTransfer,
                   onTap: onTransfer,
                 ),
@@ -261,7 +263,7 @@ class _BalanceCard extends StatelessWidget {
               Expanded(
                 child: _BalanceAction(
                   key: const Key('wallet_invoices'),
-                  icon: Icons.receipt_long_outlined,
+                  icon: LucideIcons.receipt,
                   label: l10n.walletInvoices,
                   onTap: onInvoices,
                 ),
@@ -270,7 +272,7 @@ class _BalanceCard extends StatelessWidget {
               Expanded(
                 child: _BalanceAction(
                   key: const Key('wallet_receipts'),
-                  icon: Icons.confirmation_number_outlined,
+                  icon: LucideIcons.fileCheck,
                   label: l10n.walletReceipts,
                   onTap: onReceipts,
                 ),
@@ -291,7 +293,7 @@ class _BalanceAction extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final LucideIconData icon;
   final String label;
   final VoidCallback onTap;
 
@@ -308,7 +310,7 @@ class _BalanceAction extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: AppColors.surface),
+              LucideIcon(icon, size: 18, color: AppColors.surface),
               const SizedBox(height: 4),
               Text(
                 label,
@@ -349,8 +351,8 @@ class _Notice extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(
-              Icons.info_outline_rounded,
+            child: LucideIcon(
+              LucideIcons.shieldCheck,
               size: 14,
               color: AppColors.tealText,
             ),

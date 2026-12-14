@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/l10n/locale_cubit.dart';
 import '../../../../core/theme/theme.dart';
@@ -55,7 +57,12 @@ class AccountPage extends StatelessWidget {
         key: Key(key),
         minTileHeight: AppSizes.input,
         title: Text(label),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const LucideIcon(
+          LucideIcons.chevronRight,
+          size: 16,
+          color: AppColors.textSecondary,
+          flipForRtl: true,
+        ),
         onTap: () => Navigator.of(context)
             .push<void>(MaterialPageRoute(builder: (_) => page)),
       ),
@@ -304,7 +311,11 @@ class _DocumentsPageState extends State<DocumentsPage> {
             child: ListTile(
               key: Key('doc_${d.id}'),
               minTileHeight: AppSizes.input,
-              leading: const Icon(Icons.description_outlined),
+              leading: const LucideIcon(
+                LucideIcons.fileCheck,
+                size: 20,
+                color: AppColors.navy,
+              ),
               title: Directionality(
                 textDirection: TextDirection.ltr,
                 child: Text(d.name, textAlign: TextAlign.start),

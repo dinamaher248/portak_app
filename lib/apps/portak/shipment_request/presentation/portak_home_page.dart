@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/app/app_config.dart';
+import '../../../../core/icons/lucide_icon.dart';
+import '../../../../core/icons/lucide_icons.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/auth/auth.dart';
@@ -205,7 +207,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
                     Expanded(
                       child: QuickActionCard(
                         key: const Key('nav_tracking'),
-                        icon: Icons.route_outlined,
+                        icon: LucideIcons.map,
                         label: l10n.homeQuickTrack,
                         tint: AppColors.teal,
                         onTap: _openTracking,
@@ -215,7 +217,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
                     Expanded(
                       child: QuickActionCard(
                         key: const Key('nav_documents'),
-                        icon: Icons.upload_file_outlined,
+                        icon: LucideIcons.upload,
                         label: l10n.homeQuickDocs,
                         tint: const Color(0xFF6366F1),
                         onTap: _openAccount,
@@ -225,7 +227,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
                     Expanded(
                       child: QuickActionCard(
                         key: const Key('nav_wallet'),
-                        icon: Icons.account_balance_wallet_outlined,
+                        icon: LucideIcons.wallet,
                         label: l10n.homeQuickWallet,
                         tint: AppColors.success,
                         onTap: _openWallet,
@@ -286,7 +288,7 @@ class _PortakHomePageState extends State<PortakHomePage> {
                           minWidth: AppSizes.minTouch,
                           minHeight: AppSizes.minTouch,
                         ),
-                        icon: const Icon(Icons.delete_outline),
+                        icon: const LucideIcon(LucideIcons.x, size: 20),
                         onPressed: () async {
                           await widget.repository.deleteDraft(d.id!);
                           await _load();
