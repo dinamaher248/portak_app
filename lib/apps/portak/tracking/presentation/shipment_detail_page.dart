@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:intl/intl.dart' as intl;
+
 import '../../../../core/l10n/formatters.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
@@ -233,6 +235,41 @@ class _GpsChip extends StatelessWidget {
   }
 }
 
+String _compactDateTime(DateTime value, String languageCode) {
+  final date = intl.DateFormat('d MMMM', languageCode)
+    ..useNativeDigits = false;
+  final time = intl.DateFormat('HH:mm', 'en');
+  return '${date.format(value)} · ${time.format(value)}';
+}
+
+class _MapLabel extends StatelessWidget {
+  const _MapLabel({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontFamily: AppFonts.primary,
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+          height: 1.4,
+          color: AppColors.navy,
+        ),
+      ),
+    );
+  }
+}
+
 /// PLACEHOLDER: this is a drawing, not a map. The project has no map widget
 /// and no coordinates on the tracking model, so the panel shows a stylised
 /// grid, a dashed route and markers derived from the shipment's status. It
@@ -254,14 +291,30 @@ class _MapPreview extends StatelessWidget {
         color: const Color(0xFFE8F1F6),
         child: Stack(
           children: [
+            // The drawing is not mirrored per locale: a map keeps its shape
+            // whatever the language, and the reference does the same.
             Positioned.fill(
-              child: CustomPaint(
-                painter: _GridPainter(),
-              ),
+              child: CustomPaint(painter: _GridPainter()),
             ),
             Positioned.fill(
               child: CustomPaint(
                 painter: _RouteCurvePainter(fraction: fraction),
+              ),
+            ),
+            Positioned(
+              left: 8,
+              bottom: 44,
+              child: _MapLabel(
+                text: shipment.origin,
+                key: const Key('map_origin'),
+              ),
+            ),
+            Positioned(
+              right: 8,
+              top: 34,
+              child: _MapLabel(
+                text: shipment.destination,
+                key: const Key('map_destination'),
               ),
             ),
             Positioned(
@@ -309,7 +362,7 @@ class _MapPreview extends StatelessWidget {
                     const Spacer(),
                     if (eta != null)
                       Text(
-                        AppFormatters.dateTime(eta, Localizations.localeOf(context).languageCode),
+                        _compactDateTime(eta, Localizations.localeOf(context).languageCode),
                         style: const TextStyle(
                           fontFamily: AppFonts.primary,
                           fontSize: 11,
