@@ -62,15 +62,18 @@ class DriverAccountTab extends StatelessWidget {
                         color: AppColors.surface,
                       ),
                     ),
-                    Text(
-                      session.identifier.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: AppFonts.mono,
-                        fontSize: 10,
-                        height: 1.5,
-                        color: Color(0x8CFFFFFF),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        session.identifier.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: AppFonts.mono,
+                          fontSize: 10,
+                          height: 1.5,
+                          color: Color(0x8CFFFFFF),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
