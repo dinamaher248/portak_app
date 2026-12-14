@@ -645,9 +645,17 @@ class _RouteLine extends StatelessWidget {
             style: style,
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Icon(Icons.arrow_back_rounded, size: 14, color: AppColors.textSecondary),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Icon(
+            // The arrow has to point from origin to destination in the
+            // current reading direction.
+            Directionality.of(context) == TextDirection.rtl
+                ? Icons.arrow_back_rounded
+                : Icons.arrow_forward_rounded,
+            size: 14,
+            color: AppColors.textSecondary,
+          ),
         ),
         Flexible(
           child: Text(
