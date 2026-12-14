@@ -653,12 +653,10 @@ class _RouteLine extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          // arrow_forward mirrors itself under RTL, so it always points from
-          // the origin to the destination in the current reading direction.
-          child: Icon(
-            Icons.arrow_forward_rounded,
-            size: 14,
-            color: AppColors.textSecondary,
+          // Drawn, not a font glyph: icon glyphs and text arrows mirror
+          // unpredictably, and this arrow must always run origin -> destination.
+          child: _RouteArrow(
+            pointsLeft: Directionality.of(context) == TextDirection.rtl,
           ),
         ),
         Flexible(
@@ -673,6 +671,47 @@ class _RouteLine extends StatelessWidget {
       ],
     );
   }
+}
+
+class _RouteArrow extends StatelessWidget {
+  const _RouteArrow({required this.pointsLeft});
+
+  final bool pointsLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 14,
+      height: 10,
+      child: CustomPaint(painter: _ArrowPainter(pointsLeft: pointsLeft)),
+    );
+  }
+}
+
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter({required this.pointsLeft});
+
+  final bool pointsLeft;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.textSecondary
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final y = size.height / 2;
+    final tipX = pointsLeft ? 0.0 : size.width;
+    final tailX = pointsLeft ? size.width : 0.0;
+    canvas.drawLine(Offset(tailX, y), Offset(tipX, y), paint);
+    final headX = pointsLeft ? tipX + 4 : tipX - 4;
+    canvas.drawLine(Offset(tipX, y), Offset(headX, y - 4), paint);
+    canvas.drawLine(Offset(tipX, y), Offset(headX, y + 4), paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArrowPainter old) =>
+      old.pointsLeft != pointsLeft;
 }
 
 TextDirection _directionOf(String text) {
