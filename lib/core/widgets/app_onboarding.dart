@@ -186,27 +186,28 @@ class _Slide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: 80,
+            height: 80,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               // The design's icon tile: white 9% on the gradient, with a
               // white 12% hairline.
               color: const Color(0x17FFFFFF),
               border: Border.all(color: const Color(0x1FFFFFFF)),
-              borderRadius: BorderRadius.circular(AppRadius.card),
+              borderRadius: BorderRadius.circular(24),
             ),
-            child: LucideIcon(slide.icon, size: 28, color: AppColors.teal),
+            child: LucideIcon(slide.icon, size: 32, color: AppColors.teal),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 32),
           Text(
             eyebrow,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppFonts.mono,
               fontSize: 10,
@@ -215,23 +216,25 @@ class _Slide extends StatelessWidget {
               color: AppColors.teal,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             slide.title,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppFonts.primary,
-              fontSize: 26,
+              fontSize: 24,
               fontWeight: FontWeight.w800,
-              height: 1.45,
+              height: 1.55,
               color: AppColors.surface,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             slide.body,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: AppFonts.primary,
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w400,
               height: 1.8,
               color: Color(0x8CFFFFFF),
