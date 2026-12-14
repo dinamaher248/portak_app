@@ -540,8 +540,12 @@ class ActiveShipmentCard extends StatelessWidget {
                             )
                           else
                             _RouteLine(
-                              origin: shipment.origin,
-                              destination: shipment.destination,
+                              origin: shipment.originLabel(
+                                Localizations.localeOf(context).languageCode,
+                              ),
+                              destination: shipment.destinationLabel(
+                                Localizations.localeOf(context).languageCode,
+                              ),
                             ),
                         ],
                       ),
@@ -552,8 +556,12 @@ class ActiveShipmentCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 _RouteBar(
-                  origin: shipment.origin,
-                  destination: shipment.destination,
+                  origin: shipment.originLabel(
+                    Localizations.localeOf(context).languageCode,
+                  ),
+                  destination: shipment.destinationLabel(
+                    Localizations.localeOf(context).languageCode,
+                  ),
                   progress: progress,
                 ),
                 const SizedBox(height: 10),
@@ -1013,8 +1021,12 @@ class RecentShipmentRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     _RouteLine(
-                      origin: shipment.origin,
-                      destination: shipment.destination,
+                      origin: shipment.originLabel(
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                      destination: shipment.destinationLabel(
+                        Localizations.localeOf(context).languageCode,
+                      ),
                       fontSize: 12,
                     ),
                   ],

@@ -293,6 +293,7 @@ class _MapPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
     final fraction = shipmentProgress(shipment.status) / 100;
     final eta = shipment.eta;
     return ClipRRect(
@@ -316,7 +317,7 @@ class _MapPreview extends StatelessWidget {
               left: 8,
               bottom: 44,
               child: _MapLabel(
-                text: shipment.origin,
+                text: shipment.originLabel(language),
                 key: const Key('map_origin'),
               ),
             ),
@@ -324,7 +325,7 @@ class _MapPreview extends StatelessWidget {
               right: 8,
               top: 34,
               child: _MapLabel(
-                text: shipment.destination,
+                text: shipment.destinationLabel(language),
                 key: const Key('map_destination'),
               ),
             ),
@@ -475,6 +476,15 @@ class _Timeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final events = shipment.events;
+    // Planned steps carry an expected date and no event of their own. Each is
+    // skipped when the shipment does not carry it.
+    final planned = <({String label, DateTime at})>[
+      if (shipment.expectedWarehouseAt != null)
+        (label: l10n.trackPlannedWarehouse, at: shipment.expectedWarehouseAt!),
+      if (shipment.expectedDeliveryAt != null)
+        (label: l10n.trackPlannedDelivery, at: shipment.expectedDeliveryAt!),
+    ];
+    final total = events.length + planned.length;
     return Column(
       children: [
         for (var i = 0; i < events.length; i++)
@@ -482,9 +492,20 @@ class _Timeline extends StatelessWidget {
             key: Key('event_${events[i].status.name}'),
             label: l10n.statusLabel(events[i].status),
             at: events[i].at,
+            number: i + 1,
             current: i == events.length - 1,
             first: i == 0,
-            last: i == events.length - 1,
+            last: i == total - 1,
+          ),
+        for (var i = 0; i < planned.length; i++)
+          _TimelineRow(
+            key: Key('planned_$i'),
+            label: planned[i].label,
+            at: planned[i].at,
+            number: events.length + i + 1,
+            planned: true,
+            first: false,
+            last: events.length + i == total - 1,
           ),
       ],
     );
@@ -496,21 +517,31 @@ class _TimelineRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.at,
-    required this.current,
+    required this.number,
     required this.first,
     required this.last,
+    this.current = false,
+    this.planned = false,
   });
 
   final String label;
   final DateTime at;
-  final bool current;
+
+  /// Position in the timeline, shown inside a planned step's dot.
+  final int number;
   final bool first;
   final bool last;
+  final bool current;
+
+  /// A future step: grey, numbered, and dated as expected rather than done.
+  final bool planned;
 
   @override
   Widget build(BuildContext context) {
     final language = Localizations.localeOf(context).languageCode;
-    final dot = current ? AppColors.teal : AppColors.success;
+    final dot = planned
+        ? const Color(0xFFE2E8F0)
+        : (current ? AppColors.teal : AppColors.success);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -522,15 +553,27 @@ class _TimelineRow extends StatelessWidget {
                 Container(
                   width: 16,
                   height: 16,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: dot,
                     shape: BoxShape.circle,
                   ),
-                  child: LucideIcon(
-                    current ? LucideIcons.truck : LucideIcons.check,
-                    size: 9,
-                    color: AppColors.surface,
-                  ),
+                  child: planned
+                      ? Text(
+                          '$number',
+                          style: const TextStyle(
+                            fontFamily: AppFonts.primary,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            height: 1.2,
+                            color: Color(0xFF64748B),
+                          ),
+                        )
+                      : LucideIcon(
+                          current ? LucideIcons.truck : LucideIcons.check,
+                          size: 9,
+                          color: AppColors.surface,
+                        ),
                 ),
                 if (!last)
                   Expanded(
@@ -559,7 +602,11 @@ class _TimelineRow extends StatelessWidget {
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      AppFormatters.dateTime(at, language),
+                      planned
+                          ? context.l10n.trackExpectedOn(
+                              AppFormatters.dayMonth(at, language),
+                            )
+                          : AppFormatters.dateTime(at, language),
                       style: const TextStyle(
                         fontFamily: AppFonts.primary,
                         fontSize: 9,

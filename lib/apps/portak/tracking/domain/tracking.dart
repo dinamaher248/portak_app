@@ -58,6 +58,8 @@ class TrackedShipment extends Equatable {
     required this.origin,
     required this.destination,
     required this.events,
+    this.originAr,
+    this.destinationAr,
     this.quote,
     this.paid = false,
     this.customerName,
@@ -66,12 +68,19 @@ class TrackedShipment extends Equatable {
     this.distanceKm,
     this.weightTons,
     this.cargoTypeId,
+    this.expectedWarehouseAt,
+    this.expectedDeliveryAt,
   });
 
   final String id;
   final String reference;
   final String origin;
   final String destination;
+
+  /// The same cities in Arabic, when the data carries them. English, and any
+  /// shipment without them, falls back to the Latin name.
+  final String? originAr;
+  final String? destinationAr;
 
   /// Oldest first; never empty.
   final List<TrackingEvent> events;
@@ -90,6 +99,20 @@ class TrackedShipment extends Equatable {
   final double? weightTons;
   final String? cargoTypeId;
 
+  /// Planned steps the reference timeline shows after the events that already
+  /// happened. Display only: each carries an expected date and no event, and
+  /// is left out of the timeline when null.
+  final DateTime? expectedWarehouseAt;
+  final DateTime? expectedDeliveryAt;
+
+  /// The origin as it should read in [languageCode].
+  String originLabel(String languageCode) =>
+      languageCode == 'ar' ? (originAr ?? origin) : origin;
+
+  /// The destination as it should read in [languageCode].
+  String destinationLabel(String languageCode) =>
+      languageCode == 'ar' ? (destinationAr ?? destination) : destination;
+
   TrackingStatus get status => events.last.status;
 
   /// OPEN rule (SAMPLE): the quote must be accepted, and not paid yet.
@@ -101,6 +124,8 @@ class TrackedShipment extends Equatable {
         origin: origin,
         destination: destination,
         events: events,
+        originAr: originAr,
+        destinationAr: destinationAr,
         quote: quote ?? this.quote,
         paid: paid ?? this.paid,
         customerName: customerName,
@@ -109,6 +134,8 @@ class TrackedShipment extends Equatable {
         distanceKm: distanceKm,
         weightTons: weightTons,
         cargoTypeId: cargoTypeId,
+        expectedWarehouseAt: expectedWarehouseAt,
+        expectedDeliveryAt: expectedDeliveryAt,
       );
 
   @override
@@ -117,6 +144,8 @@ class TrackedShipment extends Equatable {
         reference,
         origin,
         destination,
+        originAr,
+        destinationAr,
         events,
         quote,
         paid,
@@ -126,6 +155,8 @@ class TrackedShipment extends Equatable {
         distanceKm,
         weightTons,
         cargoTypeId,
+        expectedWarehouseAt,
+        expectedDeliveryAt,
       ];
 }
 

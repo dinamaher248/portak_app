@@ -141,6 +141,8 @@
   "trackLoadFailed": "Could not load the data",
   "trackRetry": "Try again",
   "trackTimeline": "Shipment stages",
+  "trackPlannedWarehouse": "Warehouse arrival",
+  "trackPlannedDelivery": "Final delivery",
   "trackStatusSubmitted": "Request received",
   "trackStatusInClearance": "In clearance",
   "trackStatusInTransit": "In transit",

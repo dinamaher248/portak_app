@@ -19,6 +19,12 @@ class AppFormatters {
     return '${date.format(value)} · ${time.format(value)}';
   }
 
+  /// Day and month only, for an expected date: `28 مايو`.
+  static String dayMonth(DateTime value, String languageCode) {
+    final date = DateFormat('d MMMM', languageCode)..useNativeDigits = false;
+    return date.format(value);
+  }
+
   /// `mm:ss`, or `h:mm:ss` from one hour. Negative values show as zero.
   static String countdown(Duration value) {
     final safe = value.isNegative ? Duration.zero : value;

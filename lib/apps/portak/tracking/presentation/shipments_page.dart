@@ -343,10 +343,15 @@ class _ShipmentCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                shipment.customerName ?? l10n.trackRoute(
-                  shipment.origin,
-                  shipment.destination,
-                ),
+                shipment.customerName ??
+                    l10n.trackRoute(
+                      shipment.originLabel(
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                      shipment.destinationLabel(
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                    ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -371,7 +376,9 @@ class _ShipmentCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: _RouteName(
-                            shipment.origin,
+                            shipment.originLabel(
+                              Localizations.localeOf(context).languageCode,
+                            ),
                             key: const Key('card_route_origin'),
                           ),
                         ),
@@ -389,7 +396,9 @@ class _ShipmentCard extends StatelessWidget {
                         ),
                         Flexible(
                           child: _RouteName(
-                            shipment.destination,
+                            shipment.destinationLabel(
+                              Localizations.localeOf(context).languageCode,
+                            ),
                             key: const Key('card_route_destination'),
                           ),
                         ),
