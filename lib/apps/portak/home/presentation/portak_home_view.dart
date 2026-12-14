@@ -49,7 +49,7 @@ class PortakHomeHeader extends StatelessWidget {
                     fontFamily: AppFonts.primary,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    height: 1.4,
+                    height: 1.2,
                     color: Color(0x80FFFFFF),
                   ),
                 ),
@@ -58,11 +58,17 @@ class PortakHomeHeader extends StatelessWidget {
                   key: const Key('signed_in_as'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  textDirection: _directionOf(displayName),
+                  strutStyle: const StrutStyle(
+                    fontSize: 16,
+                    height: 1.3,
+                    forceStrutHeight: true,
+                  ),
                   style: const TextStyle(
                     fontFamily: AppFonts.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    height: 1.4,
+                    height: 1.3,
                     color: AppColors.surface,
                   ),
                 ),
@@ -647,12 +653,10 @@ class _RouteLine extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
+          // arrow_forward mirrors itself under RTL, so it always points from
+          // the origin to the destination in the current reading direction.
           child: Icon(
-            // The arrow has to point from origin to destination in the
-            // current reading direction.
-            Directionality.of(context) == TextDirection.rtl
-                ? Icons.arrow_back_rounded
-                : Icons.arrow_forward_rounded,
+            Icons.arrow_forward_rounded,
             size: 14,
             color: AppColors.textSecondary,
           ),
