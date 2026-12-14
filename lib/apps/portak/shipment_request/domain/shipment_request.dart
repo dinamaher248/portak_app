@@ -66,6 +66,7 @@ class ShipmentRequest extends Equatable {
       origin: origin ?? this.origin,
       destination: destination ?? this.destination,
       goods: goods ?? this.goods,
+      cargoTypeId: cargoTypeId ?? this.cargoTypeId,
       factoryName: factoryName ?? this.factoryName,
       invoiceNumber: invoiceNumber ?? this.invoiceNumber,
       documents: documents ?? this.documents,
