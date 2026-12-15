@@ -13,6 +13,8 @@ use App\Modules\Shipments\Services\Intake\IntakeRegistry;
 use App\Modules\Shipments\Services\Intake\NewImporterIntake;
 use App\Modules\Shipments\Events\ShipmentStageChanged;
 use App\Modules\Transport\Console\ExpireAssignmentsCommand;
+use App\Modules\Wallet\Console\ExpireDeductionsCommand;
+use App\Modules\Wallet\Console\ReconcileWalletsCommand;
 use App\Modules\Transport\Listeners\CreateTransportJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -37,12 +39,14 @@ final class ShipmentsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([ExpireQuotesCommand::class, ExpireAssignmentsCommand::class]);
+            $this->commands([ExpireQuotesCommand::class, ExpireAssignmentsCommand::class, ExpireDeductionsCommand::class, ReconcileWalletsCommand::class]);
         }
         Event::listen(ShipmentStageChanged::class, CreateTransportJob::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('portak:quotes:expire')->everyFifteenMinutes()->withoutOverlapping();
             $schedule->command('portak:transport:expire')->everyMinute()->withoutOverlapping();
+            $schedule->command('portak:wallet:expire')->everyFiveMinutes()->withoutOverlapping();
+            $schedule->command('portak:wallet:reconcile')->dailyAt('03:00')->withoutOverlapping();
         });
     }
 }

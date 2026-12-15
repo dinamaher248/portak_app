@@ -114,8 +114,9 @@ final class ShipmentFlowTest extends AuthzTestCase
         $this->assertSame(1, DB::table('shipment_status_history')->where('shipment_id', $shipmentId)->count());
         $this->assertSame(['pending', 'pending'], DB::table('shipment_services')->pluck('status')->all());
         $this->assertSame(0, DB::table('shipment_requests')->where('status', '<>', 'accepted')->count());
-        foreach (['wallets', 'wallet_transactions', 'payments'] as $t) {
-            $this->assertFalse(\Illuminate\Support\Facades\Schema::hasTable($t), "Step 06 must not create money tables ({$t})");
+        // Accepting a quote never touches the wallet (doc 06 §8): no account, ledger entry, payment or approval appears.
+        foreach (['wallet_accounts', 'wallet_ledger_entries', 'wallet_deduction_requests', 'payments', 'charge_approvals'] as $t) {
+            $this->assertSame(0, DB::table($t)->count(), "accepting a quote must not create {$t} rows");
         }
 
         // The decision is final.
@@ -320,9 +321,9 @@ final class ShipmentFlowTest extends AuthzTestCase
         $this->assertSame(['accepted', 'international_transit', 'arrived', 'in_clearance', 'customs_released', 'in_warehouse'], array_column($done->json('data.history'), 'to'));
         $this->assertSame(5, DB::table('user_notifications')->where('type', 'shipment_status_changed')->count());
 
-        // `closed` needs the Finance/Payments module (D6-20): honest refusal, not a fake close.
+        // `closed` needs every charge paid or voided (Step 08, D8-19): unpaid charges refuse it.
         $this->assertSame(['closed'], $done->json('data.next_stages'));
-        $go('closed')->assertStatus(409)->assertJsonPath('code', 'stage_requires_module');
+        $go('closed')->assertStatus(409)->assertJsonPath('code', 'charges_outstanding');
         $this->assertSame('in_warehouse', DB::table('shipments')->where('id', $ship)->value('status'));
     }
 

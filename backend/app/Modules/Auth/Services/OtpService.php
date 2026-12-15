@@ -34,7 +34,7 @@ class OtpService
      * Create and send a code. Callers return the same generic response whatever happens here, so
      * this never reveals whether the identifier is known, eligible, throttled or the audience issuable.
      */
-    public function request(LoginIdentifier $identifier, Audience $audience, ?string $ip): void
+    public function request(LoginIdentifier $identifier, Audience $audience, ?string $ip, string $purpose = 'login'): void
     {
         if ($this->eligibility->userFor($identifier, $audience) === null) {
             return;
@@ -43,7 +43,7 @@ class OtpService
         $code = null;
 
         try {
-            $code = DB::transaction(fn (): ?string => $this->createChallenge($identifier, $audience, $ip));
+            $code = DB::transaction(fn (): ?string => $this->createChallenge($identifier, $audience, $ip, $purpose));
         } catch (UniqueConstraintViolationException) {
             // A concurrent request created the active challenge first (partial unique index): no-op.
             return;
@@ -53,7 +53,7 @@ class OtpService
             return;
         }
 
-        $this->events->record('otp.requested', ['audience' => $audience->value] + $identifier->auditContext());
+        $this->events->record('otp.requested', ['audience' => $audience->value, 'purpose' => $purpose] + $identifier->auditContext());
 
         try {
             $identifier->isEmail() ? $this->emailSender->send($identifier->value, $code) : $this->sender->send($identifier->value, $code);
@@ -64,12 +64,12 @@ class OtpService
     }
 
     /** Returns the plain code to send, or null when nothing was created (resend cooldown). */
-    private function createChallenge(LoginIdentifier $identifier, Audience $audience, ?string $ip): ?string
+    private function createChallenge(LoginIdentifier $identifier, Audience $audience, ?string $ip, string $purpose): ?string
     {
         $scope = fn () => OtpChallenge::query()
             ->where($identifier->type->value, $identifier->value) // column is 'phone' or 'email'
             ->where('audience', $audience->value)
-            ->where('purpose', 'login');
+            ->where('purpose', $purpose);
 
         $active = $scope()->whereNull('consumed_at')->whereNull('invalidated_at')->lockForUpdate()->first();
 
@@ -88,7 +88,7 @@ class OtpService
             'identifier_type' => $identifier->type->value,
             $identifier->type->value => $identifier->value,
             'audience' => $audience->value,
-            'purpose' => 'login',
+            'purpose' => $purpose,
             'code_hash' => $this->hasher->hash($id, $identifier, $audience, $code),
             'expires_at' => now()->addSeconds((int) config('portak_auth.otp.ttl_seconds')),
             'attempts' => 0,
@@ -106,7 +106,7 @@ class OtpService
      * no longer match the active filter, so a challenge can be consumed at most once. Failed attempts,
      * expiry and invalidation are applied under the same lock and are RETURNED (not thrown) so they commit.
      */
-    public function consume(LoginIdentifier $identifier, string $code, Audience $audience): OtpResult
+    public function consume(LoginIdentifier $identifier, string $code, Audience $audience, string $purpose = 'login'): OtpResult
     {
         if (DB::transactionLevel() < 1) {
             throw new LogicException('OtpService::consume() must run inside a database transaction.');
@@ -115,7 +115,7 @@ class OtpService
         $challenge = OtpChallenge::query()
             ->where($identifier->type->value, $identifier->value)
             ->where('audience', $audience->value) // exact audience binding
-            ->where('purpose', 'login')
+            ->where('purpose', $purpose)
             ->whereNull('consumed_at')
             ->whereNull('invalidated_at')
             ->lockForUpdate()

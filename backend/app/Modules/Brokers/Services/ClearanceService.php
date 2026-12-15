@@ -231,12 +231,14 @@ final class ClearanceService
                 throw new ApiDomainException('currency_unavailable', 422, __('api.shipments.currency_unavailable'));
             }
             $total = array_sum(array_map(fn (array $l): int => (int) $l['amount_minor'], $lines));
-            DB::table('clearance_duty_assessments')->insert([
+            $assessmentId = (int) DB::table('clearance_duty_assessments')->insertGetId([
                 'case_id' => $caseId, 'currency_code' => $currency, 'total_minor' => $total,
                 'breakdown' => json_encode(array_map(fn (array $l): array => ['label' => (string) $l['label'], 'amount_minor' => (int) $l['amount_minor']], $lines), JSON_UNESCAPED_UNICODE),
                 'assessed_by' => $actorId, 'created_at' => now(),
             ]);
             DB::table('clearance_cases')->where('id', $caseId)->update(['status' => 'duties_assessed', 'updated_at' => now()]);
+            // The assessment becomes the shipment's duties charge (proposed: the customer approves, then pays from the wallet).
+            app(\App\Modules\Finance\Services\ChargeService::class)->syncDutiesCharge((string) $case->shipment_id, $assessmentId, $currency, $total);
             $this->audit->record('clearance.duties.assessed', ['actor_user_id' => $actorId, 'case_id' => $caseId, 'total_minor' => $total, 'currency_code' => $currency]);
             $shipment = DB::table('shipments')->where('id', $case->shipment_id)->first();
             $this->notifications->notify((int) $case->customer_id, 'clearance_duties_assessed', ['tracking_number' => (string) $shipment->tracking_number, 'shipment_id' => (string) $shipment->id],

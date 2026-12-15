@@ -95,6 +95,10 @@ final class ShipmentLifecycleService
             if (in_array($to, (array) config('portak_shipments.gated_stages'), true)) {
                 throw new ApiDomainException('stage_requires_module', 409, __('api.shipments.stage_requires_module'));
             }
+            // A shipment closes only when every charge is settled: paid or voided (D8-19).
+            if ($to === 'closed' && DB::table('charges')->where('shipment_id', $shipmentId)->whereIn('status', ['proposed', 'approved'])->exists()) {
+                throw new ApiDomainException('charges_outstanding', 409, __('api.finance.charges_outstanding'));
+            }
             // Clearance cannot start before staff assigned an eligible customs office (D7-16).
             if ($to === 'in_clearance' && DB::table('clearance_cases')->where('shipment_id', $shipmentId)->whereNull('organization_id')->exists()) {
                 throw new ApiDomainException('clearance_not_assigned', 409, __('api.shipments.clearance_not_assigned'));
@@ -131,6 +135,7 @@ final class ShipmentLifecycleService
                 throw new ApiDomainException('shipment_closed', 409, __('api.shipments.shipment_closed'));
             }
             $this->move($shipment, 'cancelled', $actorId, $reason, 'shipments.shipment.cancelled');
+            app(\App\Modules\Finance\Services\ChargeService::class)->voidUnpaidForShipment($shipmentId); // paid ones need a refund request (O75)
             DB::table('shipments')->where('id', $shipmentId)->update(['closing_reason' => mb_substr($reason, 0, 200)]);
 
             return $this->show($shipmentId);
@@ -178,10 +183,7 @@ final class ShipmentLifecycleService
             'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason, 'at' => \Illuminate\Support\Carbon::parse((string) $h->created_at)->toIso8601String(),
         ])->all();
         $charges = DB::table('charges as c')->leftJoin('services as sv', 'sv.id', '=', 'c.service_id')->where('c.shipment_id', $shipmentId)->orderBy('c.created_at')->orderBy('c.id')
-            ->get(['c.id', 'sv.key as service_key', 'c.description', 'c.amount_minor', 'c.currency_code', 'c.status'])->map(fn ($c): array => [
-                'id' => $c->id, 'service' => $c->service_key, 'description' => json_decode((string) $c->description, true), 'amount_minor' => (int) $c->amount_minor,
-                'currency' => $c->currency_code, 'status' => $c->status,
-            ])->all();
+            ->get(['c.*', 'sv.key as service_key'])->map(fn ($c): array => app(\App\Modules\Finance\Services\ChargeService::class)->present($c))->all();
 
         return [
             'id' => $s->id, 'tracking_number' => $s->tracking_number, 'request_id' => $s->request_id, 'quote_id' => $s->quote_id,

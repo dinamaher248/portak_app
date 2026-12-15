@@ -23,6 +23,11 @@ $all = [
     // Step 07 (D7-17): staff side of transport and customs clearance. Settings and licences are admin-only.
     'transport.admin.read', 'transport.admin.offer', 'transport.admin.settings',
     'clearance.admin.read', 'clearance.admin.assign', 'clearance.admin.licence',
+    // Step 08 (D8-20): money. Deposits, refunds and settlements are maker-checker (a different user approves). NO permission
+    // exists to approve a customer's deduction or edit a ledger entry: those belong to the customer alone.
+    'wallet.account.read', 'wallet.deposit.create', 'wallet.deposit.approve',
+    'finance.charge.read', 'finance.refund.create', 'finance.refund.approve',
+    'finance.settlement.manage', 'finance.settlement.approve', 'finance.report.read',
 ];
 
 // Step 07: NON-protected organisation-scope permissions (the 02B rule: protected permissions never reach organisation roles).
@@ -30,6 +35,7 @@ $org = [
     'transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign',
     'driver.trip.read', 'driver.trip.respond', 'driver.trip.execute',
     'clearance.case.read', 'clearance.case.review', 'clearance.case.clear',
+    'settlements.read', // Step 08: a transport company reads its own approved settlements
 ];
 
 // `admin` also holds the two organisation-owner permissions: the grant ceiling (hard rule 4) forbids granting a role
@@ -66,13 +72,15 @@ return [
         'admin' => $admin,
         'operations' => ['organizations.organization.read', 'organizations.membership.read', 'users.user.read', 'services.service.read', 'forms.definition.read', 'forms.submission.read',
             'shipments.request.read', 'shipments.request.review', 'quotes.quote.manage', 'quotes.quote.issue', 'quotes.fee_rule.read', 'shipments.shipment.read', 'shipments.shipment.advance',
-            'transport.admin.read', 'transport.admin.offer', 'clearance.admin.read', 'clearance.admin.assign'],
-        'finance' => ['organizations.organization.read', 'users.user.read', 'shipments.request.read', 'quotes.fee_rule.read', 'shipments.shipment.read', 'transport.admin.read', 'clearance.admin.read'],
+            'transport.admin.read', 'transport.admin.offer', 'clearance.admin.read', 'clearance.admin.assign', 'finance.charge.read'],
+        'finance' => ['organizations.organization.read', 'users.user.read', 'shipments.request.read', 'quotes.fee_rule.read', 'shipments.shipment.read', 'transport.admin.read', 'clearance.admin.read',
+            'wallet.account.read', 'wallet.deposit.create', 'wallet.deposit.approve', 'finance.charge.read', 'finance.refund.create', 'finance.refund.approve',
+            'finance.settlement.manage', 'finance.settlement.approve', 'finance.report.read'],
         'support' => ['organizations.organization.read', 'users.user.read'],
         // Organisation owners (D3-08) manage the existing members of their own organisation.
-        'transport_owner' => ['org.member.read', 'org.member.manage', 'transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign'],
+        'transport_owner' => ['org.member.read', 'org.member.manage', 'settlements.read', 'transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign'],
         'transport_dispatcher' => ['transport.fleet.read', 'transport.fleet.manage', 'transport.job.read', 'transport.job.respond', 'transport.trip.assign'],
-        'transport_accountant' => ['transport.fleet.read', 'transport.job.read'],
+        'transport_accountant' => ['transport.fleet.read', 'transport.job.read', 'settlements.read'],
         'driver' => ['driver.trip.read', 'driver.trip.respond', 'driver.trip.execute'],
         'china_partner_admin' => ['org.member.read', 'org.member.manage'],
         'customs_broker' => ['org.member.read', 'org.member.manage', 'clearance.case.read', 'clearance.case.review', 'clearance.case.clear'],
