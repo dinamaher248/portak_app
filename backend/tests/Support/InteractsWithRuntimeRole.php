@@ -74,7 +74,9 @@ trait InteractsWithRuntimeRole
 
         $tables = DB::select("select c.relname as name from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname <> 'migrations'");
         // Append-only and reference tables: the runtime role gets only what production gives it.
-        $restricted = ['audit_logs' => ['SELECT', 'INSERT'], 'countries' => ['SELECT'], 'currencies' => ['SELECT']];
+        $restricted = ['audit_logs' => ['SELECT', 'INSERT'], 'countries' => ['SELECT'], 'currencies' => ['SELECT'],
+            // Step 08: money tables are append-only for the runtime role (see postgres-roles.sql)
+            'wallet_ledger_entries' => ['SELECT', 'INSERT'], 'wallet_deduction_approvals' => ['SELECT', 'INSERT'], 'payments' => ['SELECT', 'INSERT'], 'charge_approvals' => ['SELECT', 'INSERT']];
 
         foreach ($tables as $table) {
             $quoted = '"'.str_replace('"', '""', (string) $table->name).'"';
