@@ -229,3 +229,6 @@ Evolves the legacy `shipments`, `shipment_status_history`, `documents` and `noti
 | `audit_logs` | `audit_logs` (append-only, adds acting organisation) |
 | `shipments.status` (`pending`, `assigned_driver`, `in_transit`, …) | Request-level statuses before acceptance; `assigned_driver → transport_assigned`, `in_transit → inland_in_transit`; new `procurement`, `international_transit`, `arrived`, `closed` (doc 06 §7) |
 | `shipments.source_port`, `destination` | Ports/locations from the request forms and `bills_of_lading` |
+
+## Step 08 tables
+`wallet_accounts`, `wallet_balances` (cache, CHECK >= 0), `wallet_ledger_entries` (append-only), `wallet_deduction_requests`, `wallet_deduction_approvals` (append-only), `charge_approvals`, `payments`, `wallet_deposits`, `refund_requests`, `settlements`, `settlement_lines`; `charges` gained `source`, `duty_assessment_id`, `refunded_minor`, `approved_at`, `paid_at` and a nullable `quote_line_id`. Columns, triggers and policies: [doc 13](13-wallet-payments-finance.md) and the two Step 08 migrations.

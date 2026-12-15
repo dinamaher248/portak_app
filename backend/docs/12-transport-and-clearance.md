@@ -1,7 +1,7 @@
 # 12 · Inland transport, drivers and customs clearance (Step 07)
 
 Status: **implemented in Step 07** (roadmap Phase 3, items 5–6). Everything here is [C] confirmed by the owner, [P] proposed by the implementer, or OPEN (see doc 07, D7-xx and O64+).
-Out of scope, by instruction: wallet, payments, settlement, China Partner, B/L path, **any money movement** (counter-prices, duties charged to customers, company/driver payouts).
+Out of scope in Step 07 (wallet, payments, settlement and duties-to-charges arrived in Step 08, doc 13): wallet, payments, settlement, China Partner, B/L path, **any money movement** (counter-prices, duties charged to customers, company/driver payouts).
 
 ## 1. Audiences and who does what
 | Actor | Audience | Org type / role | Surface |
@@ -14,7 +14,7 @@ Out of scope, by instruction: wallet, payments, settlement, China Partner, B/L p
 `issuable_audiences` now = customer_app, staff_dashboard, transport_portal, driver_app, broker_app (D7-01). China and Storage stay closed. Eligibility still needs an active membership.
 
 ## 2. Stage ownership (D7-04)
-`customs_hold`, `customs_released`, `transport_assigned`, `inland_in_transit`, `delivered` are written **only** by their module through `ShipmentLifecycleService::advanceBySystem()` (same chain rules, no staff permission). Staff trying them get `409 stage_managed_by_module`; from `customs_hold` the manual path is refused too. `closed` stays `409 stage_requires_module` (settlement, Phase 4). Manual `in_clearance` needs an assigned office (`409 clearance_not_assigned`). Every stage change dispatches `ShipmentStageChanged`.
+`customs_hold`, `customs_released`, `transport_assigned`, `inland_in_transit`, `delivered` are written **only** by their module through `ShipmentLifecycleService::advanceBySystem()` (same chain rules, no staff permission). Staff trying them get `409 stage_managed_by_module`; from `customs_hold` the manual path is refused too. `closed` was gated until Step 08; it now needs every charge paid or void (`409 charges_outstanding`, doc 13 §3). Manual `in_clearance` needs an assigned office (`409 clearance_not_assigned`). Every stage change dispatches `ShipmentStageChanged`.
 
 ## 3. Transport
 Job states: `pending_offer → offered → awaiting_driver_assignment → awaiting_driver_response → driver_confirmed → in_transit → delivered`; `reassignment_required` after a lapse. Offer: `pending, company_accepted, declined, lapsed, withdrawn`. Trip: `pending_driver_response, driver_accepted, driver_rejected, in_transit, delivered`.

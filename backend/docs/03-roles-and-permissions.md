@@ -118,3 +118,6 @@ Guard rails (approved D-13): a grantor cannot grant a role holding a permission 
 
 ## Step 07 permission additions
 Protected (staff): `transport.admin.read|offer|settings`, `clearance.admin.read|assign|licence`. Organisation-scoped: `transport.fleet.read|manage`, `transport.job.read|respond`, `transport.trip.assign`, `driver.trip.read|respond|execute`, `clearance.case.read|review|clear`. Role map and notes: [doc 12 §7](12-transport-and-clearance.md).
+
+## Step 08 permission additions
+Protected staff: `wallet.account.read`, `wallet.deposit.create|approve`, `finance.charge.read`, `finance.refund.create|approve`, `finance.settlement.manage|approve`, `finance.report.read` (role map and the maker-checker rules in [doc 13](13-wallet-payments-finance.md) §8). Organisation (non-protected): `settlements.read` for `transport_owner` and `transport_accountant`. **No permission exists to approve a customer's wallet deduction or to change a ledger entry**: the customer alone approves, with a fresh OTP.
