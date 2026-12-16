@@ -50,7 +50,7 @@ trait RunsLogisticsJourney
     }
 
     /** @param array<string, mixed> $p */
-    protected function journey(array $p, string $c, string $s, string $stranger): void
+    protected function journey(array $p, string $c, string $s, string $stranger, ?callable $afterDelivery = null): void
     {
         $broker = $this->loginAs($p['broker'], 'broker_app');
         $owner = $this->loginAs($p['owner'], 'transport_portal');
@@ -108,8 +108,11 @@ trait RunsLogisticsJourney
         $this->sendAs($broker, 'POST', "/api/v1/broker/cases/{$case}/clear")->assertStatus(409)->assertJsonPath('code', 'duties_not_assessed');
         $this->sendAs($broker, 'POST', "/api/v1/broker/cases/{$case}/duties", ['currency' => 'SDG', 'lines' => [['label' => 'Customs duty', 'amount_minor' => 120_000], ['label' => 'Stamp', 'amount_minor' => 5_000]]])
             ->assertOk()->assertJsonPath('data.status', 'duties_assessed')->assertJsonPath('data.duties.total_minor', 125_000);
-        $this->assertSame(0, DB::table('charges')->where('shipment_id', $ship)->where('status', '<>', 'proposed')->count(), 'duties create no charge (Phase 4)');
-        $this->assertSame(3, DB::table('charges')->where('shipment_id', $ship)->count());
+        // Step 08: the assessment becomes ONE proposed duties charge; a re-assessment voids the old unpaid one and replaces it.
+        $this->sendAs($broker, 'POST', "/api/v1/broker/cases/{$case}/duties", ['currency' => 'SDG', 'lines' => [['label' => 'Customs duty', 'amount_minor' => 120_000], ['label' => 'Stamp', 'amount_minor' => 5_000]]])->assertOk();
+        $this->assertSame(5, DB::table('charges')->where('shipment_id', $ship)->count());
+        $this->assertSame(1, DB::table('charges')->where('shipment_id', $ship)->where('status', 'void')->count());
+        $this->assertSame(1, DB::table('charges')->where('shipment_id', $ship)->where('source', 'customs_duties')->where('status', 'proposed')->where('amount_minor', 125_000)->count());
 
         $this->sendAs($broker, 'POST', "/api/v1/broker/cases/{$case}/hold", ['reason' => 'inspection'])->assertOk();
         $this->assertSame('customs_hold', DB::table('shipments')->where('id', $ship)->value('status'));
@@ -185,6 +188,9 @@ trait RunsLogisticsJourney
         $this->getAs($c, "/api/v1/files/{$proof}")->assertOk(); // the customer can see the proof
         $this->getAs($stranger, "/api/v1/files/{$proof}")->assertStatus(404);
         $this->sendAs($driver, 'DELETE', "/api/v1/files/{$proof}")->assertStatus(409)->assertJsonPath('code', 'file_in_use');
-        $go('closed')->assertStatus(409); // closing still waits for settlement (Phase 4)
+        $go('closed')->assertStatus(409)->assertJsonPath('code', 'charges_outstanding'); // unpaid charges block closing (Step 08)
+        if ($afterDelivery !== null) {
+            $afterDelivery($ship, $trip);
+        }
     }
 }

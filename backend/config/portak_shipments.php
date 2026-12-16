@@ -19,8 +19,8 @@ return [
     ],
 
     // Stages whose owning module does not exist yet: refused with `stage_requires_module`. Step 07 cleared the transport
-    // and clearance stages; `closed` stays gated until settlement exists (Phase 4, O59).
-    'gated_stages' => ['closed'],
+    // and clearance stages; Step 08 cleared `closed` (it now needs every charge paid or voided: `charges_outstanding`).
+    'gated_stages' => [],
 
     // Stages written ONLY by their owning module (transport trips, customs clearance) through
     // ShipmentLifecycleService::advanceBySystem(): staff cannot set them by hand (`409 stage_managed_by_module`).

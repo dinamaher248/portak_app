@@ -23,5 +23,8 @@ return [
         'clearance_case_assigned' => ['channels' => ['in_app']],
         'clearance_documents_needed' => ['channels' => ['in_app']],
         'clearance_duties_assessed' => ['channels' => ['in_app']],
+        'wallet_credited' => ['channels' => ['in_app']],
+        'payment_completed' => ['channels' => ['in_app']],
+        'settlement_paid' => ['channels' => ['in_app']],
     ],
 ];

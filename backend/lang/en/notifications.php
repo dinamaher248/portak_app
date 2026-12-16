@@ -11,5 +11,8 @@ return [
         'clearance_case_assigned' => ['title' => 'New clearance case', 'body' => 'Shipment :tracking_number was assigned to your office for customs clearance.'],
         'clearance_documents_needed' => ['title' => 'Documents needed', 'body' => 'Shipment :tracking_number needs customs documents from you.'],
         'clearance_duties_assessed' => ['title' => 'Customs duties assessed', 'body' => 'Customs duties were assessed for shipment :tracking_number.'],
+        'wallet_credited' => ['title' => 'Wallet credited', 'body' => ':amount :currency was added to your wallet.'],
+        'payment_completed' => ['title' => 'Payment completed', 'body' => 'Payment of :amount :currency for shipment :tracking_number was completed.'],
+        'settlement_paid' => ['title' => 'Settlement paid', 'body' => 'Settlement :settlement_id was paid. Reference: :reference.'],
     ],
 ];

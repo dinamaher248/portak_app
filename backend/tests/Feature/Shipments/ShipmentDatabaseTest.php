@@ -110,7 +110,9 @@ final class ShipmentDatabaseTest extends AuthzTestCase
         $this->assertDatabaseRefuses(fn () => DB::table('shipment_status_history')->where('shipment_id', $ship)->delete());
         $this->assertDatabaseRefuses(fn () => DB::table('charges')->where('id', $charge)->update(['amount_minor' => 1]));
         $this->assertDatabaseRefuses(fn () => DB::table('charges')->where('id', $charge)->update(['currency_code' => 'USD']));
-        DB::table('charges')->where('id', $charge)->update(['status' => 'approved']); // status may move (Phase 4)
+        $this->assertDatabaseRefuses(fn () => DB::table('charges')->where('id', $charge)->update(['status' => 'approved']), 'approval needs the customer approval record (Step 08)');
+        $this->assertDatabaseRefuses(fn () => DB::table('charges')->where('id', $charge)->update(['status' => 'paid']), 'proposed cannot jump to paid');
+        DB::table('charges')->where('id', $charge)->update(['status' => 'void']); // an unpaid charge may be voided
         $this->assertDatabaseRefuses(fn () => DB::table('charges')->where('id', $charge)->update(['status' => 'free']));
     }
 

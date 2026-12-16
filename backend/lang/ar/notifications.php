@@ -11,5 +11,8 @@ return [
         'clearance_case_assigned' => ['title' => 'ملف تخليص جديد', 'body' => 'تم تعيين الشحنة :tracking_number لمكتبك للتخليص الجمركي.'],
         'clearance_documents_needed' => ['title' => 'مطلوب مستندات', 'body' => 'تحتاج الشحنة :tracking_number إلى مستندات جمركية منك.'],
         'clearance_duties_assessed' => ['title' => 'تم تقدير الرسوم الجمركية', 'body' => 'تم تقدير الرسوم الجمركية للشحنة :tracking_number.'],
+        'wallet_credited' => ['title' => 'تمت إضافة رصيد', 'body' => 'تمت إضافة :amount :currency إلى محفظتك.'],
+        'payment_completed' => ['title' => 'تم الدفع', 'body' => 'تم دفع :amount :currency للشحنة :tracking_number.'],
+        'settlement_paid' => ['title' => 'تم دفع التسوية', 'body' => 'تم دفع التسوية :settlement_id. المرجع: :reference.'],
     ],
 ];

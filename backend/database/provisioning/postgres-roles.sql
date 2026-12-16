@@ -83,6 +83,13 @@ DO $$ BEGIN
   IF to_regclass('public.currencies') IS NOT NULL THEN
     EXECUTE 'REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.currencies FROM portak_app';
   END IF;
+  -- Step 08 money: the ledger, approvals, payments and charge approvals are append-only (also enforced by triggers);
+  -- requests, deposits, refunds and settlements can change status but are never deleted.
+  IF to_regclass('public.wallet_ledger_entries') IS NOT NULL THEN
+    EXECUTE 'REVOKE UPDATE, DELETE, TRUNCATE ON public.wallet_ledger_entries, public.wallet_deduction_approvals, public.payments, public.charge_approvals FROM portak_app';
+    EXECUTE 'REVOKE DELETE, TRUNCATE ON public.wallet_accounts, public.wallet_balances, public.wallet_deduction_requests, public.wallet_deposits, public.refund_requests, public.settlements FROM portak_app';
+    EXECUTE 'REVOKE DELETE, TRUNCATE ON public.charges FROM portak_app';
+  END IF;
 END $$;
 
 -- The runtime never needs the migration ledger.

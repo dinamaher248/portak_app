@@ -57,7 +57,7 @@ if (($job['kind'] ?? 'http') === 'service') {
     exit(0);
 }
 
-$request = Request::create($job['uri'], $job['method'], [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'] + (isset($job['token']) ? ['HTTP_AUTHORIZATION' => 'Bearer '.$job['token']] : []), json_encode($job['body']));
+$request = Request::create($job['uri'], $job['method'], [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'] + (isset($job['token']) ? ['HTTP_AUTHORIZATION' => 'Bearer '.$job['token']] : []) + (isset($job['idempotency_key']) ? ['HTTP_IDEMPOTENCY_KEY' => $job['idempotency_key']] : []), json_encode($job['body']));
 $response = $app->make(HttpKernel::class)->handle($request);
 $finished = microtime(true);
 
