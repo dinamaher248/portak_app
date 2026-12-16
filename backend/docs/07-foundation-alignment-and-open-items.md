@@ -208,3 +208,9 @@ D8-01 one wallet account per (customer, currency); only SDG configured. · D8-02
 | O74 | Trip payout pricing (= O43), settlement cycle and disputes | Finance types amounts today. |
 | O75 | Refund when a shipment is cancelled after payment; partial-refund policy | Cancel voids unpaid only; paid needs a refund request. |
 | O76 | Who pays/compensates the customs office for duties (= O66) | Duties are only a customer charge today. |
+
+### Step 08 closure (2026-12-16)
+- Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (459 tests; 6041 / 6040 assertions; 0 failed, 0 skipped); `migrate`, `portak:sync-roles` and `postgres-roles.sql` passed. Patches 0053–0055 (after 0052), merged to `main` and pushed.
+- Accepted as proposed: 10-minute deduction TTL, OTP as the re-authentication method, external payment gateways hidden until contracted (O73). Decisions D8-01…D8-30 stand; open items O71–O76 are carried forward.
+- Step 09 (the `new_importer` path with the China Partner portal, and the `already_shipped` path with the Bill of Lading) follows the owner's instruction of the same day (start without waiting for plan approval).
+

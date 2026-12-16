@@ -34,7 +34,7 @@ No China Partner and no wallet are required for this phase.
 6. Customs offices (organisation, licences, staff), customer provider selection (O36) and clearance tasks; warehouse hand-off; customer tracking API.
 
 ## Phase 4 – Wallet & financial integrity
-**Status:** items 1–4 implemented in **Step 08** (doc 13): ledger + reconciliation, charges + approvals, OTP-approved deductions, manual deposits, maker-checker refunds, transport settlements, duties as charges. Item 4's gateway adapters are deferred (O73); item 5 (security review) is still due before production.
+**Status: closed 2026-12-16 (Step 08).** Items 1–4 implemented in **Step 08** (doc 13): ledger + reconciliation, charges + approvals, OTP-approved deductions, manual deposits, maker-checker refunds, transport settlements, duties as charges. Item 4's gateway adapters are deferred (O73); item 5 (security review) is still due before production.
 
 1. Currencies, wallet accounts, append-only ledger, balance cache + reconciliation job.
 2. Charges + **charge approvals** (fees).
