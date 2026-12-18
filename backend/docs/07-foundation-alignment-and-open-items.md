@@ -230,5 +230,7 @@ D9-01 both new paths implemented and individually closable by config. · D9-02 `
 | O83 | Exact list of derived services for Path 1 (insurance, follow-up) | Everything the catalogue marks `derived` and active is put in scope. |
 | O84 | Path 2 mandatory/default services and quote rules (= O22) | Customer selects freely among offered services today. |
 
-### Step 09 closure
-Pending the owner's local verification (see the Step 09 README); not yet closed.
+### Step 09 closure (2026-12-18)
+- Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (470 tests; 6731 assertions each run in the owner's report; 0 failed, 0 skipped); `migrate`, `portak:sync-roles` and `postgres-roles.sql` passed. Patches 0057–0059 (after 0056), merged to `main` and pushed.
+- Decisions D9-01…D9-24 are accepted provisionally until open items O77–O84 are settled by the business; they stand as written above and in doc 14.
+- All three import paths are now open. Remaining roadmap work is Phase 7 (hardening and rollout, including the security review of money flows still due from Phase 4); see doc 05.
