@@ -232,3 +232,5 @@ Evolves the legacy `shipments`, `shipment_status_history`, `documents` and `noti
 
 ## Step 08 tables
 `wallet_accounts`, `wallet_balances` (cache, CHECK >= 0), `wallet_ledger_entries` (append-only), `wallet_deduction_requests`, `wallet_deduction_approvals` (append-only), `charge_approvals`, `payments`, `wallet_deposits`, `refund_requests`, `settlements`, `settlement_lines`; `charges` gained `source`, `duty_assessment_id`, `refunded_minor`, `approved_at`, `paid_at` and a nullable `quote_line_id`. Columns, triggers and policies: [doc 13](13-wallet-payments-finance.md) and the two Step 08 migrations.
+
+> **Step 09 as built (doc 14):** sourcing tables are keyed by `request_id` with a trigger path guard (no composite FK); `bills_of_lading` hangs off the request (no `shipment_id`); `shipment_tracking_events` hang off the shipment only; the partner price and the customer price live in separate tables (`sourcing_quotations` vs staff-only `sourcing_adoptions`).

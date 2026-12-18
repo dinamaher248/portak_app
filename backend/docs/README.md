@@ -18,6 +18,7 @@ Branch: `feature/laravel-backend-foundation`.
 | 11 | [Shipments and quotations](11-shipments-and-quotes.md) | Shipment requests, quotation engine, convergence, shared lifecycle, fee rules (Path 3 end to end) |
 | 12 | [Transport and clearance](12-transport-and-clearance.md) | Transport jobs/offers/trips/drivers, customs licences and clearance cases, module-owned lifecycle stages, Flutter mapping |
 | 13 | [Wallet, payments and finance](13-wallet-payments-finance.md) | Wallet ledger, charges, OTP-approved deductions, deposits, refunds, transport settlements, duties as charges, Flutter mapping |
+| 14 | [China Partner and Bill of Lading](14-china-partner-and-bill-of-lading.md) | Path 1 sourcing (assignment, partner quotations, adoption), Path 2 B/L review, manual tracking, arrival transition, decisions D9-01..D9-24 |
 
 ## Conventions used in these documents
 

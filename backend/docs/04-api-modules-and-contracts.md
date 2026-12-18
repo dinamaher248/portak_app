@@ -155,7 +155,7 @@ POST /customer/quotes/{id}/reject                 { "reason" }
 ```
 
 Path rules enforced by the server (stable error `code`s):
-- `new_importer`: `services` must be omitted (scope derives from the quotation). A sourcing record is created by the system on submit.
+- `new_importer`: `services` must be omitted (scope derives from the quotation). *Step 09 (doc 14, D9-03): the sourcing record is created and assigned by staff, not at submit; partner routes are `/api/v1/china/*`.*
 - `already_shipped`: submit is refused with `422 bill_of_lading_required` until a non-rejected B/L exists; requested services are optional/mandatory per O22.
 - `already_purchased`: `422 no_services_selected` if the list is empty; every selected service must be available on this path and country, and each is validated against its own form version. The quotation contains only the selected services.
 - Any path other than `new_importer` receives `409 sourcing_not_applicable` from sourcing endpoints.
