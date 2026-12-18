@@ -76,7 +76,11 @@ trait InteractsWithRuntimeRole
         // Append-only and reference tables: the runtime role gets only what production gives it.
         $restricted = ['audit_logs' => ['SELECT', 'INSERT'], 'countries' => ['SELECT'], 'currencies' => ['SELECT'],
             // Step 08: money tables are append-only for the runtime role (see postgres-roles.sql)
-            'wallet_ledger_entries' => ['SELECT', 'INSERT'], 'wallet_deduction_approvals' => ['SELECT', 'INSERT'], 'payments' => ['SELECT', 'INSERT'], 'charge_approvals' => ['SELECT', 'INSERT']];
+            'wallet_ledger_entries' => ['SELECT', 'INSERT'], 'wallet_deduction_approvals' => ['SELECT', 'INSERT'], 'payments' => ['SELECT', 'INSERT'], 'charge_approvals' => ['SELECT', 'INSERT'],
+            // Step 09: append-only threads, items and events; never-deleted sourcing and B/L records
+            'sourcing_clarifications' => ['SELECT', 'INSERT'], 'sourcing_quotation_items' => ['SELECT', 'INSERT'], 'shipment_tracking_events' => ['SELECT', 'INSERT'],
+            'sourcing_requests' => ['SELECT', 'INSERT', 'UPDATE'], 'sourcing_assignments' => ['SELECT', 'INSERT', 'UPDATE'], 'sourcing_quotations' => ['SELECT', 'INSERT', 'UPDATE'],
+            'sourcing_adoptions' => ['SELECT', 'INSERT', 'UPDATE'], 'bills_of_lading' => ['SELECT', 'INSERT', 'UPDATE']];
 
         foreach ($tables as $table) {
             $quoted = '"'.str_replace('"', '""', (string) $table->name).'"';

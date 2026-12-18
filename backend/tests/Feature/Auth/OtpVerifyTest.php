@@ -123,7 +123,7 @@ final class OtpVerifyTest extends AuthTestCase
     {
         $user = $this->customer();
 
-        foreach (['china_partner_portal', 'storage_partner_portal'] as $audience) {
+        foreach (['storage_partner_portal'] as $audience) { // Step 09 opened china_partner_portal
             $this->verifyCode($user->phone, '123456', $audience)
                 ->assertStatus(403)->assertJsonPath('code', 'audience_not_available_yet');
         }

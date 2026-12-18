@@ -21,19 +21,20 @@ final class ShipmentFlowTest extends AuthzTestCase
         $this->liveCatalogue();
     }
 
-    public function test_only_the_already_purchased_path_is_open_today(): void
+    public function test_all_three_paths_are_open_and_a_config_flag_alone_controls_them(): void
     {
         $t = $this->customerToken();
+        $this->sendAs($t, 'POST', '/api/v1/customer/shipment-requests', ['entry_path' => 'teleport'])->assertStatus(422);
+        $this->assertSame(0, DB::table('shipment_requests')->count());
+        foreach (['already_purchased', 'new_importer', 'already_shipped'] as $path) {
+            $this->sendAs($t, 'POST', '/api/v1/customer/shipment-requests', ['entry_path' => $path])->assertStatus(201)->assertJsonPath('data.status', 'draft');
+        }
+
+        // Closing a path in configuration refuses new requests (existing ones stay).
+        config(['portak_shipments.enabled_paths' => ['already_purchased']]);
         foreach (['new_importer', 'already_shipped'] as $path) {
             $this->sendAs($t, 'POST', '/api/v1/customer/shipment-requests', ['entry_path' => $path])->assertStatus(409)->assertJsonPath('code', 'entry_path_not_available');
         }
-        $this->sendAs($t, 'POST', '/api/v1/customer/shipment-requests', ['entry_path' => 'teleport'])->assertStatus(422);
-        $this->assertSame(0, DB::table('shipment_requests')->count());
-
-        // A config flag alone can never open a path whose code does not exist.
-        config(['portak_shipments.enabled_paths' => ['already_purchased', 'new_importer', 'already_shipped']]);
-        $this->sendAs($t, 'POST', '/api/v1/customer/shipment-requests', ['entry_path' => 'new_importer'])->assertStatus(409);
-        $this->sendAs($t, 'POST', '/api/v1/customer/shipment-requests', ['entry_path' => 'already_purchased'])->assertStatus(201)->assertJsonPath('data.status', 'draft');
     }
 
     public function test_service_selection_follows_the_path_rules(): void

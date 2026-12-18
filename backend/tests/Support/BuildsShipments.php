@@ -32,6 +32,16 @@ trait BuildsShipments
         $catalogue->setStatus($serviceId, 'active', $actor);
     }
 
+    /** Publishes the SEEDED draft form of a service as it is (real fields, files included) and activates the service. */
+    protected function goLiveSeeded(string $key, int $actor): void
+    {
+        $serviceId = (int) DB::table('services')->where('key', $key)->where('country_code', 'SD')->value('id');
+        $definition = (int) DB::table('service_form_bindings')->where('service_id', $serviceId)->value('form_definition_id');
+        $version = (int) DB::table('form_versions')->where('form_definition_id', $definition)->where('status', 'draft')->value('id');
+        app(FormAuthoringService::class)->publish($version, $actor);
+        app(ServiceCatalogue::class)->setStatus($serviceId, 'active', $actor);
+    }
+
     /** @param list<string> $services */
     protected function liveCatalogue(array $services = ['sea_freight', 'customs_clearance', 'inland_transport', 'shipment_insurance']): void
     {
