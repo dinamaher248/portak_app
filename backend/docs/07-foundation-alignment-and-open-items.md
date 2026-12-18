@@ -214,3 +214,21 @@ D8-01 one wallet account per (customer, currency); only SDG configured. · D8-02
 - Accepted as proposed: 10-minute deduction TTL, OTP as the re-authentication method, external payment gateways hidden until contracted (O73). Decisions D8-01…D8-30 stand; open items O71–O76 are carried forward.
 - Step 09 (the `new_importer` path with the China Partner portal, and the `already_shipped` path with the Bill of Lading) follows the owner's instruction of the same day (start without waiting for plan approval).
 
+
+## Step 09 decisions (taken by the implementer on the owner's instruction of 2026-12-16: safest option consistent with RLS/tenancy; full text in doc 14)
+D9-01 both new paths implemented and individually closable by config. · D9-02 `china_partner_portal` opened, routes under `/china/*`. · D9-03 staff create and assign sourcing (not automatic at submit). · D9-04 partner sees a four-field snapshot plus files under its own reference, never the customer. · D9-05 file read access only via an active assignment / the assigned office. · D9-06 one active assignment per request; hourly sync closes ended ones. · D9-07 partner quotations versioned and sealed (CNY/USD, ≤ 60 days, ≥ 1 goods item). · D9-08 customer price typed by staff on adoption, staff-only table, no FX. · D9-09 Path 1 services are derived at convergence. · D9-10 `assertQuotable` gate per path. · D9-11 `POST quotes/{id}/lines` appends local costs. · D9-12 append-only staff↔partner thread. · D9-13 B/L versions created from the form submission at submit. · D9-14 reject → `awaiting_customer`; verify needs a carrier. · D9-15 duplicate live (carrier, number) → `bl_duplicate`. · D9-16 B/L and tracking never visible to partner or transport. · D9-17 manual tracking events, typed, append-only. · D9-18 `already_shipped` always has `international_transit`/`arrived`. · D9-19 only `arrived` moves a stage. · D9-20 events hang off the shipment, B/L off the request. · D9-21 new permissions. · D9-22 seven in-app notification types. · D9-23 no staff inbox (polling). · D9-24 audit keys.
+
+### Step 09 new OPEN items
+| # | Topic | Note |
+|---|---|---|
+| O77 | Currency and FX between the partner quotation (CNY/USD) and the customer price | Staff type the customer amount; no rate, no margin rule. |
+| O78 | Partner role after acceptance: procurement progress stages, supplier payment, remuneration (= O25) | Staff advance `procurement` manually; `PartnerJobs` stages stay SAMPLE. |
+| O79 | B/L number squatting and duplicate rules across customers | A bogus upload can block a number until rejected; carrier list/normalisation unknown. |
+| O80 | Carrier-API / automatic tracking feed | Only manual events (`source = manual`). |
+| O81 | Staff notifications (partner replies, new B/L, new quotation) and SLA for B/L review | Staff poll today. |
+| O82 | Whether the partner learns the outcome of its quotation (won/lost) and the delivery city is acceptable to show | Only an "adopted" flag and the city are visible. |
+| O83 | Exact list of derived services for Path 1 (insurance, follow-up) | Everything the catalogue marks `derived` and active is put in scope. |
+| O84 | Path 2 mandatory/default services and quote rules (= O22) | Customer selects freely among offered services today. |
+
+### Step 09 closure
+Pending the owner's local verification (see the Step 09 README); not yet closed.

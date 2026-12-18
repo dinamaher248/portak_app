@@ -4,8 +4,8 @@
 | Shipments, requests and quotations (Step 06). All values are PROPOSED defaults (docs/11); none is a business ruling.
 */
 return [
-    // Entry paths a customer may START today. Path 2 (B/L) and Path 1 (China Partner) are later phases (D6-02).
-    'enabled_paths' => ['already_purchased'],
+    // Entry paths a customer may START today. Step 09 (D9-01) opened Path 1 (China Partner) and Path 2 (B/L).
+    'enabled_paths' => ['already_purchased', 'new_importer', 'already_shipped'],
 
     // Currency a request is priced in, per country (D6-10). Customers never choose the currency.
     'country_currency' => ['SD' => 'SDG'],

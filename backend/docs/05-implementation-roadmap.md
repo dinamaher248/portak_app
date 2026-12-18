@@ -43,6 +43,8 @@ No China Partner and no wallet are required for this phase.
 5. Security review of money flows before any production use.
 
 ## Phase 5 – China Partner & Path 1 (New Importer)
+**Status: implemented in Step 09 (doc 14), pending closure.** Path 2 (B/L, tracking, arrival transition — Phase 3 item 5) was delivered in the same step. Payment gateways, partner progress after acceptance (O78) and carrier APIs (O80) remain open.
+
 China Partner functionality is scheduled **here, together with the only path that uses it**.
 Depends on: Phase 1 Step 03 (organisations/roles), Phase 2 (forms), Phase 3 (quotation engine, convergence). Path 1 **go-live** additionally needs Phase 4 for any payment step.
 1. Partner organisations/profiles/users and the partner portal API.

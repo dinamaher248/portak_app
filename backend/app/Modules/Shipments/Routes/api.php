@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Modules\Shipments\Http\Controllers\AdminShipmentController;
+use App\Modules\Shipments\Http\Controllers\BillOfLadingController;
+use App\Modules\Shipments\Http\Controllers\TrackingController;
 use App\Modules\Shipments\Http\Controllers\CustomerShipmentController;
 use App\Modules\Shipments\Http\Controllers\CustomerShipmentRequestController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,9 @@ Route::prefix('customer')->middleware(['auth:sanctum', 'token.audience:customer_
     Route::post('shipment-requests/{id}/cancel', [CustomerShipmentRequestController::class, 'cancel']);
     Route::get('shipment-requests/{id}/quotes', [CustomerShipmentRequestController::class, 'quotes']);
 
+    Route::get('shipment-requests/{id}/bill-of-lading', [BillOfLadingController::class, 'customerIndex']);
+    Route::get('shipments/{id}/tracking', [TrackingController::class, 'customer']);
+
     Route::get('shipments', [CustomerShipmentController::class, 'index']);
     Route::get('shipments/{id}', [CustomerShipmentController::class, 'show']);
 });
@@ -28,7 +33,15 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashbo
     Route::get('shipments', [AdminShipmentController::class, 'shipments'])->middleware('permission:shipments.shipment.read');
     Route::get('shipments/{id}', [AdminShipmentController::class, 'showShipment'])->middleware('permission:shipments.shipment.read');
 
+    Route::get('bills-of-lading', [BillOfLadingController::class, 'index'])->middleware('permission:bl.admin.read');
+    Route::get('bills-of-lading/{id}', [BillOfLadingController::class, 'show'])->middleware('permission:bl.admin.read');
+    Route::get('shipments/{id}/tracking', [TrackingController::class, 'staff'])->middleware('permission:shipments.shipment.read');
+
     Route::middleware('second_factor.verified')->group(function (): void {
+        Route::post('bills-of-lading/{id}/start-review', [BillOfLadingController::class, 'startReview'])->middleware('permission:bl.admin.review');
+        Route::post('bills-of-lading/{id}/verify', [BillOfLadingController::class, 'verify'])->middleware('permission:bl.admin.review');
+        Route::post('bills-of-lading/{id}/reject', [BillOfLadingController::class, 'reject'])->middleware('permission:bl.admin.review');
+        Route::post('shipments/{id}/tracking-events', [TrackingController::class, 'record'])->middleware('permission:shipments.tracking.record');
         Route::post('shipment-requests/{id}/request-info', [AdminShipmentController::class, 'requestInfo'])->middleware('permission:shipments.request.review');
         Route::post('shipment-requests/{id}/reject', [AdminShipmentController::class, 'rejectRequest'])->middleware('permission:shipments.request.review');
         Route::post('shipments/{id}/advance', [AdminShipmentController::class, 'advance'])->middleware('permission:shipments.shipment.advance');

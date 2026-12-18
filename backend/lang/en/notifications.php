@@ -14,5 +14,12 @@ return [
         'wallet_credited' => ['title' => 'Wallet credited', 'body' => ':amount :currency was added to your wallet.'],
         'payment_completed' => ['title' => 'Payment completed', 'body' => 'Payment of :amount :currency for shipment :tracking_number was completed.'],
         'settlement_paid' => ['title' => 'Settlement paid', 'body' => 'Settlement :settlement_id was paid. Reference: :reference.'],
+        'bl_verified' => ['title' => 'Bill of Lading verified', 'body' => 'The Bill of Lading of request :reference was verified.'],
+        'bl_rejected' => ['title' => 'Bill of Lading needs correction', 'body' => 'The Bill of Lading of request :reference was rejected. Please correct it and resubmit.'],
+        'shipment_departed' => ['title' => 'Shipment departed', 'body' => 'Shipment :tracking_number has departed :location.'],
+        'shipment_eta_changed' => ['title' => 'Arrival date changed', 'body' => 'The expected arrival of shipment :tracking_number is now :eta.'],
+        'shipment_arrived' => ['title' => 'Shipment arrived', 'body' => 'Shipment :tracking_number has arrived :location.'],
+        'sourcing_assigned' => ['title' => 'New sourcing job', 'body' => 'Sourcing job :reference was assigned to your organisation.'],
+        'sourcing_clarification_asked' => ['title' => 'Question from Portak', 'body' => 'Portak asked a question on sourcing job :reference.'],
     ],
 ];

@@ -90,6 +90,12 @@ DO $$ BEGIN
     EXECUTE 'REVOKE DELETE, TRUNCATE ON public.wallet_accounts, public.wallet_balances, public.wallet_deduction_requests, public.wallet_deposits, public.refund_requests, public.settlements FROM portak_app';
     EXECUTE 'REVOKE DELETE, TRUNCATE ON public.charges FROM portak_app';
   END IF;
+  -- Step 09: clarification threads, quotation items and tracking events are append-only (also enforced by triggers);
+  -- sourcing records, quotations, adoptions and Bills of Lading change status but are never deleted.
+  IF to_regclass('public.sourcing_requests') IS NOT NULL THEN
+    EXECUTE 'REVOKE UPDATE, DELETE, TRUNCATE ON public.sourcing_clarifications, public.sourcing_quotation_items, public.shipment_tracking_events FROM portak_app';
+    EXECUTE 'REVOKE DELETE, TRUNCATE ON public.sourcing_requests, public.sourcing_assignments, public.sourcing_quotations, public.sourcing_adoptions, public.bills_of_lading FROM portak_app';
+  END IF;
 END $$;
 
 -- The runtime never needs the migration ledger.

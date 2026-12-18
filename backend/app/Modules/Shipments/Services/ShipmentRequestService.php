@@ -168,6 +168,10 @@ final class ShipmentRequestService
             $request = DB::table('shipment_requests')->where('id', $id)->first();
             $this->audit->record($first ? 'shipments.request.submitted' : 'shipments.request.resubmitted', ['actor_user_id' => $context->user->getKey(), 'request_id' => $id, 'entry_path' => (string) $request->entry_path]);
 
+            if ($request->entry_path === 'already_shipped') {
+                app(BillOfLadingService::class)->registerFromRequest($request);
+            }
+
             $hasOpenQuote = DB::table('customer_quotes')->where('request_id', $id)->whereIn('status', ['draft', 'issued'])->exists();
             if (! $hasOpenQuote) {
                 $quoteId = $this->quotes->buildDraft($request, null);
@@ -175,7 +179,7 @@ final class ShipmentRequestService
                     try {
                         $this->quotes->issueAsSystem($quoteId);
                     } catch (ApiDomainException $e) {
-                        if ($e->errorCode !== 'quote_incomplete') {
+                        if (! in_array($e->errorCode, ['quote_incomplete', 'bl_not_verified', 'sourcing_quote_missing', 'sourcing_quote_expired', 'sourcing_line_missing'], true)) {
                             throw $e; // an incomplete draft simply waits for staff
                         }
                     }
@@ -282,8 +286,8 @@ final class ShipmentRequestService
         }
         $missing = [];
         $outdated = [];
-        if (count($needed) === 1) {
-            $missing[] = 'services'; // at least one fulfilment service
+        if (count($needed) === 1 && $strategy->requiresServiceSelection()) {
+            $missing[] = 'services'; // at least one fulfilment service (not on a path whose services are derived)
         }
         foreach ($needed as $label => $key) {
             $row = DB::table('shipment_request_forms as f')->join('services as s', 's.id', '=', 'f.service_id')->join('form_submissions as sub', 'sub.id', '=', 'f.submission_id')
