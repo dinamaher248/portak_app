@@ -24,4 +24,13 @@ abstract class AbstractIntake implements IntakeStrategy
     public function assertSelection(array $serviceKeys): void
     {
     }
+
+    public function requiresServiceSelection(): bool
+    {
+        return true;
+    }
+
+    public function assertQuotable(object $request, object $quote): void
+    {
+    }
 }

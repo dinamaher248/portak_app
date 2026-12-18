@@ -40,6 +40,19 @@ class AdminQuoteController extends Controller
         return ApiResponse::success($this->quotes->replaceLines($id, $d['lines'], $this->actor($request)));
     }
 
+    /** Adds local-cost lines to a draft without touching the existing ones (Path 1 keeps its sourcing line). */
+    public function appendLines(Request $request, string $id): JsonResponse
+    {
+        $d = $request->validate([
+            'lines' => ['required', 'array', 'min:1', 'max:'.config('portak_shipments.quote.max_lines')],
+            'lines.*.service' => ['sometimes', 'nullable', 'string', 'regex:/^[a-z][a-z0-9_]{1,59}$/'],
+            'lines.*.description' => ['required', 'array'], 'lines.*.description.en' => ['required', 'string', 'max:200'], 'lines.*.description.ar' => ['sometimes', 'string', 'max:200'],
+            'lines.*.amount_minor' => ['required', 'integer', 'min:0', 'max:'.FeeRuleService::MAX_MINOR],
+        ]);
+
+        return ApiResponse::success($this->quotes->appendLines($id, $d['lines'], $this->actor($request)));
+    }
+
     public function rebuild(Request $request, string $id): JsonResponse
     {
         return ApiResponse::success($this->quotes->rebuildFromRules($id, $this->actor($request)));

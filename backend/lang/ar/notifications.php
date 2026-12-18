@@ -14,5 +14,12 @@ return [
         'wallet_credited' => ['title' => 'تمت إضافة رصيد', 'body' => 'تمت إضافة :amount :currency إلى محفظتك.'],
         'payment_completed' => ['title' => 'تم الدفع', 'body' => 'تم دفع :amount :currency للشحنة :tracking_number.'],
         'settlement_paid' => ['title' => 'تم دفع التسوية', 'body' => 'تم دفع التسوية :settlement_id. المرجع: :reference.'],
+        'bl_verified' => ['title' => 'تم التحقق من بوليصة الشحن', 'body' => 'تم التحقق من بوليصة الشحن الخاصة بالطلب :reference.'],
+        'bl_rejected' => ['title' => 'بوليصة الشحن تحتاج إلى تصحيح', 'body' => 'تم رفض بوليصة الشحن الخاصة بالطلب :reference. يرجى تصحيحها وإعادة الإرسال.'],
+        'shipment_departed' => ['title' => 'غادرت الشحنة', 'body' => 'غادرت الشحنة :tracking_number من :location.'],
+        'shipment_eta_changed' => ['title' => 'تغيّر موعد الوصول', 'body' => 'أصبح موعد وصول الشحنة :tracking_number المتوقع :eta.'],
+        'shipment_arrived' => ['title' => 'وصلت الشحنة', 'body' => 'وصلت الشحنة :tracking_number إلى :location.'],
+        'sourcing_assigned' => ['title' => 'مهمة توريد جديدة', 'body' => 'تم إسناد مهمة التوريد :reference إلى مؤسستكم.'],
+        'sourcing_clarification_asked' => ['title' => 'سؤال من بورتاك', 'body' => 'طرحت بورتاك سؤالاً على مهمة التوريد :reference.'],
     ],
 ];

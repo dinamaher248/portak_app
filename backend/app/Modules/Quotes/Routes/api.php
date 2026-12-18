@@ -20,6 +20,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashbo
     Route::middleware('second_factor.verified')->group(function (): void {
         Route::post('shipment-requests/{requestId}/quotes', [AdminQuoteController::class, 'newVersion'])->middleware('permission:quotes.quote.manage');
         Route::put('quotes/{id}/lines', [AdminQuoteController::class, 'replaceLines'])->middleware('permission:quotes.quote.manage');
+        Route::post('quotes/{id}/lines', [AdminQuoteController::class, 'appendLines'])->middleware('permission:quotes.quote.manage');
         Route::post('quotes/{id}/rebuild', [AdminQuoteController::class, 'rebuild'])->middleware('permission:quotes.quote.manage');
         Route::post('quotes/{id}/issue', [AdminQuoteController::class, 'issue'])->middleware('permission:quotes.quote.issue');
         Route::post('quotes/{id}/withdraw', [AdminQuoteController::class, 'withdraw'])->middleware('permission:quotes.quote.issue');

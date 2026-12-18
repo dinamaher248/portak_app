@@ -45,6 +45,8 @@ final class ShipmentLifecycleService
         foreach (self::ORDER as $stage) {
             $applies = match (true) {
                 $stage === 'procurement' => $entryPath === 'new_importer',
+                // Path 2: the goods are already at sea, so the sea leg is always tracked (D9-18), whatever services were chosen.
+                in_array($stage, ['international_transit', 'arrived'], true) && $entryPath === 'already_shipped' => true,
                 isset($owners[$stage]) => array_intersect($owners[$stage], $serviceKeys) !== [],
                 default => true, // accepted, closed
             };

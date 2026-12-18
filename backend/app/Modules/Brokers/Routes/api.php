@@ -23,6 +23,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashbo
 Route::prefix('broker')->middleware(['auth:sanctum', 'token.audience:broker_app', 'account.active', 'rls.session', 'acting.organization'])->group(function (): void {
     Route::get('cases', [BrokerCaseController::class, 'index'])->middleware('permission:clearance.case.read');
     Route::get('cases/{id}', [BrokerCaseController::class, 'show'])->middleware('permission:clearance.case.read');
+    Route::get('cases/{id}/tracking', [\App\Modules\Shipments\Http\Controllers\TrackingController::class, 'office'])->middleware('permission:clearance.case.read');
     Route::post('cases/{id}/documents/{documentId}/review', [BrokerCaseController::class, 'review'])->middleware('permission:clearance.case.review');
     Route::post('cases/{id}/duties', [BrokerCaseController::class, 'duties'])->middleware('permission:clearance.case.clear');
     Route::post('cases/{id}/hold', [BrokerCaseController::class, 'hold'])->middleware('permission:clearance.case.clear');

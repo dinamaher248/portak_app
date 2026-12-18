@@ -29,7 +29,7 @@ final class ShipmentsServiceProvider extends ServiceProvider
             new NewImporterIntake(), new AlreadyShippedIntake(), new AlreadyPurchasedIntake(),
         ]));
         $this->app->singleton(QuoteService::class, fn ($app): QuoteService => new QuoteService(
-            [$app->make(FeeRuleLineSource::class)],
+            [$app->make(FeeRuleLineSource::class), $app->make(\App\Modules\Quotes\Services\SourcingLineSource::class)],
             $app->make(\App\Modules\Shipments\Services\ShipmentConvergenceService::class),
             $app->make(\App\Modules\Notifications\Services\NotificationDispatcher::class),
             $app->make(\App\Support\Audit\AuditRecorder::class),
@@ -39,12 +39,13 @@ final class ShipmentsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([ExpireQuotesCommand::class, ExpireAssignmentsCommand::class, ExpireDeductionsCommand::class, ReconcileWalletsCommand::class]);
+            $this->commands([ExpireQuotesCommand::class, ExpireAssignmentsCommand::class, ExpireDeductionsCommand::class, ReconcileWalletsCommand::class, \App\Modules\ChinaPartners\Console\SyncSourcingCommand::class]);
         }
         Event::listen(ShipmentStageChanged::class, CreateTransportJob::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('portak:quotes:expire')->everyFifteenMinutes()->withoutOverlapping();
             $schedule->command('portak:transport:expire')->everyMinute()->withoutOverlapping();
+            $schedule->command('portak:sourcing:sync')->hourly()->withoutOverlapping();
             $schedule->command('portak:wallet:expire')->everyFiveMinutes()->withoutOverlapping();
             $schedule->command('portak:wallet:reconcile')->dailyAt('03:00')->withoutOverlapping();
         });

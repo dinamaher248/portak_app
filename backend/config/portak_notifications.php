@@ -26,5 +26,13 @@ return [
         'wallet_credited' => ['channels' => ['in_app']],
         'payment_completed' => ['channels' => ['in_app']],
         'settlement_paid' => ['channels' => ['in_app']],
+        // Step 09: Bill of Lading, international tracking, China Partner jobs.
+        'bl_verified' => ['channels' => ['in_app']],
+        'bl_rejected' => ['channels' => ['in_app']],
+        'shipment_departed' => ['channels' => ['in_app']],
+        'shipment_eta_changed' => ['channels' => ['in_app']],
+        'shipment_arrived' => ['channels' => ['in_app']],
+        'sourcing_assigned' => ['channels' => ['in_app']],
+        'sourcing_clarification_asked' => ['channels' => ['in_app']],
     ],
 ];

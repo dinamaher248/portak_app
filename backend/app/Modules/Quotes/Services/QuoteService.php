@@ -126,6 +126,39 @@ final class QuoteService
         });
     }
 
+    /**
+     * Appends manual lines (local costs: customs, handling...) to a draft WITHOUT touching the existing ones, so the sourcing line
+     * of Path 1 keeps its source. Same scope guard as replaceLines.
+     *
+     * @param  list<array{service?: string|null, description: array<string, string>, amount_minor: int}>  $lines
+     */
+    public function appendLines(string $quoteId, array $lines, int $actorId): array
+    {
+        return DB::transaction(function () use ($quoteId, $lines, $actorId): array {
+            [$request, $quote] = $this->lockForStaff($quoteId);
+            $this->assertDraft($quote);
+            $byKey = DB::table('shipment_request_services as rs')->join('services as s', 's.id', '=', 'rs.service_id')->where('rs.request_id', $request->id)->pluck('s.id', 's.key');
+            $rows = DB::table('customer_quote_lines')->where('quote_id', $quoteId)->orderBy('position')->get()->map(fn ($l): array => [
+                'service_id' => $l->service_id === null ? null : (int) $l->service_id, 'fee_rule_id' => $l->fee_rule_id === null ? null : (int) $l->fee_rule_id,
+                'source' => $l->source, 'description' => json_decode((string) $l->description, true), 'amount_minor' => (int) $l->amount_minor,
+            ])->all();
+            foreach ($lines as $line) {
+                $key = $line['service'] ?? null;
+                if ($key !== null && ! isset($byKey[$key])) {
+                    throw new ApiDomainException('quote_out_of_scope', 422, __('api.shipments.quote_out_of_scope'));
+                }
+                $rows[] = ['service_id' => $key === null ? null : (int) $byKey[$key], 'fee_rule_id' => null, 'source' => 'manual', 'description' => $line['description'], 'amount_minor' => (int) $line['amount_minor']];
+            }
+            if (count($rows) > (int) config('portak_shipments.quote.max_lines')) {
+                throw ValidationException::withMessages(['lines' => [(string) __('validation.max.array', ['attribute' => 'lines', 'max' => config('portak_shipments.quote.max_lines')])]]);
+            }
+            $this->writeLines($quoteId, $rows);
+            $this->audit->record('quotes.quote.lines_replaced', ['actor_user_id' => $actorId, 'request_id' => (string) $request->id, 'quote_id' => $quoteId, 'count' => count($rows)]);
+
+            return $this->present($quoteId, true);
+        });
+    }
+
     /** Throws the lines away and rebuilds them from the current fee rules. */
     public function rebuildFromRules(string $quoteId, int $actorId): array
     {
@@ -172,6 +205,7 @@ final class QuoteService
             throw new ApiDomainException('request_not_reviewable', 409, __('api.shipments.request_not_reviewable'));
         }
 
+        app(\App\Modules\Shipments\Services\Intake\IntakeRegistry::class)->for((string) $request->entry_path)->assertQuotable($request, $quote);
         $covered = DB::table('customer_quote_lines')->where('quote_id', $quote->id)->whereNotNull('service_id')->pluck('service_id')->map(fn ($v) => (int) $v)->all();
         $needed = $this->requestServiceIds((string) $request->id);
         $total = (int) DB::table('customer_quote_lines')->where('quote_id', $quote->id)->sum('amount_minor');

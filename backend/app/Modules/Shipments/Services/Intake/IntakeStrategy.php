@@ -20,4 +20,10 @@ interface IntakeStrategy
 
     /** Extra path-specific rule on the selected fulfilment service keys; throw a ValidationException to refuse. @param list<string> $serviceKeys */
     public function assertSelection(array $serviceKeys): void;
+
+    /** Does the customer have to select at least one fulfilment service? (false when services are derived, Path 1) */
+    public function requiresServiceSelection(): bool;
+
+    /** Path-specific gate before a quote may be ISSUED (B/L verified, partner price adopted). Throws ApiDomainException. */
+    public function assertQuotable(object $request, object $quote): void;
 }

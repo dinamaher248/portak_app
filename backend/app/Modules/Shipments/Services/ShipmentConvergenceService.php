@@ -46,7 +46,13 @@ final class ShipmentConvergenceService
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        foreach (DB::table('shipment_request_services')->where('request_id', $request->id)->pluck('service_id') as $serviceId) {
+        $scope = DB::table('shipment_request_services')->where('request_id', $request->id)->pluck('service_id')->all();
+        if ($request->entry_path === 'new_importer') {
+            // Path 1: every service the catalogue marks `derived` for the path is in scope; the customer chose none (D9-09).
+            $scope = DB::table('service_entry_paths as p')->join('services as s', 's.id', '=', 'p.service_id')->where('p.entry_path', 'new_importer')->where('p.mode', 'derived')
+                ->where('s.country_code', $request->country_code)->where('s.status', 'active')->where('s.kind', 'fulfilment_service')->orderBy('s.id')->pluck('s.id')->all();
+        }
+        foreach ($scope as $serviceId) {
             DB::table('shipment_services')->insert(['shipment_id' => $id, 'service_id' => $serviceId, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
         }
         foreach (DB::table('customer_quote_lines')->where('quote_id', $quote->id)->orderBy('position')->get() as $line) {

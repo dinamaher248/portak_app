@@ -149,6 +149,16 @@ final class FileService
             return true;
         }
 
+        // Step 09 (D9-05, D9-16): the China Partner of an ACTIVE assignment reads the specification files; the assigned customs office the B/L.
+        if ($organizationId !== null && DB::table('sourcing_spec_files as f')->join('sourcing_assignments as a', 'a.sourcing_request_id', '=', 'f.sourcing_request_id')
+            ->where('f.file_id', $file->id)->where('a.partner_organization_id', $organizationId)->whereIn('a.status', ['offered', 'accepted', 'quoted'])->exists()) {
+            return true;
+        }
+        if ($organizationId !== null && DB::table('bills_of_lading as b')->join('shipments as s', 's.request_id', '=', 'b.request_id')->join('clearance_cases as c', 'c.shipment_id', '=', 's.id')
+            ->where('b.file_id', $file->id)->where('c.organization_id', $organizationId)->exists()) {
+            return true;
+        }
+
         return $file->purpose === 'delivery_proof' && DB::table('delivery_confirmations as dc')->join('shipments as s', 's.id', '=', 'dc.shipment_id')->where('dc.proof_file_id', $file->id)
             ->where(fn ($q) => $q->where('s.customer_id', $userId)->when($organizationId !== null, fn ($q2) => $q2->orWhere('s.organization_id', $organizationId)))->exists();
     }
