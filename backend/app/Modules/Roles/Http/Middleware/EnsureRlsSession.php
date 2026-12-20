@@ -35,6 +35,7 @@ final class EnsureRlsSession
         $user = $request->user() ?? throw new AuthenticationException();
 
         $this->session->open((int) $user->getKey());
+        \Illuminate\Support\Facades\Log::withContext(['user_id' => (int) $user->getKey()]);
 
         try {
             $response = $next($request);

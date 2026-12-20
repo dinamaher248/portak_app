@@ -6,4 +6,5 @@ return [
     App\Providers\AuthorizationServiceProvider::class,
     App\Providers\ModulesServiceProvider::class,
     App\Providers\ShipmentsServiceProvider::class,
+    App\Providers\ObservabilityServiceProvider::class,
 ];

@@ -42,6 +42,13 @@ class HealthCheckService
             }
         }
 
+        // Step 10: the scheduler heartbeat is reported but never fails readiness (a stuck scheduler must not pull web servers out).
+        try {
+            $checks['scheduler'] = ['status' => $databaseHealthy ? app(ScheduleMonitor::class)->summary() : 'unknown'];
+        } catch (Throwable) {
+            $checks['scheduler'] = ['status' => 'unknown'];
+        }
+
         // array_merge(), NOT the `+` union operator: liveness() already contains 'status' => 'ok',
         // and with `+` the LEFT operand wins, so a failed check silently kept the top-level
         // status at 'ok' and the controller answered 200 instead of 503.
@@ -68,7 +75,7 @@ class HealthCheckService
         }
     }
 
-    private function mustUseRestrictedRole(): bool
+    public function mustUseRestrictedRole(): bool
     {
         $configured = config('portak_database.require_restricted_role');
 

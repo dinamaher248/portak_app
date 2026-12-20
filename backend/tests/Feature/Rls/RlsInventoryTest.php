@@ -25,6 +25,8 @@ final class RlsInventoryTest extends TestCase
         // Identity and credentials: looked up BEFORE a tenant context exists (sign-in), so RLS cannot key on a session yet (O85).
         'users' => 'identity (sign-in lookup)', 'organizations' => 'identity (membership resolution)',
         'personal_access_tokens' => 'sanctum', 'otp_challenges' => 'sign-in', 'auth_challenges' => 'sign-in', 'password_reset_tokens' => 'framework', 'sessions' => 'framework',
+        // Operational heartbeat written by the scheduler process (Step 10); no tenant data.
+        'scheduled_task_runs' => 'scheduler heartbeat',
         // Framework infrastructure.
         'cache' => 'framework', 'cache_locks' => 'framework', 'jobs' => 'framework', 'job_batches' => 'framework', 'failed_jobs' => 'framework', 'migrations' => 'framework',
     ];
