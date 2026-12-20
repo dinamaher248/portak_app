@@ -12,8 +12,9 @@ return [
         explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''))
     ))),
     'allowed_origins_patterns' => [],
-    'allowed_headers' => ['Accept', 'Accept-Language', 'Authorization', 'Content-Type', 'X-Requested-With', 'X-Request-Id'],
-    'exposed_headers' => ['X-Request-Id', 'Content-Language'],
+    // Step 10: Idempotency-Key was missing, so a browser (Flutter web / the portals) could never send the wallet approval.
+    'allowed_headers' => ['Accept', 'Accept-Language', 'Authorization', 'Content-Type', 'Idempotency-Key', 'X-Requested-With', 'X-Request-Id'],
+    'exposed_headers' => ['X-Request-Id', 'Content-Language', 'Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining'],
     'max_age' => 600,
     'supports_credentials' => false,
 ];
