@@ -82,6 +82,20 @@ return [
             ]) : [],
         ],
 
+        // Step 10: source of `portak:legacy:dry-run` (the old Node database). Read-only use; give it a read-only role.
+        'legacy' => [
+            'driver' => 'pgsql',
+            'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
+            'port' => env('LEGACY_DB_PORT', '5432'),
+            'database' => env('LEGACY_DB_DATABASE', ''),
+            'username' => env('LEGACY_DB_USERNAME', ''),
+            'password' => env('LEGACY_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'search_path' => env('LEGACY_DB_SCHEMA', 'public'),
+            'sslmode' => env('LEGACY_DB_SSLMODE', 'prefer'),
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DB_URL'),

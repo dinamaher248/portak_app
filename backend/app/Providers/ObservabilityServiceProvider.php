@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Modules\System\Console\HealthCheckCommand;
+use App\Modules\System\Console\LegacyDryRunCommand;
 use App\Modules\System\Console\PreflightCommand;
 use App\Modules\System\Services\ScheduleHeartbeatListener;
 use Illuminate\Console\Events\ScheduledTaskFailed;
@@ -19,7 +20,7 @@ final class ObservabilityServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([HealthCheckCommand::class, PreflightCommand::class]);
+            $this->commands([HealthCheckCommand::class, PreflightCommand::class, LegacyDryRunCommand::class]);
         }
         Event::listen(ScheduledTaskStarting::class, [ScheduleHeartbeatListener::class, 'starting']);
         Event::listen(ScheduledTaskFinished::class, [ScheduleHeartbeatListener::class, 'finished']);
