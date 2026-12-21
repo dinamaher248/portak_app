@@ -54,6 +54,12 @@ final class OtpCodeGenerator
         return in_array($identifier->value, $phones, true) ? $code : null;
     }
 
+    /** True when any fixed-code setting (phones, emails or code) is present; used by portak:preflight in production. */
+    public static function testSettingsConfigured(): bool
+    {
+        return trim((string) config('portak_auth.otp.test_phones')) !== '' || trim((string) config('portak_auth.otp.test_emails')) !== '' || trim((string) config('portak_auth.otp.test_code')) !== '';
+    }
+
     /** Logs a security warning (variable names only, never values) if test settings exist outside local/testing. */
     public static function warnIfTestSettingsPresentOutsideDevelopment(): void
     {

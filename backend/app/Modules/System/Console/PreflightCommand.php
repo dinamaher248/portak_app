@@ -30,7 +30,7 @@ final class PreflightCommand extends Command
 
         $add('ERROR', 'APP_DEBUG is false', config('app.debug') === false, 'Set APP_DEBUG=false: debug pages leak configuration.');
         $add('ERROR', 'APP_KEY is set', (string) config('app.key') !== '', 'php artisan key:generate');
-        $add('ERROR', 'No OTP test phones configured', trim((string) config('portak_auth.otp.test_phones')) === '' && trim((string) config('portak_auth.otp.test_code')) === '', 'Remove PORTAK_OTP_TEST_PHONES / PORTAK_OTP_TEST_CODE.');
+        $add('ERROR', 'No OTP test phones configured', ! \App\Modules\Auth\Services\OtpCodeGenerator::testSettingsConfigured(), 'Remove PORTAK_OTP_TEST_PHONES / PORTAK_OTP_TEST_CODE.');
         $add('ERROR', 'Staff second factor is required', config('portak_auth.second_factor.staff_mode') === 'required', 'PORTAK_STAFF_SECOND_FACTOR must be "required".');
         $add('ERROR', 'A real OTP sender is configured', (string) config('portak_auth.otp.sender') !== 'null', 'PORTAK_OTP_SENDER=null drops every code: nobody can sign in (O38).');
         $add('ERROR', 'CORS has an explicit origin list', ! in_array('*', (array) config('cors.allowed_origins'), true) && (array) config('cors.allowed_origins') !== [], 'Set CORS_ALLOWED_ORIGINS to the portal origins (no *).');
