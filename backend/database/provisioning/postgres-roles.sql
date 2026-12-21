@@ -42,6 +42,11 @@ SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portak_app') AS new_a
   ALTER ROLE portak_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD :'app_password';
 \endif
 
+-- JIT off for the runtime role. The RLS policies nest sub-selects, which inflates the planner's cost
+-- estimate past jit_above_cost, and JIT compilation then costs ~0.5 s per query (measured: charges
+-- count 592 ms -> 41 ms). Short OLTP queries never benefit from it.
+ALTER ROLE portak_app SET jit = off;
+
 GRANT CONNECT ON DATABASE :"dbname" TO portak_owner, portak_app;
 GRANT USAGE ON SCHEMA public TO portak_app;
 GRANT USAGE, CREATE ON SCHEMA public TO portak_owner;

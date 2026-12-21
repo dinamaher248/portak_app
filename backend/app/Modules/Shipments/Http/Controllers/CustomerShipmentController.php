@@ -30,7 +30,7 @@ class CustomerShipmentController extends Controller
         $rows = DB::table('shipments')->where('customer_id', $ctx->user->getKey())->when($d['status'] ?? null, fn ($q, $v) => $q->where('status', (string) $v))
             ->orderByDesc('created_at')->limit((int) ($d['limit'] ?? 50))->pluck('id');
 
-        return ApiResponse::success($rows->map(fn ($id): array => $this->lifecycle->show((string) $id))->all());
+        return ApiResponse::success($this->lifecycle->showMany($rows->map(fn ($id): string => (string) $id)->all()));
     }
 
     public function show(string $id): JsonResponse
