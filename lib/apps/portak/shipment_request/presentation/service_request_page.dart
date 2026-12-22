@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// `FormField` here is the published-form model, not the Material widget.
+import 'package:flutter/material.dart' hide FormField;
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';

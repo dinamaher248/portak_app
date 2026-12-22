@@ -564,7 +564,6 @@
   "formRequired": "Required",
   "formLoadFailed": "Could not load the form",
   "formUploaded": "Uploaded",
-  "payCodeSent": "A code was sent to {hint}",
   "payExpired": "This payment request expired. Start again",
   "payAlreadyUsed": "This approval was already used",
   "payAmountChanged": "The amount changed. Check it and try again",

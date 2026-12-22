@@ -142,16 +142,6 @@ class _PortakHomePageState extends State<PortakHomePage> {
     if (mounted) await _load();
   }
 
-  /// The tracking tab opens the shipment being tracked, as the reference does;
-  /// with nothing in flight it falls back to the full list.
-  Future<void> _openActiveTracking() async {
-    final shipments = _shipments ?? const <TrackedShipment>[];
-    final active =
-        shipments.where((s) => s.status != TrackingStatus.delivered).toList();
-    if (active.isEmpty) return _openTracking();
-    return _openShipment(active.first);
-  }
-
   void _comingSoon() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.l10n.featureComingSoon)),

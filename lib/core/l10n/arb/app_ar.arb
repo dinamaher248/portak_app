@@ -795,7 +795,6 @@
   "formRequired": "مطلوب",
   "formLoadFailed": "تعذر تحميل النموذج",
   "formUploaded": "اترفع",
-  "payCodeSent": "تم إرسال كود إلى {hint}",
   "payExpired": "طلب الدفع ده انتهت صلاحيته. ابدأ من جديد",
   "payAlreadyUsed": "الموافقة دي اتستخدمت قبل كده",
   "payAmountChanged": "المبلغ اتغير. راجعه وحاول تاني",

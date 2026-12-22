@@ -177,7 +177,7 @@ Path parseLucidePath(String d) {
     } else if (command == null) {
       throw FormatException('Path must start with a command: $d');
     }
-    final current = command!;
+    final current = command;
     final upper = current.toUpperCase();
     final relative = current != upper;
     var nextCubicX = null as double?;

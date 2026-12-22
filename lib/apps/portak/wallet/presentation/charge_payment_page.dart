@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_kit.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../domain/charges.dart';
 
 /// Paying one charge from the wallet, in the only order the server allows:
