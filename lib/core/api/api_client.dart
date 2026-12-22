@@ -50,6 +50,8 @@ class ApiClient {
     Map<String, Object?>? body,
     Map<String, String>? query,
     String? idempotencyKey,
+    List<int>? bodyBytes,
+    String? contentType,
     Duration? timeout,
   }) async {
     final requestId = _requestId();
@@ -66,7 +68,9 @@ class ApiClient {
       headers['Idempotency-Key'] = idempotencyKey;
     }
     String? payload;
-    if (body != null) {
+    if (bodyBytes != null) {
+      headers['Content-Type'] = contentType ?? 'application/octet-stream';
+    } else if (body != null) {
       headers['Content-Type'] = 'application/json; charset=utf-8';
       payload = jsonEncode(body);
     }
@@ -76,10 +80,45 @@ class ApiClient {
         url: _uri(path, query),
         headers: headers,
         body: payload,
+        bodyBytes: bodyBytes,
         timeout: timeout ?? this.timeout,
       ),
     );
     return _unwrap(response, requestId);
+  }
+
+  /// Uploads one file as `multipart/form-data`; the answer is the JSON
+  /// envelope like every other call.
+  Future<Object?> postMultipart(
+    String path, {
+    required Map<String, String> fields,
+    required String filename,
+    required String contentType,
+    required List<int> bytes,
+  }) {
+    const boundary = '----portak-boundary-7d1f3b';
+    final head = StringBuffer();
+    for (final entry in fields.entries) {
+      head
+        ..write('--$boundary\r\n')
+        ..write('Content-Disposition: form-data; name="${entry.key}"\r\n\r\n')
+        ..write('${entry.value}\r\n');
+    }
+    head
+      ..write('--$boundary\r\n')
+      ..write('Content-Disposition: form-data; name="file"; filename="$filename"\r\n')
+      ..write('Content-Type: $contentType\r\n\r\n');
+    final body = <int>[
+      ...utf8.encode(head.toString()),
+      ...bytes,
+      ...utf8.encode('\r\n--$boundary--\r\n'),
+    ];
+    return send(
+      'POST',
+      path,
+      bodyBytes: body,
+      contentType: 'multipart/form-data; boundary=$boundary',
+    );
   }
 
   Future<Map<String, Object?>> getObject(

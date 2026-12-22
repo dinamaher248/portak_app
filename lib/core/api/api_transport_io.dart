@@ -30,9 +30,9 @@ class IoApiTransport implements ApiTransport {
     }
 
     request.headers.forEach(outgoing.headers.set);
-    final body = request.body;
-    if (body != null) {
-      final bytes = utf8.encode(body);
+    final bytes = request.bodyBytes ??
+        (request.body == null ? null : utf8.encode(request.body!));
+    if (bytes != null) {
       outgoing.contentLength = bytes.length;
       outgoing.add(bytes);
     }

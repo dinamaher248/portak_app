@@ -30,6 +30,7 @@ class ApiRequest {
     required this.url,
     required this.headers,
     this.body,
+    this.bodyBytes,
     this.timeout = const Duration(seconds: 30),
   });
 
@@ -39,6 +40,9 @@ class ApiRequest {
 
   /// UTF-8 JSON text, or null for a request without a body.
   final String? body;
+
+  /// A raw body (a multipart upload), used instead of [body] when set.
+  final List<int>? bodyBytes;
   final Duration timeout;
 }
 
