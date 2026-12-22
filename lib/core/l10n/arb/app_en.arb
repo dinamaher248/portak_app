@@ -555,5 +555,20 @@
   "bankTransferUpload": "Upload the transfer receipt",
   "bankTransferUploadHint": "PDF or a clear photo · up to 10MB",
   "bankTransferNoticeTitle": "Duplicate-payment protection",
-  "bankTransferNoticeBody": "Each receipt is tied to one quote and cannot be used twice."
+  "bankTransferNoticeBody": "Each receipt is tied to one quote and cannot be used twice.",
+  "notifEmpty": "No notifications yet",
+  "notifMarkAllRead": "Mark all as read",
+  "formChoosePath": "How does this import start?",
+  "formChooseService": "Which service do you need?",
+  "formNoServices": "No services are available yet",
+  "formRequired": "Required",
+  "formLoadFailed": "Could not load the form",
+  "formUploaded": "Uploaded",
+  "payCodeSent": "A code was sent to {hint}",
+  "payExpired": "This payment request expired. Start again",
+  "payAlreadyUsed": "This approval was already used",
+  "payAmountChanged": "The amount changed. Check it and try again",
+  "payRequestFailed": "Could not start the payment",
+  "payCodeTitle": "Enter the code to approve",
+  "chargeDue": "Charges to pay"
 }

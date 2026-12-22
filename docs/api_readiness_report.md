@@ -60,6 +60,9 @@ Rules the real implementations must keep:
 | `PartnerJobsRepository` | `lib/portals/partners/domain/partner_jobs.dart` | `jobs`, `advance`, `decline` | One shape for China and Storage; each portal's stages and whether decline exists are SAMPLE (`china_rules.dart`, `storage_rules.dart`). |
 | `ChargePaymentRepository` | `lib/apps/portak/wallet/domain/charges.dart` | `charges`, `approveCharge`, `startPayment`, `deductionRequest`, `sendCode`, `approveWithCode`, `reject` | The money path of the real API: approve the charge, start the payment, send the code, approve with the code and the request's `payload_hash`. Implemented by `ApiChargePaymentRepository`. |
 | `ApiTransport` | `lib/core/api/api_transport.dart` | one method, `send` | The only place that speaks HTTP. `dart:io` on mobile and desktop, a stub that reports `unsupported` on web. |
+| `ServiceFormRepository` | `lib/apps/portak/shipment_request/domain/service_form.dart` | `importPaths`, `services`, `form`, `createRequest`, `chooseServices`, `saveSubmission`, `attachSubmission`, `submitRequest` | The published form of a service, rendered by the app instead of a fixed field list. Implemented by `ApiServiceFormRepository`. |
+| `FilePickerPort` | `lib/shared/files/domain/picked_file.dart` | `pick` | The system file picker; a web build gets one that returns nothing. Upload goes through `ApiFileRepository` (`POST /files`, multipart). |
+| `NotificationRepository` | `lib/shared/notifications/domain/app_notification.dart` | `list`, `unreadCount`, `markRead`, `markAllRead` | In-app notifications. No push channel exists, so the app polls the count. Implemented by `ApiNotificationRepository`. |
 
 ## 3. Open decisions that block or shape the contract
 
