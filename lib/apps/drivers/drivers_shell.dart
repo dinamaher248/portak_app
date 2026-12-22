@@ -1,11 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+import '../../core/api/api_config.dart';
 import '../../shared/auth/auth.dart';
 import '../../shared/transport/data/mock_transport_repository.dart';
 import 'drivers_config.dart';
 import 'onboarding/driver_onboarding_page.dart';
 import 'tasks/drivers_home_page.dart';
+import 'trip/data/api_trip_repository.dart';
 import 'trip/data/mock_trip_repository.dart';
+import 'trip/domain/trip.dart';
 
 /// First screen of the drivers build: the onboarding, then the mock sign-in,
 /// then the driver shell (mock data only).
@@ -21,8 +24,10 @@ class DriversShell extends StatefulWidget {
 
 class _DriversShellState extends State<DriversShell> {
   // Kept for the life of the shell so answers survive navigation.
+  final ApiConnection _api = ApiConnection();
   final MockTransportRepository _transport = MockTransportRepository();
-  final MockTripRepository _trips = MockTripRepository();
+  late final TripRepository _trips =
+      ApiConfig.isConfigured ? ApiTripRepository(_api.client) : MockTripRepository();
   late bool _onboarding = widget.startWithOnboarding;
 
   @override
@@ -34,7 +39,8 @@ class _DriversShellState extends State<DriversShell> {
     }
     return SignInGate(
       config: driversConfig,
-      repositoryFactory: MockAuthRepository.new,
+      repositoryFactory:
+          authRepositoryFactory(driversConfig.kind, connection: _api),
       signedInBuilder: (context, session) => DriversHomePage(
         config: driversConfig,
         session: session,

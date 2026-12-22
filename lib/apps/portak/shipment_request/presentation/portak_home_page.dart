@@ -11,6 +11,9 @@ import '../../../../core/l10n/locale_cubit.dart';
 import '../../../../core/widgets/app_kit.dart';
 import '../../home/presentation/portak_drawer.dart';
 import '../../home/presentation/portak_home_view.dart';
+import '../../../../shared/notifications/notifications.dart';
+import '../../wallet/domain/charges.dart';
+import '../../wallet/presentation/charge_payment_page.dart';
 import '../domain/shipment_repository.dart';
 import '../domain/shipment_request.dart';
 import '../../tracking/domain/tracking.dart';
@@ -37,6 +40,9 @@ class PortakHomePage extends StatefulWidget {
     required this.tracking,
     required this.wallet,
     required this.account,
+    this.apiRequestPage,
+    this.notifications,
+    this.payments,
   });
 
   final AppConfig config;
@@ -46,6 +52,14 @@ class PortakHomePage extends StatefulWidget {
   final TrackingRepository tracking;
   final WalletRepository wallet;
   final AccountRepository account;
+
+  /// The published-form request flow. Null on a build with no server, where
+  /// the sample wizard below is what runs.
+  final Widget Function()? apiRequestPage;
+
+  /// The notification list and the charges to pay; both need a server.
+  final NotificationRepository? notifications;
+  final ChargePaymentRepository? payments;
 
   @override
   State<PortakHomePage> createState() => _PortakHomePageState();
@@ -82,6 +96,14 @@ class _PortakHomePageState extends State<PortakHomePage> {
   }
 
   Future<void> _open([ShipmentRequest? draft]) async {
+    final apiPage = widget.apiRequestPage;
+    if (apiPage != null && draft == null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => apiPage()),
+      );
+      if (mounted) await _load();
+      return;
+    }
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => ShipmentRequestPage(
@@ -118,16 +140,6 @@ class _PortakHomePageState extends State<PortakHomePage> {
       ),
     );
     if (mounted) await _load();
-  }
-
-  /// The tracking tab opens the shipment being tracked, as the reference does;
-  /// with nothing in flight it falls back to the full list.
-  Future<void> _openActiveTracking() async {
-    final shipments = _shipments ?? const <TrackedShipment>[];
-    final active =
-        shipments.where((s) => s.status != TrackingStatus.delivered).toList();
-    if (active.isEmpty) return _openTracking();
-    return _openShipment(active.first);
   }
 
   void _comingSoon() {
@@ -251,6 +263,29 @@ class _PortakHomePageState extends State<PortakHomePage> {
             active: _tab == 3,
             onTap: _openWallet,
           ),
+          if (widget.notifications != null)
+            PortakDrawerItem(
+              key: const Key('drawer_notifications'),
+              icon: LucideIcons.bell,
+              label: l10n.accNotifications,
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      NotificationsPage(repository: widget.notifications!),
+                ),
+              ),
+            ),
+          if (widget.payments != null)
+            PortakDrawerItem(
+              key: const Key('drawer_charges'),
+              icon: LucideIcons.wallet,
+              label: l10n.chargeDue,
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => ChargesPage(payments: widget.payments!),
+                ),
+              ),
+            ),
           PortakDrawerItem(
             key: const Key('drawer_storage'),
             icon: LucideIcons.download,

@@ -786,5 +786,19 @@
   "bankTransferUpload": "ارفع إيصال التحويل",
   "bankTransferUploadHint": "PDF أو صورة واضحة · حتى 10MB",
   "bankTransferNoticeTitle": "حماية من الدفع المكرر",
-  "bankTransferNoticeBody": "يرتبط كل إيصال بعرض سعر واحد ولا يمكن استخدامه مرتين."
+  "bankTransferNoticeBody": "يرتبط كل إيصال بعرض سعر واحد ولا يمكن استخدامه مرتين.",
+  "notifEmpty": "مفيش إشعارات لسه",
+  "notifMarkAllRead": "تعليم الكل كمقروء",
+  "formChoosePath": "الاستيراد ده بيبدأ إزاي؟",
+  "formChooseService": "محتاج أنهي خدمة؟",
+  "formNoServices": "مفيش خدمات متاحة دلوقتي",
+  "formRequired": "مطلوب",
+  "formLoadFailed": "تعذر تحميل النموذج",
+  "formUploaded": "اترفع",
+  "payExpired": "طلب الدفع ده انتهت صلاحيته. ابدأ من جديد",
+  "payAlreadyUsed": "الموافقة دي اتستخدمت قبل كده",
+  "payAmountChanged": "المبلغ اتغير. راجعه وحاول تاني",
+  "payRequestFailed": "تعذر بدء الدفع",
+  "payCodeTitle": "اكتب الكود للموافقة",
+  "chargeDue": "مستحقات للدفع"
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import '../../core/api/api_config.dart';
 import '../../shared/auth/auth.dart';
 import 'broker_config.dart';
+import 'clearance/data/api_clearance_repository.dart';
 import 'clearance/data/mock_clearance_repository.dart';
+import 'clearance/domain/clearance.dart';
 import 'clearance/presentation/broker_home_page.dart';
 import 'onboarding/broker_onboarding_page.dart';
 
@@ -20,7 +23,10 @@ class BrokerShell extends StatefulWidget {
 
 class _BrokerShellState extends State<BrokerShell> {
   // Kept for the life of the shell so changes survive navigation.
-  final MockClearanceRepository _clearance = MockClearanceRepository();
+  final ApiConnection _api = ApiConnection();
+  late final ClearanceRepository _clearance = ApiConfig.isConfigured
+      ? ApiClearanceRepository(_api.client)
+      : MockClearanceRepository();
   late bool _onboarding = widget.startWithOnboarding;
 
   @override
@@ -32,7 +38,8 @@ class _BrokerShellState extends State<BrokerShell> {
     }
     return SignInGate(
       config: brokerConfig,
-      repositoryFactory: MockAuthRepository.new,
+      repositoryFactory:
+          authRepositoryFactory(brokerConfig.kind, connection: _api),
       signedInBuilder: (context, session) => BrokerHomePage(
         config: brokerConfig,
         session: session,

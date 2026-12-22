@@ -58,6 +58,11 @@ Rules the real implementations must keep:
 | `PortalAccessRepository` | `lib/portals/access/domain/portal_access_repository.dart` | `grantsFor(granteeId)` | Portals: admin, China partner, storage partner, transport company. Status active or withdrawn. |
 | `AccessAdminRepository` | `lib/portals/admin/access/access_admin.dart` | `grants`, `withdraw`, `grantAgain` | Withdrawing keeps the record. Adding a new person is not built: how a person is identified is OPEN. |
 | `PartnerJobsRepository` | `lib/portals/partners/domain/partner_jobs.dart` | `jobs`, `advance`, `decline` | One shape for China and Storage; each portal's stages and whether decline exists are SAMPLE (`china_rules.dart`, `storage_rules.dart`). |
+| `ChargePaymentRepository` | `lib/apps/portak/wallet/domain/charges.dart` | `charges`, `approveCharge`, `startPayment`, `deductionRequest`, `sendCode`, `approveWithCode`, `reject` | The money path of the real API: approve the charge, start the payment, send the code, approve with the code and the request's `payload_hash`. Implemented by `ApiChargePaymentRepository`. |
+| `ApiTransport` | `lib/core/api/api_transport.dart` | one method, `send` | The only place that speaks HTTP. `dart:io` on mobile and desktop, a stub that reports `unsupported` on web. |
+| `ServiceFormRepository` | `lib/apps/portak/shipment_request/domain/service_form.dart` | `importPaths`, `services`, `form`, `createRequest`, `chooseServices`, `saveSubmission`, `attachSubmission`, `submitRequest` | The published form of a service, rendered by the app instead of a fixed field list. Implemented by `ApiServiceFormRepository`. |
+| `FilePickerPort` | `lib/shared/files/domain/picked_file.dart` | `pick` | The system file picker; a web build gets one that returns nothing. Upload goes through `ApiFileRepository` (`POST /files`, multipart). |
+| `NotificationRepository` | `lib/shared/notifications/domain/app_notification.dart` | `list`, `unreadCount`, `markRead`, `markAllRead` | In-app notifications. No push channel exists, so the app polls the count. Implemented by `ApiNotificationRepository`. |
 
 ## 3. Open decisions that block or shape the contract
 
@@ -88,8 +93,30 @@ Rules the real implementations must keep:
 
 ## 5. Not built on purpose
 
-- Any network client, token handling or caching.
+- ~~Any network client, token handling or caching.~~ The network layer, the
+  token and the customer money path were added on 22 Dec 2026; see
+  `docs/flutter-api-wiring.md` and section 6 below.
 - Push notifications, deep links from outside the app (web addresses work),
   analytics, crash reporting.
 - Native splash screens, release signing, store listings, iOS schemes.
 - Real file picking and upload.
+
+## 6. The API layer (22 Dec 2026)
+
+`lib/core/api/` is the network layer the report above asked for: an
+`ApiTransport` (one interface, a `dart:io` implementation, a web stub), an
+`ApiClient` that sets the contract headers and unwraps the
+`{success, message, data}` envelope into an `ApiException`, safe JSON readers,
+and the base URL from `--dart-define=PORTAK_API_BASE_URL`.
+
+Sign-in now has a real implementation (`ApiAuthRepository`) behind the same
+`AuthRepository` interface, chosen per build by `authRepositoryFactory`. The
+token is carried in `AuthSession` and shared through `ApiConnection`, so a
+restored session keeps working. Staff sign-in answers with a challenge
+instead of a token; `SecondFactorRequiredException` is what the caller sees
+until a screen for that step exists.
+
+Still open, unchanged: secure token storage (the token is in shared
+preferences today), token refresh (there is none; a 30-day token), a web
+transport, and every screen that has to render server data. The full list is
+in `docs/flutter-api-wiring.md`.
