@@ -65,6 +65,8 @@ Depends on Phase 3 (shipments with scope) and Phase 1 Step 03; can run **in para
 ## Phase 7 – Hardening & rollout
 Performance, backups, observability, penetration test, data migration from the legacy Node database (scripted, reversible, dry-run first), Flutter app integration, staged production rollout in Sudan.
 
+**Step 10 (done, backend only; doc 16):** security review of money/authorization/RLS, observability and health checks, backup/restore runbook with a real restore test, indexes and load test, legacy data migration as a dry run only. **Still ahead:** a real OTP delivery channel (O38), the decision to load legacy data (O86), point-in-time recovery (O88), Flutter integration, the external penetration test, staged rollout.
+
 ## Phase 8 – Next countries
 Country configuration packs (services, forms, fees, documents), local payment/customs adapters.
 

@@ -175,25 +175,55 @@ final class ShipmentLifecycleService
     /** @return array<string, mixed> */
     public function show(string $shipmentId): array
     {
-        $s = DB::table('shipments')->where('id', $shipmentId)->first();
-        if ($s === null) {
+        $one = $this->showMany([$shipmentId]);
+        if ($one === []) {
             throw new ApiDomainException('shipment_not_found', 404, __('api.shipments.shipment_not_found'));
         }
-        $services = DB::table('shipment_services as ss')->join('services as sv', 'sv.id', '=', 'ss.service_id')->where('ss.shipment_id', $shipmentId)->orderBy('sv.sort')->orderBy('sv.id')
-            ->get(['sv.key', 'ss.status'])->map(fn ($r): array => ['service' => $r->key, 'status' => $r->status])->all();
-        $history = DB::table('shipment_status_history')->where('shipment_id', $shipmentId)->orderBy('id')->get()->map(fn ($h): array => [
-            'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason, 'at' => \Illuminate\Support\Carbon::parse((string) $h->created_at)->toIso8601String(),
-        ])->all();
-        $charges = DB::table('charges as c')->leftJoin('services as sv', 'sv.id', '=', 'c.service_id')->where('c.shipment_id', $shipmentId)->orderBy('c.created_at')->orderBy('c.id')
-            ->get(['c.*', 'sv.key as service_key'])->map(fn ($c): array => app(\App\Modules\Finance\Services\ChargeService::class)->present($c))->all();
 
-        return [
-            'id' => $s->id, 'tracking_number' => $s->tracking_number, 'request_id' => $s->request_id, 'quote_id' => $s->quote_id,
-            'status' => $s->status, 'entry_path' => $s->entry_path, 'country' => $s->country_code, 'currency' => $s->currency_code, 'total_minor' => (int) $s->total_minor,
-            'closing_reason' => $s->closing_reason, 'services' => $services, 'charges' => $charges, 'history' => $history,
-            'next_stages' => $this->allowedNext($s, array_column($services, 'service')),
-            'created_at' => \Illuminate\Support\Carbon::parse((string) $s->created_at)->toIso8601String(),
-        ];
+        return $one[0];
+    }
+
+    /**
+     * Same documents as show(), built with 4 queries for the whole page instead of ~8 per shipment (the
+     * staff list used to cost 424 statements for 50 rows). Unknown ids are skipped; input order is kept.
+     *
+     * @param  list<string>  $ids
+     * @return list<array<string, mixed>>
+     */
+    public function showMany(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $rows = DB::table('shipments')->whereIn('id', $ids)->get()->keyBy('id');
+        $services = DB::table('shipment_services as ss')->join('services as sv', 'sv.id', '=', 'ss.service_id')->whereIn('ss.shipment_id', $ids)->orderBy('sv.sort')->orderBy('sv.id')
+            ->get(['ss.shipment_id', 'sv.key', 'ss.status'])->groupBy('shipment_id');
+        $history = DB::table('shipment_status_history')->whereIn('shipment_id', $ids)->orderBy('id')->get()->groupBy('shipment_id');
+        $charges = DB::table('charges as c')->leftJoin('services as sv', 'sv.id', '=', 'c.service_id')->whereIn('c.shipment_id', $ids)->orderBy('c.created_at')->orderBy('c.id')
+            ->get(['c.*', 'sv.key as service_key'])->groupBy('shipment_id');
+        $chargeService = app(\App\Modules\Finance\Services\ChargeService::class);
+
+        $out = [];
+        foreach ($ids as $id) {
+            $s = $rows->get($id);
+            if ($s === null) {
+                continue;
+            }
+            $svc = ($services->get($id) ?? collect())->map(fn ($r): array => ['service' => $r->key, 'status' => $r->status])->values()->all();
+            $out[] = [
+                'id' => $s->id, 'tracking_number' => $s->tracking_number, 'request_id' => $s->request_id, 'quote_id' => $s->quote_id,
+                'status' => $s->status, 'entry_path' => $s->entry_path, 'country' => $s->country_code, 'currency' => $s->currency_code, 'total_minor' => (int) $s->total_minor,
+                'closing_reason' => $s->closing_reason, 'services' => $svc,
+                'charges' => ($charges->get($id) ?? collect())->map(fn ($c): array => $chargeService->present($c))->values()->all(),
+                'history' => ($history->get($id) ?? collect())->map(fn ($h): array => [
+                    'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason, 'at' => \Illuminate\Support\Carbon::parse((string) $h->created_at)->toIso8601String(),
+                ])->values()->all(),
+                'next_stages' => $this->allowedNext($s, array_column($svc, 'service')),
+                'created_at' => \Illuminate\Support\Carbon::parse((string) $s->created_at)->toIso8601String(),
+            ];
+        }
+
+        return $out;
     }
 
     // ------------------------------------------------------------------ internals

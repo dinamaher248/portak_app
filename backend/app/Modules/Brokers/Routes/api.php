@@ -16,7 +16,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'token.audience:staff_dashbo
     Route::middleware('second_factor.verified')->group(function (): void {
         Route::post('clearance-cases/{id}/assign', [AdminClearanceController::class, 'assign'])->middleware('permission:clearance.admin.assign');
         Route::post('customs/licences', [AdminClearanceController::class, 'createLicence'])->middleware('permission:clearance.admin.licence');
-        Route::put('customs/licences/{id}/status', [AdminClearanceController::class, 'licenceStatus'])->middleware('permission:clearance.admin.licence');
+        Route::put('customs/licences/{id}/status', [AdminClearanceController::class, 'licenceStatus'])->whereNumber('id')->middleware('permission:clearance.admin.licence');
     });
 });
 
@@ -24,7 +24,7 @@ Route::prefix('broker')->middleware(['auth:sanctum', 'token.audience:broker_app'
     Route::get('cases', [BrokerCaseController::class, 'index'])->middleware('permission:clearance.case.read');
     Route::get('cases/{id}', [BrokerCaseController::class, 'show'])->middleware('permission:clearance.case.read');
     Route::get('cases/{id}/tracking', [\App\Modules\Shipments\Http\Controllers\TrackingController::class, 'office'])->middleware('permission:clearance.case.read');
-    Route::post('cases/{id}/documents/{documentId}/review', [BrokerCaseController::class, 'review'])->middleware('permission:clearance.case.review');
+    Route::post('cases/{id}/documents/{documentId}/review', [BrokerCaseController::class, 'review'])->whereNumber('documentId')->middleware('permission:clearance.case.review');
     Route::post('cases/{id}/duties', [BrokerCaseController::class, 'duties'])->middleware('permission:clearance.case.clear');
     Route::post('cases/{id}/hold', [BrokerCaseController::class, 'hold'])->middleware('permission:clearance.case.clear');
     Route::post('cases/{id}/resume', [BrokerCaseController::class, 'resume'])->middleware('permission:clearance.case.clear');

@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Step 10: one JSON object per line on stderr (containers, log shippers). LOG_STACK=json
+        'json' => [
+            'driver' => 'monolog',
+            'handler' => \Monolog\Handler\StreamHandler::class,
+            'with' => ['stream' => 'php://stderr'],
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+            'level' => env('LOG_LEVEL', 'info'),
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

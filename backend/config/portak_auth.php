@@ -27,6 +27,10 @@ return [
         'ttl_seconds' => 300,
         'max_attempts' => 5,
         'resend_cooldown_seconds' => 60,
+        // PROPOSAL (D10-02, O85): after this many WRONG codes for one identifier inside the window, no new code is sent and
+        // verification is refused until the window passes. 0 disables. Without it, one fresh code per minute allows ~5 guesses/min forever.
+        'lockout_failures' => (int) env('PORTAK_OTP_LOCKOUT_FAILURES', 15),
+        'lockout_window_minutes' => (int) env('PORTAK_OTP_LOCKOUT_WINDOW_MINUTES', 60),
         'sender' => env('PORTAK_OTP_SENDER', 'null'),
         'test_phones' => env('PORTAK_OTP_TEST_PHONES', ''),
         'email_sender' => env('PORTAK_OTP_EMAIL_SENDER', 'null'),

@@ -71,6 +71,11 @@ class OtpService
             ->where('audience', $audience->value)
             ->where('purpose', $purpose);
 
+        // Step 10 (D10-02): a recently failed-out identifier gets no new code until the window passes.
+        if ($this->lockedOut($identifier, $audience, $purpose)) {
+            return null;
+        }
+
         $active = $scope()->whereNull('consumed_at')->whereNull('invalidated_at')->lockForUpdate()->first();
 
         if ($active !== null && $active->created_at->gt(now()->subSeconds((int) config('portak_auth.otp.resend_cooldown_seconds')))) {
@@ -110,6 +115,12 @@ class OtpService
     {
         if (DB::transactionLevel() < 1) {
             throw new LogicException('OtpService::consume() must run inside a database transaction.');
+        }
+
+        // Step 10 (D10-02): too many wrong codes in the window across ALL of this identifier's challenges blocks guessing
+        // even when the attacker keeps requesting fresh codes (each fresh code would otherwise give 5 more guesses).
+        if ($this->lockedOut($identifier, $audience, $purpose)) {
+            return OtpResult::Locked;
         }
 
         $challenge = OtpChallenge::query()
@@ -152,6 +163,23 @@ class OtpService
         $consumed = $this->active($challenge->id)->update(['consumed_at' => now(), 'updated_at' => now()]);
 
         return $consumed === 1 ? OtpResult::Ok : OtpResult::Invalid;
+    }
+
+    /** Sum of failed attempts over every challenge of (identifier, audience, purpose) created inside the lockout window. */
+    private function lockedOut(LoginIdentifier $identifier, Audience $audience, string $purpose): bool
+    {
+        $limit = (int) config('portak_auth.otp.lockout_failures', 0);
+        if ($limit < 1) {
+            return false;
+        }
+        $failures = (int) OtpChallenge::query()
+            ->where($identifier->type->value, $identifier->value)
+            ->where('audience', $audience->value)
+            ->where('purpose', $purpose)
+            ->where('created_at', '>=', now()->subMinutes((int) config('portak_auth.otp.lockout_window_minutes', 60)))
+            ->sum('attempts');
+
+        return $failures >= $limit;
     }
 
     private function invalidate(string $id): void

@@ -50,7 +50,7 @@ class AdminShipmentController extends Controller
         $d = $request->validate(['status' => ['sometimes', 'string', 'max:24'], 'limit' => ['sometimes', 'integer', 'min:1', 'max:100']]);
         $ids = DB::table('shipments')->when($d['status'] ?? null, fn ($q, $v) => $q->where('status', (string) $v))->orderByDesc('created_at')->limit((int) ($d['limit'] ?? 50))->pluck('id');
 
-        return ApiResponse::success($ids->map(fn ($id): array => $this->lifecycle->show((string) $id))->all());
+        return ApiResponse::success($this->lifecycle->showMany($ids->map(fn ($id): string => (string) $id)->all()));
     }
 
     public function showShipment(string $id): JsonResponse

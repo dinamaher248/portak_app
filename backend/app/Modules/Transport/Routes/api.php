@@ -22,10 +22,10 @@ Route::prefix('admin/transport')->middleware(['auth:sanctum', 'token.audience:st
 Route::prefix('transport')->middleware(['auth:sanctum', 'token.audience:transport_portal', 'account.active', 'rls.session', 'acting.organization'])->group(function (): void {
     Route::get('vehicles', [TransportPortalController::class, 'vehicles'])->middleware('permission:transport.fleet.read');
     Route::post('vehicles', [TransportPortalController::class, 'createVehicle'])->middleware('permission:transport.fleet.manage');
-    Route::put('vehicles/{id}', [TransportPortalController::class, 'updateVehicle'])->middleware('permission:transport.fleet.manage');
+    Route::put('vehicles/{id}', [TransportPortalController::class, 'updateVehicle'])->whereNumber('id')->middleware('permission:transport.fleet.manage');
     Route::get('drivers', [TransportPortalController::class, 'drivers'])->middleware('permission:transport.fleet.read');
     Route::post('drivers', [TransportPortalController::class, 'registerDriver'])->middleware('permission:transport.fleet.manage');
-    Route::put('drivers/{id}', [TransportPortalController::class, 'updateDriver'])->middleware('permission:transport.fleet.manage');
+    Route::put('drivers/{id}', [TransportPortalController::class, 'updateDriver'])->whereNumber('id')->middleware('permission:transport.fleet.manage');
 
     Route::get('jobs', [TransportPortalController::class, 'jobs'])->middleware('permission:transport.job.read');
     Route::get('jobs/{id}', [TransportPortalController::class, 'job'])->middleware('permission:transport.job.read');
