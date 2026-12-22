@@ -56,7 +56,7 @@ class _PortakShellState extends State<PortakShell> {
     }
     return SignInGate(
       config: portakConfig,
-      repositoryFactory: MockAuthRepository.new,
+      repositoryFactory: authRepositoryFactory(portakConfig.kind),
       signedInBuilder: (context, session) => PortakHomePage(
         config: portakConfig,
         session: session,

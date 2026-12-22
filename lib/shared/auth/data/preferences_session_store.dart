@@ -8,9 +8,11 @@ import '../domain/login_identifier.dart';
 import '../domain/login_identifier_parser.dart';
 import '../domain/session_store.dart';
 
-/// Saves the session in shared preferences, one entry per build. This holds
-/// only who is signed in. A real access token must go in secure storage when
-/// the API is connected.
+/// Saves the session in shared preferences, one entry per build: who is
+/// signed in and the API token they carry.
+///
+/// Shared preferences is plain text on disk. Development only; a release
+/// build must keep the token in secure storage instead.
 class PreferencesSessionStore implements SessionStore {
   PreferencesSessionStore(this._preferences, this.app);
 
@@ -38,6 +40,7 @@ class PreferencesSessionStore implements SessionStore {
         identifier: identifier,
         app: app,
         expiresAt: expires == null ? null : DateTime.parse(expires),
+        token: map['token'] as String?,
       );
     } catch (_) {
       // A damaged entry must never block signing in again.
@@ -57,6 +60,7 @@ class PreferencesSessionStore implements SessionStore {
         'identifier': session.identifier.value,
         'app': session.app.name,
         'expiresAt': session.expiresAt?.toIso8601String(),
+        'token': session.token,
       }),
     );
   }

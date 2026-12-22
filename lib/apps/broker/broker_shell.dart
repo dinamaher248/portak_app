@@ -32,7 +32,7 @@ class _BrokerShellState extends State<BrokerShell> {
     }
     return SignInGate(
       config: brokerConfig,
-      repositoryFactory: MockAuthRepository.new,
+      repositoryFactory: authRepositoryFactory(brokerConfig.kind),
       signedInBuilder: (context, session) => BrokerHomePage(
         config: brokerConfig,
         session: session,

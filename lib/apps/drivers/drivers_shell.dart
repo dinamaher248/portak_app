@@ -34,7 +34,7 @@ class _DriversShellState extends State<DriversShell> {
     }
     return SignInGate(
       config: driversConfig,
-      repositoryFactory: MockAuthRepository.new,
+      repositoryFactory: authRepositoryFactory(driversConfig.kind),
       signedInBuilder: (context, session) => DriversHomePage(
         config: driversConfig,
         session: session,
