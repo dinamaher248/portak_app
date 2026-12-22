@@ -250,3 +250,8 @@ Decisions D10-01..D10-09 are proposals by the implementer (see doc 16, section 7
 | O92 | Batch the remaining per-row list presenters; finance summary aggregate | Shipment lists already batched. |
 | O93 | 429-vs-422 account existence leak after failed attempts | Pre-existing. |
 | O94 | Off-site backup location and retention | Runbook values are proposals. |
+
+### Step 10 closure (2026-12-22)
+- Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (495 tests; 7460 assertions in the owner's report; 0 failed, 0 skipped); `migrate` (including `scheduled_task_runs` and the performance indexes) and `portak:preflight` passed; the branch was merged to `main` and pushed.
+- Decisions D10-01…D10-09 are proposals by the implementer that the owner has accepted by closing the step; open items O85–O94 (and the still-open O77–O84) remain with the business.
+- Next phase (owner's statement): connecting the Flutter app to the real backend using doc 15 and the generated Postman collection. Changing Flutter code needs the owner's explicit scope approval first.

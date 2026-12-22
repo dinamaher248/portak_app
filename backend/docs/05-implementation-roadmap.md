@@ -19,6 +19,7 @@ Scope anchor (CONFIRMED): three Import entry paths – **New Importer** (needs t
 | 07 | Phase 3 items 5–6: inland transport (jobs, sequential targeted offers, company acceptance + driver-assignment deadline with expiry scheduler, fleet, trips, driver accept/reject, start, proof of delivery) and customs clearance (licences, case assignment, documents review, duties assessment without charges, hold/resume/clear); module-owned lifecycle stages; counter-price NOT built | **Closed** by the project owner on 2026-12-14 (PostgreSQL 16: 444 tests run twice, 0 failed, 0 skipped; patches 0048–0051, merged as 0ade468; decisions D7-01…D7-21, doc 12) |
 | 08 | Phase 4: wallet ledger, charges + approvals, OTP-approved deductions, manual deposits, refunds, transport settlements, duties as charges (doc 13) | **Closed** 2026-12-16 (PostgreSQL 16: 459 tests twice) |
 | 09 | Phase 5 + Phase 3 item 5: Path 1 (China Partner sourcing, partner portal, adoption) and Path 2 (Bill of Lading, manual tracking, arrival transition) (doc 14) | **Closed** 2026-12-18 (PostgreSQL 16: 470 tests twice) |
+| 10 | Phase 7 (backend part): security review, observability, backup/restore, indexes and load, legacy data dry run, Flutter API handoff (docs 15, 16) | **Closed** 2026-12-22 (PostgreSQL 16: 495 tests twice) |
 
 ## Phase 2 – Dynamic Form Engine & service catalogue
 1. `services` with `kind` (request types and fulfilment services), country availability and `service_entry_paths`.
@@ -65,7 +66,7 @@ Depends on Phase 3 (shipments with scope) and Phase 1 Step 03; can run **in para
 ## Phase 7 – Hardening & rollout
 Performance, backups, observability, penetration test, data migration from the legacy Node database (scripted, reversible, dry-run first), Flutter app integration, staged production rollout in Sudan.
 
-**Step 10 (done, backend only; doc 16):** security review of money/authorization/RLS, observability and health checks, backup/restore runbook with a real restore test, indexes and load test, legacy data migration as a dry run only. **Still ahead:** a real OTP delivery channel (O38), the decision to load legacy data (O86), point-in-time recovery (O88), Flutter integration, the external penetration test, staged rollout.
+**Step 10 (closed 2026-12-22, backend only; doc 16):** security review of money/authorization/RLS, observability and health checks, backup/restore runbook with a real restore test, indexes and load test, legacy data migration as a dry run only. **Still ahead:** a real OTP delivery channel (O38), the decision to load legacy data (O86), point-in-time recovery (O88), Flutter integration, the external penetration test, staged rollout.
 
 ## Phase 8 – Next countries
 Country configuration packs (services, forms, fees, documents), local payment/customs adapters.
