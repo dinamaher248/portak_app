@@ -44,7 +44,7 @@ final class PreflightCommand extends Command
         try {
             $restricted = $roles->isSubjectToRls();
             $add('ERROR', 'Runtime DB role is subject to row-level security', $restricted !== false, 'Connect as portak_app (database/provisioning/postgres-roles.sql), not a superuser/BYPASSRLS role.');
-            $jit = (string) (\Illuminate\Support\Facades\DB::selectOne('show jit')->jit ?? 'off');
+            $jit = \Illuminate\Support\Facades\DB::getDriverName() === 'pgsql' ? (string) (\Illuminate\Support\Facades\DB::selectOne('show jit')->jit ?? 'off') : 'off';
             $add('WARN', 'Postgres JIT is off for the runtime role', $jit === 'off', 'RLS sub-selects trigger ~0.5 s JIT compiles: re-run postgres-roles.sql (ALTER ROLE portak_app SET jit = off).');
             $pending = $this->pendingMigrations();
             $add('ERROR', 'No pending migrations', $pending === 0, "{$pending} migration(s) not applied: php artisan migrate.");
