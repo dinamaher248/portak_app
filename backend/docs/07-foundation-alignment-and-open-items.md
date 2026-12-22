@@ -234,3 +234,19 @@ D9-01 both new paths implemented and individually closable by config. · D9-02 `
 - Closed by the project owner after local verification on PostgreSQL 16: `php artisan test` passed twice in a row (470 tests; 6731 assertions each run in the owner's report; 0 failed, 0 skipped); `migrate`, `portak:sync-roles` and `postgres-roles.sql` passed. Patches 0057–0059 (after 0056), merged to `main` and pushed.
 - Decisions D9-01…D9-24 are accepted provisionally until open items O77–O84 are settled by the business; they stand as written above and in doc 14.
 - All three import paths are now open. Remaining roadmap work is Phase 7 (hardening and rollout, including the security review of money flows still due from Phase 4); see doc 05.
+
+## Step 10 decisions and open items (hardening; full text in doc 16)
+Decisions D10-01..D10-09 are proposals by the implementer (see doc 16, section 7). Open items:
+
+| # | Topic | Note |
+|---|---|---|
+| O85 | OTP lockout thresholds; identity tables outside RLS | 15 failures / 60 min is a proposal. |
+| O86 | Decision to load legacy data; authority for wallet balances | `portak:legacy:dry-run` only; no apply mode. |
+| O87 | Legacy shipments archive-only | No quote lines in the legacy model. |
+| O88 | Point-in-time recovery (WAL archiving) | Daily dumps only today. |
+| O89 | Separation of duties on settlement `markPaid` | Not enforced. |
+| O90 | Cap of settlement line amounts against an agreed price | Maker-checker only. |
+| O91 | Refund approval to a frozen wallet | Credits today. |
+| O92 | Batch the remaining per-row list presenters; finance summary aggregate | Shipment lists already batched. |
+| O93 | 429-vs-422 account existence leak after failed attempts | Pre-existing. |
+| O94 | Off-site backup location and retention | Runbook values are proposals. |

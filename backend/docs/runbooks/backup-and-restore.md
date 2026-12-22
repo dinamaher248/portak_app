@@ -67,3 +67,5 @@ A daily dump cannot restore "10 minutes before the mistake". The standard answer
 ## Drill (monthly [P])
 
 1. Run `ops/backup.sh`. 2. Restore to a scratch database with `ops/restore.sh`. 3. Run `ops/verify-restore.sh`. 4. Point a staging app at it, sign in with a test account, read the wallet. 5. Record the elapsed time and the result in the operations log. A backup that was never restored is a hope, not a backup.
+
+See also: [16 Step 10 hardening](../16-step-10-hardening.md) (health checks, preflight, open items O88 and O94).
